@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premium Lub - Checkout</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --input: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --success: 158 64% 52%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: hsl(var(--foreground));
+      background:
+        radial-gradient(circle at 50% -18%, hsl(var(--foreground) / .10), transparent 36%),
+        radial-gradient(circle at 112% 18%, rgba(124, 58, 237, .12), transparent 30%),
+        hsl(var(--background));
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      min-height: 100svh;
+      position: relative;
+      overflow-x: hidden;
+      padding: 22px 18px 112px;
+      background: hsl(var(--background));
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, hsl(var(--foreground) / .045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 52%);
+      pointer-events: none;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 15px;
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--foreground));
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .icon-button:active {
+      transform: scale(.96);
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .title {
+      min-width: 0;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+    }
+
+    .title span {
+      display: block;
+      margin-top: 5px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .total-card {
+      overflow: hidden;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, hsl(var(--foreground) / .08), hsl(var(--foreground) / .035)),
+        hsl(var(--card));
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .2);
+    }
+
+    .total-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 750;
+      margin-bottom: 10px;
+    }
+
+    .total-label strong {
+      color: hsl(var(--success));
+      font-weight: 850;
+    }
+
+    .total-value {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1;
+      letter-spacing: -.045em;
+    }
+
+    .breakdown {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid hsl(var(--border) / .62);
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .breakdown-row strong {
+      color: hsl(var(--foreground));
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .panel {
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 22px;
+      background: hsl(var(--card) / .86);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .16);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -.01em;
+    }
+
+    .panel-title span {
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .client-card {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .client-card strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .client-card span {
+      display: block;
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .chip {
+      height: 42px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 999px;
+      background: transparent;
+      color: hsl(var(--muted-foreground));
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .chip.active {
+      background: hsl(var(--foreground));
+      color: hsl(var(--primary-foreground));
+      border-color: hsl(var(--foreground));
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 0;
+      border-top: 1px solid hsl(var(--border) / .62);
+    }
+
+    .option-row:first-of-type {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .option-row:last-child {
+      padding-bottom: 0;
+    }
+
+    .option-copy strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .option-copy span {
+      display: block;
+      margin-top: 4px;
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .switch {
+      width: 52px;
+      height: 30px;
+      flex: 0 0 auto;
+      position: relative;
+      border: 0;
+      border-radius: 999px;
+      background: hsl(var(--muted));
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .switch::after {
+      content: "";
+      width: 24px;
+      height: 24px;
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      border-radius: 999px;
+      background: hsl(var(--foreground));
+      transition: transform .2s ease;
+    }
+
+    .switch.active {
+      background: hsl(var(--success));
+    }
+
+    .switch.active::after {
+      transform: translateX(22px);
+      background: hsl(var(--background));
+    }
+
+    .destination {
+      display: none;
+    }
+
+    .destination.visible {
+      display: block;
+    }
+
+    .footer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 10;
+      width: min(430px, 100%);
+      transform: translateX(-50%);
+      padding: 14px 18px 18px;
+      border-top: 1px solid hsl(var(--border) / .72);
+      background: hsl(var(--background) / .92);
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, .38);
+      backdrop-filter: blur(18px);
+    }
+
+    .footer-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .footer-summary strong {
+      display: block;
+      margin-top: 3px;
+      color: hsl(var(--foreground));
+      font-size: 20px;
+      letter-spacing: -.03em;
+    }
+
+    .finish {
+      width: 100%;
+      height: 54px;
+      border: 0;
+      border-radius: 999px;
+      background: hsl(var(--success));
+      color: hsl(var(--background));
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .finish:active {
+      transform: scale(.985);
+    }
+
+    .finish.loading {
+      color: transparent;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .finish.loading::after {
+      content: "";
+      width: 20px;
+      height: 20px;
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      border-radius: 999px;
+      border: 2.5px solid hsl(var(--background) / .28);
+      border-top-color: hsl(var(--background));
+      animation: spin .75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (min-width: 431px) {
+      body {
+        padding: 20px;
+      }
+
+      .app {
+        min-height: min(860px, 100svh);
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 34px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .44);
+      }
+
+      .footer {
+        bottom: 20px;
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Checkout do PDV">
+    <header class="header">
+      <a class="icon-button" href="pdv-cliente.html" aria-label="Voltar para cliente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18L9 12L15 6"/></svg>
+      </a>
+      <div class="title">
+        <h1>Checkout</h1>
+        <span id="checkoutSubtitle">Finalização da venda</span>
+      </div>
+      <button class="icon-button" id="reviewButton" type="button" aria-label="Revisar carrinho">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6H19L17.8 14.2H7L5.8 3.8H3.8"/><path d="M8.4 19.2H8.5"/><path d="M16.2 19.2H16.3"/></svg>
+      </button>
+    </header>
+
+    <section class="total-card" aria-label="Resumo financeiro">
+      <div class="total-label">
+        <span>Total da venda</span>
+        <strong id="flexBadge">Flex R$ 0,00</strong>
+      </div>
+      <h2 class="total-value" id="totalValue">R$ 0,00</h2>
+      <div class="breakdown">
+        <div class="breakdown-row"><span>Subtotal</span><strong id="subtotalValue">R$ 0,00</strong></div>
+        <div class="breakdown-row"><span>Crédito Flex aplicado</span><strong id="flexAppliedValue">R$ 0,00</strong></div>
+        <div class="breakdown-row"><span>Crédito Flex gerado</span><strong id="flexGeneratedValue">R$ 0,00</strong></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Cliente selecionado">
+      <div class="panel-title">
+        <h2>Cliente</h2>
+        <span id="clientType">Varejo</span>
+      </div>
+      <div class="client-card">
+        <div class="avatar" id="clientAvatar">PL</div>
+        <div>
+          <strong id="clientName">Cliente não informado</strong>
+          <span id="clientMeta">Documento não informado</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Método de pagamento">
+      <div class="panel-title">
+        <h2>Pagamento</h2>
+        <span id="paymentHint">Selecione</span>
+      </div>
+      <div class="chips" id="paymentMethods">
+        <button class="chip active" type="button" data-method="Pix">Pix</button>
+        <button class="chip" type="button" data-method="Cartão">Cartão</button>
+        <button class="chip" type="button" data-method="Dinheiro">Dinheiro</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Documentos da venda">
+      <div class="panel-title">
+        <h2>Documentos</h2>
+        <span>Fiscal e recibo</span>
+      </div>
+      <div class="option-row">
+        <div class="option-copy">
+          <strong>Emitir Nota Fiscal</strong>
+          <span id="invoiceHint">Usar dados fiscais do cliente</span>
+        </div>
+        <button class="switch active" id="invoiceSwitch" type="button" role="switch" aria-checked="true"></button>
+      </div>
+      <div class="option-row">
+        <div class="option-copy">
+          <strong>Enviar recibo</strong>
+          <span>Com resumo dos itens e pagamento</span>
+        </div>
+        <button class="switch active" id="receiptSwitch" type="button" role="switch" aria-checked="true"></button>
+      </div>
+    </section>
+
+    <section class="panel destination visible" id="destinationPanel" aria-label="Destino do envio">
+      <div class="panel-title">
+        <h2>Destino</h2>
+        <span>Envio ao cliente</span>
+      </div>
+      <div class="option-row">
+        <div class="option-copy">
+          <strong>WhatsApp</strong>
+          <span id="whatsappHint">Enviar para telefone cadastrado</span>
+        </div>
+        <button class="switch active" id="whatsappSwitch" type="button" role="switch" aria-checked="true"></button>
+      </div>
+      <div class="option-row">
+        <div class="option-copy">
+          <strong>E-mail</strong>
+          <span id="emailHint">Enviar para e-mail cadastrado</span>
+        </div>
+        <button class="switch" id="emailSwitch" type="button" role="switch" aria-checked="false"></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" aria-label="Finalizar venda">
+    <div class="footer-summary">
+      <span>Pagamento<strong id="footerMethod">Pix</strong></span>
+      <span>Total<strong id="footerTotal">R$ 0,00</strong></span>
+    </div>
+    <button class="finish" id="finishButton" type="button">Finalizar venda</button>
+  </footer>
+
+  <script>
+    const fallbackCart = [
+      { id: "123", name: "Óleo Sintético 5W30 1L", price: 69.9, qty: 2, category: "oleos" },
+      { id: "125", name: "Filtro de Óleo Universal FO-128", price: 28.5, qty: 1, category: "filtros" }
+    ];
+
+    const fallbackClient = {
+      type: "atacado",
+      document: "12.555.123/0001-44",
+      name: "Translog Transportes LTDA",
+      tradeName: "Translog",
+      phone: "(99) 98855-7318",
+      email: "financeiro@translog.com",
+      flexAvailable: 385.4,
+      flexGenerated: 38.21,
+      flexApplied: 46.77,
+      totalAfterFlex: 121.53
+    };
+
+    const totalValue = document.getElementById("totalValue");
+    const subtotalValue = document.getElementById("subtotalValue");
+    const flexAppliedValue = document.getElementById("flexAppliedValue");
+    const flexGeneratedValue = document.getElementById("flexGeneratedValue");
+    const flexBadge = document.getElementById("flexBadge");
+    const clientType = document.getElementById("clientType");
+    const clientAvatar = document.getElementById("clientAvatar");
+    const clientName = document.getElementById("clientName");
+    const clientMeta = document.getElementById("clientMeta");
+    const paymentMethods = document.getElementById("paymentMethods");
+    const paymentHint = document.getElementById("paymentHint");
+    const invoiceHint = document.getElementById("invoiceHint");
+    const whatsappHint = document.getElementById("whatsappHint");
+    const emailHint = document.getElementById("emailHint");
+    const invoiceSwitch = document.getElementById("invoiceSwitch");
+    const receiptSwitch = document.getElementById("receiptSwitch");
+    const destinationPanel = document.getElementById("destinationPanel");
+    const whatsappSwitch = document.getElementById("whatsappSwitch");
+    const emailSwitch = document.getElementById("emailSwitch");
+    const footerMethod = document.getElementById("footerMethod");
+    const footerTotal = document.getElementById("footerTotal");
+    const finishButton = document.getElementById("finishButton");
+    const reviewButton = document.getElementById("reviewButton");
+
+    let paymentMethod = "Pix";
+
+    const money = value => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function getCart() {
+      const cart = JSON.parse(localStorage.getItem("pl_cart") || "[]");
+      if (cart.length) return cart;
+      localStorage.setItem("pl_cart", JSON.stringify(fallbackCart));
+      return fallbackCart;
+    }
+
+    function getClient() {
+      const client = JSON.parse(localStorage.getItem("pl_client") || "null");
+      if (client) return client;
+      localStorage.setItem("pl_client", JSON.stringify(fallbackClient));
+      return fallbackClient;
+    }
+
+    function initials(name) {
+      return name.split(" ").filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    }
+
+    function cartSubtotal() {
+      return getCart().reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function toggleSwitch(button) {
+      button.classList.toggle("active");
+      button.setAttribute("aria-checked", String(button.classList.contains("active")));
+      updateDestination();
+    }
+
+    function updateDestination() {
+      const shouldShow = invoiceSwitch.classList.contains("active") || receiptSwitch.classList.contains("active");
+      destinationPanel.classList.toggle("visible", shouldShow);
+    }
+
+    function render() {
+      const client = getClient();
+      const subtotal = cartSubtotal();
+      const flexApplied = Number(client.flexApplied || 0);
+      const flexGenerated = Number(client.flexGenerated || 0);
+      const total = Math.max(0, Number(client.totalAfterFlex || subtotal - flexApplied));
+
+      subtotalValue.textContent = money(subtotal);
+      flexAppliedValue.textContent = money(flexApplied);
+      flexGeneratedValue.textContent = money(flexGenerated);
+      flexBadge.textContent = flexApplied ? `Flex -${money(flexApplied)}` : `Flex ${money(flexGenerated)} gerado`;
+      totalValue.textContent = money(total);
+      footerTotal.textContent = money(total);
+
+      clientType.textContent = client.type === "atacado" ? "Atacado" : "Varejo";
+      clientAvatar.textContent = initials(client.tradeName || client.name || "PL");
+      clientName.textContent = client.tradeName || client.name || "Cliente não informado";
+      clientMeta.textContent = `${client.document || "Documento não informado"} · ${client.phone || "Sem telefone"}`;
+      invoiceHint.textContent = client.type === "atacado" ? "NF-e com CNPJ e condição comercial" : "NFC-e ou NF-e conforme operação";
+      whatsappHint.textContent = client.phone ? `Enviar para ${client.phone}` : "Telefone não informado";
+      emailHint.textContent = client.email ? `Enviar para ${client.email}` : "E-mail não informado";
+      paymentHint.textContent = paymentMethod;
+      footerMethod.textContent = paymentMethod;
+    }
+
+    paymentMethods.addEventListener("click", event => {
+      const chip = event.target.closest("[data-method]");
+      if (!chip) return;
+
+      paymentMethod = chip.dataset.method;
+      paymentMethods.querySelectorAll(".chip").forEach(item => item.classList.remove("active"));
+      chip.classList.add("active");
+      render();
+    });
+
+    [invoiceSwitch, receiptSwitch, whatsappSwitch, emailSwitch].forEach(button => {
+      button.addEventListener("click", () => toggleSwitch(button));
+    });
+
+    reviewButton.addEventListener("click", () => {
+      location.href = "pdv-carrinho.html";
+    });
+
+    finishButton.addEventListener("click", () => {
+      const sale = {
+        id: `PV-${Date.now()}`,
+        paymentMethod,
+        total: footerTotal.textContent,
+        invoice: invoiceSwitch.classList.contains("active"),
+        receipt: receiptSwitch.classList.contains("active"),
+        sendWhatsapp: whatsappSwitch.classList.contains("active"),
+        sendEmail: emailSwitch.classList.contains("active"),
+        client: getClient(),
+        items: getCart()
+      };
+
+      finishButton.classList.add("loading");
+      localStorage.setItem("pl_last_sale", JSON.stringify(sale));
+
+      setTimeout(() => {
+        localStorage.removeItem("pl_cart");
+        location.href = "pdv-sucesso.html";
+      }, 650);
+    });
+
+    render();
+    updateDestination();
+  </script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premium Lub - Carrinho</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --input: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --destructive: 0 62.8% 50%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: hsl(var(--foreground));
+      background:
+        radial-gradient(circle at 50% -18%, hsl(var(--foreground) / .10), transparent 36%),
+        radial-gradient(circle at 112% 18%, rgba(124, 58, 237, .12), transparent 30%),
+        hsl(var(--background));
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      min-height: 100svh;
+      position: relative;
+      overflow-x: hidden;
+      padding: 22px 18px 176px;
+      background: hsl(var(--background));
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, hsl(var(--foreground) / .045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 52%);
+      pointer-events: none;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 15px;
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--foreground));
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .icon-button:active {
+      transform: scale(.96);
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .title {
+      min-width: 0;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+    }
+
+    .title span {
+      display: block;
+      margin-top: 5px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .items {
+      display: grid;
+      gap: 12px;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 13px;
+      padding: 12px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 22px;
+      background: hsl(var(--card) / .86);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .16);
+    }
+
+    .photo {
+      width: 82px;
+      height: 94px;
+      overflow: hidden;
+      border-radius: 17px;
+      background:
+        radial-gradient(circle at 50% 30%, hsl(var(--foreground) / .12), transparent 45%),
+        hsl(var(--secondary));
+    }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .item-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-name {
+      margin: 0;
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      font-size: 14px;
+      line-height: 1.25;
+      letter-spacing: -.01em;
+    }
+
+    .remove {
+      width: 30px;
+      height: 30px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 999px;
+      background: hsl(var(--destructive) / .12);
+      color: hsl(var(--destructive));
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .remove:active {
+      transform: scale(.94);
+    }
+
+    .remove svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .unit-price {
+      margin: 6px 0 0;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .item-bottom {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 12px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: 32px 34px 32px;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .stepper button {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 11px;
+      background: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .stepper button:active {
+      transform: scale(.94);
+    }
+
+    .stepper span {
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: hsl(var(--background));
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .subtotal {
+      text-align: right;
+    }
+
+    .subtotal span {
+      display: block;
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .subtotal strong {
+      white-space: nowrap;
+      font-size: 15px;
+      font-weight: 850;
+      letter-spacing: -.02em;
+    }
+
+    .empty {
+      display: none;
+      min-height: 430px;
+      place-items: center;
+      text-align: center;
+      color: hsl(var(--muted-foreground));
+      padding: 0 26px;
+    }
+
+    .empty.visible {
+      display: grid;
+    }
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 22px;
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--foreground));
+    }
+
+    .empty h2 {
+      margin: 0 0 8px;
+      color: hsl(var(--foreground));
+      font-size: 20px;
+      letter-spacing: -.02em;
+    }
+
+    .empty p {
+      margin: 0 0 20px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .secondary-link {
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: hsl(var(--foreground));
+      color: hsl(var(--primary-foreground));
+      padding: 0 18px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .footer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 10;
+      width: min(430px, 100%);
+      transform: translateX(-50%);
+      padding: 14px 18px 18px;
+      border-top: 1px solid hsl(var(--border) / .72);
+      background: hsl(var(--background) / .92);
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, .38);
+      backdrop-filter: blur(18px);
+    }
+
+    .summary {
+      display: grid;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: hsl(var(--muted-foreground));
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .summary-row strong {
+      color: hsl(var(--foreground));
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .summary-row.total {
+      color: hsl(var(--foreground));
+      font-size: 15px;
+    }
+
+    .summary-row.total strong {
+      font-size: 24px;
+      letter-spacing: -.035em;
+    }
+
+    .checkout {
+      width: 100%;
+      height: 54px;
+      border: 0;
+      border-radius: 999px;
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      font-size: 15px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .checkout:active {
+      transform: scale(.985);
+    }
+
+    .checkout:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    @media (min-width: 431px) {
+      body {
+        padding: 20px;
+      }
+
+      .app {
+        min-height: min(860px, 100svh);
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 34px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .44);
+      }
+
+      .footer {
+        bottom: 20px;
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Carrinho do PDV">
+    <header class="header">
+      <a class="icon-button" href="pdv-busca.html" aria-label="Voltar para produtos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18L9 12L15 6"/></svg>
+      </a>
+      <div class="title">
+        <h1>Carrinho</h1>
+        <span id="itemCount">0 itens</span>
+      </div>
+      <button class="icon-button" id="clearCart" type="button" aria-label="Limpar carrinho">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20"/><path d="M9 7V5.5H15V7"/><path d="M7 7L8 20H16L17 7"/><path d="M10.5 11V16"/><path d="M13.5 11V16"/></svg>
+      </button>
+    </header>
+
+    <section class="items" id="items" aria-label="Itens no carrinho"></section>
+
+    <section class="empty" id="emptyState" aria-live="polite">
+      <div>
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6H19L17.8 14.2H7L5.8 3.8H3.8"/><path d="M8.4 19.2H8.5"/><path d="M16.2 19.2H16.3"/></svg>
+        </div>
+        <h2>Carrinho vazio</h2>
+        <p>Adicione produtos ao pedido antes de avançar para os dados do cliente.</p>
+        <a class="secondary-link" href="pdv-busca.html">Buscar produtos</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" aria-label="Resumo do carrinho">
+    <div class="summary">
+      <div class="summary-row"><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></div>
+      <div class="summary-row"><span>Itens</span><strong id="summaryItems">0</strong></div>
+      <div class="summary-row total"><span>Total</span><strong id="total">R$ 0,00</strong></div>
+    </div>
+    <button class="checkout" id="checkoutButton" type="button">Dados do cliente</button>
+  </footer>
+
+  <script>
+    const fallbackItems = [
+      {
+        id: "123",
+        barcode: "789001",
+        category: "oleos",
+        name: "Óleo Sintético 5W30 1L",
+        price: 69.9,
+        stock: 420,
+        qty: 2,
+        image: "https://images.unsplash.com/photo-1635436338433-89747d0ca6f2?auto=format&fit=crop&w=420&q=80"
+      },
+      {
+        id: "125",
+        barcode: "789003",
+        category: "filtros",
+        name: "Filtro de Óleo Universal FO-128",
+        price: 28.5,
+        stock: 820,
+        qty: 1,
+        image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=420&q=80"
+      }
+    ];
+
+    const itemsEl = document.getElementById("items");
+    const emptyState = document.getElementById("emptyState");
+    const itemCount = document.getElementById("itemCount");
+    const subtotalEl = document.getElementById("subtotal");
+    const summaryItems = document.getElementById("summaryItems");
+    const totalEl = document.getElementById("total");
+    const checkoutButton = document.getElementById("checkoutButton");
+    const clearCartButton = document.getElementById("clearCart");
+
+    const money = value => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function getCart() {
+      const stored = JSON.parse(localStorage.getItem("pl_cart") || "[]");
+      if (stored.length) return stored;
+      localStorage.setItem("pl_cart", JSON.stringify(fallbackItems));
+      return fallbackItems;
+    }
+
+    function setCart(cart) {
+      localStorage.setItem("pl_cart", JSON.stringify(cart));
+      render();
+    }
+
+    function changeQuantity(id, delta) {
+      const nextCart = getCart()
+        .map(item => item.id === id ? { ...item, qty: Math.max(0, item.qty + delta) } : item)
+        .filter(item => item.qty > 0);
+      setCart(nextCart);
+    }
+
+    function removeItem(id) {
+      setCart(getCart().filter(item => item.id !== id));
+    }
+
+    function renderItem(item) {
+      return `
+        <article class="cart-item">
+          <div class="photo">
+            <img src="${item.image || ""}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'" />
+          </div>
+          <div class="item-info">
+            <div class="item-top">
+              <div>
+                <h2 class="item-name">${item.name}</h2>
+                <p class="unit-price">${money(item.price)} un. · ID ${item.id}</p>
+              </div>
+              <button class="remove" type="button" data-action="remove" data-id="${item.id}" aria-label="Remover ${item.name}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18"/><path d="M18 6L6 18"/></svg>
+              </button>
+            </div>
+            <div class="item-bottom">
+              <div class="stepper">
+                <button type="button" data-action="decrease" data-id="${item.id}" aria-label="Diminuir quantidade">−</button>
+                <span>${item.qty}</span>
+                <button type="button" data-action="increase" data-id="${item.id}" aria-label="Aumentar quantidade">+</button>
+              </div>
+              <div class="subtotal">
+                <span>Subtotal</span>
+                <strong>${money(item.price * item.qty)}</strong>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function render() {
+      const cart = getCart();
+      const count = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      itemsEl.innerHTML = cart.map(renderItem).join("");
+      emptyState.classList.toggle("visible", cart.length === 0);
+      itemCount.textContent = `${count} item${count === 1 ? "" : "s"}`;
+      subtotalEl.textContent = money(subtotal);
+      summaryItems.textContent = count;
+      totalEl.textContent = money(subtotal);
+      checkoutButton.disabled = cart.length === 0;
+      clearCartButton.disabled = cart.length === 0;
+    }
+
+    itemsEl.addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+
+      if (button.dataset.action === "increase") changeQuantity(button.dataset.id, 1);
+      if (button.dataset.action === "decrease") changeQuantity(button.dataset.id, -1);
+      if (button.dataset.action === "remove") removeItem(button.dataset.id);
+    });
+
+    clearCartButton.addEventListener("click", () => {
+      setCart([]);
+    });
+
+    checkoutButton.addEventListener("click", () => {
+      if (checkoutButton.disabled) return;
+      location.href = "pdv-cliente.html";
+    });
+
+    render();
+  </script>
+</body>
+</html>

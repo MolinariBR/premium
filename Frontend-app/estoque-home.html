@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premium Lub - Estoque</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --input: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --success: 158 64% 52%;
+      --warning: 38 92% 50%;
+      --route: 199 89% 48%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: hsl(var(--foreground));
+      background:
+        radial-gradient(circle at 50% -18%, hsl(var(--foreground) / .10), transparent 36%),
+        radial-gradient(circle at 112% 18%, rgba(124, 58, 237, .12), transparent 30%),
+        hsl(var(--background));
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      min-height: 100svh;
+      position: relative;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 22px 18px 104px;
+      background: hsl(var(--background));
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, hsl(var(--foreground) / .045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 56%);
+      pointer-events: none;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 5;
+      margin-bottom: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .title {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -.035em;
+    }
+
+    .title span {
+      display: block;
+      margin-top: 6px;
+      color: hsl(var(--muted-foreground));
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .zone-pill {
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: hsl(var(--success) / .12);
+      color: hsl(var(--success));
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .zone-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 4px hsl(var(--success) / .12);
+    }
+
+    .search {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 20px;
+      background: hsl(var(--background) / .82);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .24);
+      backdrop-filter: blur(18px);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .search:focus-within {
+      border-color: hsl(var(--ring) / .82);
+      background: hsl(var(--secondary) / .72);
+      box-shadow: 0 0 0 4px hsl(var(--ring) / .10), 0 18px 42px rgba(0, 0, 0, .24);
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .search svg {
+      flex: 0 0 auto;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: hsl(var(--foreground));
+      font-size: 15px;
+      font-weight: 550;
+    }
+
+    .search input::placeholder {
+      color: hsl(var(--muted-foreground) / .75);
+    }
+
+    .result-strip {
+      display: none;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0 2px;
+      scrollbar-width: none;
+    }
+
+    .result-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .result-strip.visible {
+      display: flex;
+    }
+
+    .result-chip {
+      height: 34px;
+      flex: 0 0 auto;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 999px;
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--foreground));
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .map-shell {
+      height: calc(100svh - 368px);
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 28px;
+      background:
+        linear-gradient(hsl(var(--border) / .18) 1px, transparent 1px),
+        linear-gradient(90deg, hsl(var(--border) / .18) 1px, transparent 1px),
+        radial-gradient(circle at 26% 18%, hsl(var(--foreground) / .10), transparent 30%),
+        hsl(var(--card));
+      background-size: 26px 26px, 26px 26px, auto, auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .32);
+    }
+
+    .map-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .route-line {
+      fill: none;
+      opacity: 0;
+      stroke: hsl(var(--route));
+      stroke-width: 2.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 6 5;
+      filter: drop-shadow(0 0 8px hsl(var(--route) / .7));
+      transition: opacity .2s ease;
+      animation: routeMove 1.2s linear infinite;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .route-line.visible {
+      opacity: 1;
+    }
+
+    .route-glow {
+      fill: none;
+      opacity: 0;
+      stroke: hsl(var(--route) / .22);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity .2s ease;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .route-glow.visible {
+      opacity: 1;
+    }
+
+    .warehouse {
+      position: absolute;
+      inset: 16px;
+      z-index: 1;
+    }
+
+    .zone {
+      position: absolute;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      border: 1px solid hsl(var(--border) / .68);
+      border-radius: 16px;
+      background: hsl(var(--background) / .62);
+      color: hsl(var(--muted-foreground));
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .zone.recebimento {
+      left: 4%;
+      bottom: 5%;
+      width: 26%;
+      height: 12%;
+    }
+
+    .zone.expedicao {
+      right: 4%;
+      bottom: 5%;
+      width: 26%;
+      height: 12%;
+    }
+
+    .zone.docas {
+      left: 4%;
+      top: 5%;
+      width: 92%;
+      height: 9%;
+    }
+
+    .aisle {
+      position: absolute;
+      z-index: 5;
+      color: hsl(var(--muted-foreground));
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+
+    .aisle.a { left: 13%; top: 21%; }
+    .aisle.b { left: 38%; top: 21%; }
+    .aisle.c { left: 63%; top: 21%; }
+    .aisle.d { left: 82%; top: 21%; }
+
+    .rack {
+      position: absolute;
+      z-index: 1;
+      border: 1px solid hsl(var(--border) / .62);
+      border-radius: 13px;
+      background:
+        repeating-linear-gradient(to bottom, hsl(var(--foreground) / .11) 0 2px, transparent 2px 13px),
+        hsl(var(--secondary) / .58);
+      box-shadow: inset 0 1px 0 hsl(var(--foreground) / .06);
+    }
+
+    .rack::after {
+      content: attr(data-label);
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      color: hsl(var(--muted-foreground));
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .r1 { left: 8%; top: 27%; width: 16%; height: 38%; }
+    .r2 { left: 31%; top: 27%; width: 16%; height: 38%; }
+    .r3 { left: 54%; top: 27%; width: 16%; height: 38%; }
+    .r4 { left: 77%; top: 27%; width: 16%; height: 38%; }
+    .r5 { left: 8%; top: 70%; width: 39%; height: 10%; }
+    .r6 { left: 54%; top: 70%; width: 39%; height: 10%; }
+
+    .corridor {
+      position: absolute;
+      z-index: 3;
+      border-radius: 999px;
+      border: 1px solid hsl(var(--foreground) / .07);
+      background: hsl(var(--background) / .76);
+      box-shadow:
+        inset 0 1px 0 hsl(var(--foreground) / .05),
+        0 0 18px hsl(var(--background) / .32);
+    }
+
+    .corridor.main {
+      left: 3%;
+      top: 17%;
+      width: 94%;
+      height: 5%;
+    }
+
+    .corridor.cross {
+      left: 3%;
+      top: 66%;
+      width: 94%;
+      height: 4%;
+    }
+
+    .corridor.v1 { left: 25%; top: 20%; width: 4%; height: 61%; }
+    .corridor.v2 { left: 48%; top: 20%; width: 4%; height: 61%; }
+    .corridor.v3 { left: 71%; top: 20%; width: 4%; height: 61%; }
+
+    .marker {
+      position: absolute;
+      z-index: 7;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      color: hsl(var(--background));
+      background: hsl(var(--foreground));
+      box-shadow: 0 0 0 8px hsl(var(--foreground) / .10), 0 14px 30px rgba(0, 0, 0, .34);
+    }
+
+    .marker svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .marker.product {
+      display: none;
+      background: hsl(var(--route));
+      box-shadow: 0 0 0 9px hsl(var(--route) / .14), 0 0 26px hsl(var(--route) / .56);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    .marker.product.visible {
+      display: grid;
+    }
+
+    .info-card {
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 22px;
+      background: hsl(var(--background) / .88);
+      padding: 14px;
+      margin-top: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, .34);
+      backdrop-filter: blur(18px);
+    }
+
+    .info-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .info-top h2 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+      letter-spacing: -.01em;
+    }
+
+    .info-top span {
+      height: 27px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: hsl(var(--success) / .12);
+      color: hsl(var(--success));
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .info-card p {
+      margin: 0;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .info-metric {
+      min-width: 0;
+      padding: 9px 8px;
+      border-radius: 15px;
+      background: hsl(var(--card) / .86);
+      border: 1px solid hsl(var(--border) / .58);
+    }
+
+    .info-metric strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      line-height: 1.05;
+    }
+
+    .info-metric span {
+      display: block;
+      margin-top: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: hsl(var(--muted-foreground));
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(394px, calc(100% - 28px));
+      height: 70px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 7px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 26px;
+      background: hsl(var(--background) / .88);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .36);
+      backdrop-filter: blur(18px);
+      z-index: 12;
+    }
+
+    .nav a {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 20px;
+      color: hsl(var(--muted-foreground));
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .nav a.active {
+      color: hsl(var(--primary-foreground));
+      background: hsl(var(--primary));
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    @keyframes routeMove {
+      to { stroke-dashoffset: -22; }
+    }
+
+    @media (min-width: 431px) {
+      body {
+        padding: 20px;
+      }
+
+      .app {
+        min-height: min(860px, 100svh);
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 34px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .44);
+      }
+
+      .map-shell {
+        height: 470px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Localização de estoque">
+    <section class="topbar">
+      <div class="header">
+        <div class="title">
+          <h1>Estoque</h1>
+          <span>Mapa inteligente do warehouse</span>
+        </div>
+        <div class="zone-pill">CD 01</div>
+      </div>
+
+      <form class="search" id="searchForm">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 18.1A7.3 7.3 0 1 0 10.8 3.5A7.3 7.3 0 0 0 10.8 18.1Z"/><path d="M16.2 16.2L21 21"/></svg>
+        <input id="searchInput" type="search" autocomplete="off" placeholder="Buscar por ID, UUID ou nome do produto" />
+      </form>
+
+      <div class="result-strip" id="resultStrip" aria-label="Resultados rápidos"></div>
+    </section>
+
+    <section class="map-shell" aria-label="Mapa do warehouse">
+      <svg class="map-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline class="route-glow" id="routeGlow" points=""></polyline>
+        <polyline class="route-line" id="routeLine" points=""></polyline>
+      </svg>
+
+      <div class="warehouse">
+        <div class="zone docas">Docas</div>
+        <div class="zone recebimento">Você</div>
+        <div class="zone expedicao">Expedição</div>
+
+        <div class="corridor main"></div>
+        <div class="corridor cross"></div>
+        <div class="corridor v1"></div>
+        <div class="corridor v2"></div>
+        <div class="corridor v3"></div>
+
+        <div class="aisle a">Rua A</div>
+        <div class="aisle b">Rua B</div>
+        <div class="aisle c">Rua C</div>
+        <div class="aisle d">Rua D</div>
+
+        <div class="rack r1" data-label="A1-A4"></div>
+        <div class="rack r2" data-label="B1-B4"></div>
+        <div class="rack r3" data-label="C1-C4"></div>
+        <div class="rack r4" data-label="D1-D4"></div>
+        <div class="rack r5" data-label="Reserva"></div>
+        <div class="rack r6" data-label="Pneus"></div>
+      </div>
+
+      <div class="marker" id="userMarker" style="left: 18%; top: 84%;" aria-label="Sua localização">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S19 14.8 19 9A7 7 0 1 0 5 9C5 14.8 12 21 12 21Z"/><path d="M12 11.5A2.5 2.5 0 1 0 12 6.5A2.5 2.5 0 0 0 12 11.5Z"/></svg>
+      </div>
+
+      <div class="marker product" id="productMarker" aria-label="Produto localizado">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7L12 3L20 7L12 11L4 7Z"/><path d="M4 12L12 16L20 12"/><path d="M4 17L12 21L20 17"/></svg>
+      </div>
+    </section>
+
+    <article class="info-card" aria-label="Detalhes da localização">
+      <div class="info-top">
+        <div>
+          <h2 id="productName">Busque um produto</h2>
+          <p id="locationText">O mapa já mostra sua posição no recebimento. Ao buscar, a rota será desenhada até a rua, rack e coluna.</p>
+        </div>
+        <span id="routeStatus">Pronto</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-metric"><strong id="metricRua">-</strong><span>Rua</span></div>
+        <div class="info-metric"><strong id="metricRack">-</strong><span>Rack</span></div>
+        <div class="info-metric"><strong id="metricColuna">-</strong><span>Coluna</span></div>
+      </div>
+    </article>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 4L20 11"/><path d="M6.5 10V20H17.5V10"/></svg>
+        Home
+      </a>
+      <a href="pdv-home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6H19V18H5Z"/><path d="M8 10H16"/><path d="M8 14H13"/></svg>
+        Vendas
+      </a>
+      <a class="active" href="estoque-home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7L12 3L20 7L12 11L4 7Z"/><path d="M4 12L12 16L20 12"/><path d="M4 17L12 21L20 17"/></svg>
+        Estoque
+      </a>
+      <a href="perfil.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12A4 4 0 1 0 12 4A4 4 0 0 0 12 12Z"/><path d="M4.5 20C5.7 16.7 8.4 15 12 15C15.6 15 18.3 16.7 19.5 20"/></svg>
+        Perfil
+      </a>
+    </nav>
+  </main>
+
+  <script>
+    const products = [
+      {
+        id: "123",
+        uuid: "PL-OIL-5W30-001",
+        name: "Óleo Sintético 5W30 1L",
+        rua: "Rua C",
+        rack: "Rack 03",
+        coluna: "Coluna 2",
+        stock: 420,
+        marker: { x: 63, y: 37 },
+        route: [[18, 84], [18, 68], [73, 68], [73, 37]]
+      },
+      {
+        id: "125",
+        uuid: "PL-FLT-FO128-003",
+        name: "Filtro de Óleo Universal FO-128",
+        rua: "Rua B",
+        rack: "Rack 02",
+        coluna: "Coluna 4",
+        stock: 820,
+        marker: { x: 39, y: 53 },
+        route: [[18, 84], [18, 68], [50, 68], [50, 53]]
+      },
+      {
+        id: "127",
+        uuid: "PL-PNEU-29580-005",
+        name: "Pneu Carga 295/80 R22.5",
+        rua: "Rua D",
+        rack: "Rack Pneus",
+        coluna: "Box 6",
+        stock: 18,
+        marker: { x: 78, y: 75 },
+        route: [[18, 84], [18, 68], [78, 68]]
+      },
+      {
+        id: "126",
+        uuid: "PL-GRX-EP2-004",
+        name: "Graxa EP2 Multiuso 20kg",
+        rua: "Rua A",
+        rack: "Rack 01",
+        coluna: "Coluna 1",
+        stock: 42,
+        marker: { x: 16, y: 35 },
+        route: [[18, 84], [18, 68], [27, 68], [27, 35]]
+      }
+    ];
+
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const resultStrip = document.getElementById("resultStrip");
+    const routeLine = document.getElementById("routeLine");
+    const routeGlow = document.getElementById("routeGlow");
+    const productMarker = document.getElementById("productMarker");
+    const productName = document.getElementById("productName");
+    const locationText = document.getElementById("locationText");
+    const routeStatus = document.getElementById("routeStatus");
+    const metricRua = document.getElementById("metricRua");
+    const metricRack = document.getElementById("metricRack");
+    const metricColuna = document.getElementById("metricColuna");
+
+    function productMatches(product, query) {
+      return `${product.id} ${product.uuid} ${product.name}`.toLowerCase().includes(query);
+    }
+
+    function routePoints(product) {
+      return product.route.map(point => point.join(",")).join(" ");
+    }
+
+    function locateProduct(product, options = {}) {
+      if (options.syncInput !== false) {
+        searchInput.value = product.name;
+      }
+      productName.textContent = product.name;
+      locationText.textContent = `O produto está na ${product.rua}, ${product.rack}, ${product.coluna}. Siga a rota azul até a face de acesso do rack.`;
+      routeStatus.textContent = `${product.stock} un.`;
+      metricRua.textContent = product.rua.replace("Rua ", "");
+      metricRack.textContent = product.rack.replace("Rack ", "");
+      metricColuna.textContent = product.coluna.replace("Coluna ", "");
+      productMarker.style.left = `${product.marker.x}%`;
+      productMarker.style.top = `${product.marker.y}%`;
+      productMarker.classList.add("visible");
+      routeLine.setAttribute("points", routePoints(product));
+      routeGlow.setAttribute("points", routePoints(product));
+      routeLine.classList.add("visible");
+      routeGlow.classList.add("visible");
+      if (options.keepResults !== true) {
+        renderResults([]);
+      }
+    }
+
+    function renderResults(results) {
+      resultStrip.classList.toggle("visible", results.length > 0);
+      resultStrip.innerHTML = results.map(product => `
+        <button class="result-chip" type="button" data-product-id="${product.id}">
+          ${product.id} · ${product.name}
+        </button>
+      `).join("");
+    }
+
+    function search() {
+      const query = searchInput.value.trim().toLowerCase();
+      const matches = query ? products.filter(product => productMatches(product, query)) : products.slice(0, 3);
+      if (query && matches.length > 0) {
+        locateProduct(matches[0], { syncInput: false, keepResults: matches.length > 1 });
+      }
+      renderResults(query && matches.length <= 1 ? [] : matches.slice(0, 4));
+    }
+
+    searchForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const query = searchInput.value.trim().toLowerCase();
+      const match = products.find(product => productMatches(product, query)) || products[0];
+      locateProduct(match);
+    });
+
+    searchInput.addEventListener("input", search);
+
+    resultStrip.addEventListener("click", event => {
+      const button = event.target.closest("[data-product-id]");
+      if (!button) return;
+      const product = products.find(item => item.id === button.dataset.productId);
+      if (product) locateProduct(product);
+    });
+
+    renderResults(products.slice(0, 3));
+  </script>
+</body>
+</html>

@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Lub — Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['"Space Grotesk"', 'sans-serif'],
+                        body: ['"DM Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #07080c;
+            --bg-1: #0d0f15;
+            --bg-2: #131620;
+            --bg-3: #1a1e2c;
+            --border: #1e2234;
+            --border-light: #282d42;
+            --gold: #C9A84C;
+            --gold-dim: rgba(201,168,76,0.08);
+            --gold-border: rgba(201,168,76,0.2);
+            --text: #E8E8ED;
+            --text-2: #8B8E9C;
+            --text-3: #4E5168;
+            --success: #34D399;
+            --success-dim: rgba(52,211,153,0.1);
+            --warning: #FBBF24;
+            --warning-dim: rgba(251,191,36,0.1);
+            --danger: #F87171;
+            --danger-dim: rgba(248,113,113,0.1);
+        }
+        * { box-sizing: border-box; }
+        body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-1); }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+        .card {
+            background: var(--bg-1);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .card:hover { border-color: var(--border-light); background: var(--bg-2); }
+
+        .health-bar-track {
+            height: 5px;
+            background: var(--bg-3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .health-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s ease;
+        }
+
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .live-dot { animation: pulse-live 2s ease-in-out infinite; }
+
+        @keyframes glow-ai {
+            0%, 100% { border-color: var(--gold-border); }
+            50% { border-color: rgba(201,168,76,0.35); }
+        }
+        .ai-glow { animation: glow-ai 4s ease-in-out infinite; }
+
+        .pill-btn {
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-2);
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .pill-btn:hover { color: var(--text); background: var(--bg-3); }
+        .pill-btn.active { color: var(--gold); background: var(--gold-dim); border-color: var(--gold-border); }
+
+        .dropdown-content {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            min-width: 220px;
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px;
+            z-index: 100;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+        }
+        .dropdown-item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-2);
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .dropdown-item:hover { background: var(--bg-3); color: var(--text); }
+        .dropdown-item.selected { color: var(--gold); background: var(--gold-dim); }
+
+        .op-metric { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+        .op-metric + .op-metric { border-top: 1px solid var(--border); }
+
+        .timeline-item {
+            display: flex; gap: 12px; padding: 10px 0;
+            transition: background 0.15s ease;
+        }
+        .timeline-item + .timeline-item { border-top: 1px solid var(--border); }
+
+        .ai-card {
+            padding: 14px;
+            border-left: 3px solid var(--gold-border);
+            background: var(--gold-dim);
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 10px;
+            transition: border-color 0.2s ease;
+        }
+        .ai-card:hover { border-left-color: var(--gold); }
+        .ai-card.urgency-high { border-left-color: var(--danger); background: var(--danger-dim); }
+        .ai-card.urgency-high:hover { border-left-color: #fca5a5; }
+        .ai-card.urgency-medium { border-left-color: var(--warning); background: var(--warning-dim); }
+        .ai-card.urgency-medium:hover { border-left-color: #fde68a; }
+
+        .ai-action {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--gold);
+            background: rgba(201,168,76,0.12);
+            border: 1px solid rgba(201,168,76,0.2);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            margin-top: 8px;
+        }
+        .ai-action:hover { background: rgba(201,168,76,0.2); }
+
+        .rank-row {
+            display: flex; align-items: center; gap: 12px;
+            padding: 8px 0; transition: background 0.15s ease;
+        }
+        .rank-row + .rank-row { border-top: 1px solid var(--border); }
+
+        .corp-row {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 0.8fr 1fr 0.8fr;
+            padding: 10px 14px;
+            font-size: 13px;
+            align-items: center;
+            transition: background 0.15s ease;
+            cursor: pointer;
+        }
+        .corp-row:hover { background: var(--bg-3); }
+        .corp-row.header { color: var(--text-3); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; cursor: default; }
+        .corp-row.header:hover { background: transparent; }
+
+        .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+        .toast {
+            padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 500;
+            background: var(--bg-3); border: 1px solid var(--border-light); color: var(--text);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            animation: toast-in 0.3s ease forwards;
+        }
+        .toast-exit { animation: toast-out 0.3s ease forwards; }
+        @keyframes toast-in { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+        @keyframes toast-out { from { opacity:1; transform: translateY(0); } to { opacity:0; transform: translateY(12px); } }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-2);
+            letter-spacing: -0.01em;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-title i { width: 15px; height: 15px; color: var(--text-3); }
+
+        .search-box {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 12px 7px 36px;
+            font-size: 13px;
+            color: var(--text);
+            outline: none;
+            width: 320px;
+            transition: border-color 0.2s ease, width 0.3s ease;
+        }
+        .search-box:focus { border-color: var(--gold-border); width: 400px; }
+        .search-box::placeholder { color: var(--text-3); }
+
+        .notif-badge {
+            position: absolute; top: -3px; right: -3px;
+            width: 16px; height: 16px; border-radius: 50%;
+            background: var(--danger); color: #fff;
+            font-size: 9px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .live-dot, .ai-glow { animation: none; }
+            .health-bar-fill { transition: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 border-b border-[var(--border)] backdrop-blur-xl" style="background:rgba(7,8,12,0.85);">
+        <div class="flex items-center justify-between px-6 h-14">
+            <!-- Esquerda: Logo -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-md flex items-center justify-content-center" style="background:var(--gold);display:flex;align-items:center;justify-content:center;">
+                        <span class="font-heading font-bold text-xs" style="color:var(--bg);">PL</span>
+                    </div>
+                    <span class="font-heading font-semibold text-sm tracking-tight">Premium Lub</span>
+                </div>
+                <span class="text-xs font-medium px-2 py-0.5 rounded" style="background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border);">Analytics</span>
+            </div>
+
+            <!-- Centro: Pesquisa -->
+            <div class="relative hidden lg:block">
+                <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style="color:var(--text-3);"></i>
+                <input type="text" class="search-box" placeholder="Buscar empresa, módulo, métrica..." id="globalSearch" autocomplete="off">
+                <div id="searchResults" class="dropdown-content hidden" style="left:0;right:0;min-width:400px;max-height:280px;overflow-y:auto;"></div>
+            </div>
+
+            <!-- Direita: Controles -->
+            <div class="flex items-center gap-2">
+                <!-- Indicador AO VIVO -->
+                <div class="flex items-center gap-1.5 mr-2 px-2.5 py-1 rounded-md" style="background:var(--success-dim);">
+                    <div class="live-dot w-1.5 h-1.5 rounded-full" style="background:var(--success);"></div>
+                    <span class="text-[10.5px] font-semibold tracking-wide" style="color:var(--success);">AO VIVO</span>
+                </div>
+
+                <!-- Período -->
+                <div class="relative" id="periodDropdown">
+                    <button class="pill-btn flex items-center gap-1.5" onclick="toggleDropdown('periodMenu')">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                        <span id="periodLabel">30 dias</span>
+                        <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                    </button>
+                    <div id="periodMenu" class="dropdown-content hidden" style="min-width:160px;"></div>
+                </div>
+
+                <!-- Empresa -->
+                <div class="relative" id="companyDropdown">
+                    <button class="pill-btn flex items-center gap-1.5" onclick="toggleDropdown('companyMenu')">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                        <span id="companyLabel">Grupo</span>
+                        <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                    </button>
+                    <div id="companyMenu" class="dropdown-content hidden" style="min-width:220px;"></div>
+                </div>
+
+                <!-- Notificações -->
+                <div class="relative" id="notifDropdown">
+                    <button class="relative p-2 rounded-lg transition-colors hover:bg-[var(--bg-3)]" onclick="toggleDropdown('notifMenu')">
+                        <i data-lucide="bell" class="w-4 h-4" style="color:var(--text-2);"></i>
+                        <span class="notif-badge" id="notifBadge">5</span>
+                    </button>
+                    <div id="notifMenu" class="dropdown-content hidden" style="min-width:300px;"></div>
+                </div>
+
+                <!-- Perfil -->
+                <button class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold ml-1" style="background:var(--bg-3);color:var(--text-2);border:1px solid var(--border);">RM</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="px-6 py-5 max-w-[1600px] mx-auto">
+
+        <!-- KPIs EXECUTIVOS -->
+        <section id="kpiSection" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-5"></section>
+
+        <!-- SAÚDE DO GRUPO + GRÁFICO PRINCIPAL -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+            <div class="lg:col-span-3 card p-5" id="healthPanel"></div>
+            <div class="lg:col-span-9 card p-5" id="chartPanel"></div>
+        </section>
+
+        <!-- CENTRO OPERACIONAL -->
+        <section class="mb-5">
+            <div class="section-title"><i data-lucide="activity"></i>Centro Operacional</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3" id="opsPanel"></div>
+        </section>
+
+        <!-- VISÃO CORPORATIVA + RANKING -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-5">
+            <div class="lg:col-span-7 card p-5" id="corporatePanel"></div>
+            <div class="lg:col-span-5 card p-5" id="rankingPanel"></div>
+        </section>
+
+        <!-- TIMELINE + IA -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 pb-8">
+            <div class="lg:col-span-7 card p-5" id="timelinePanel"></div>
+            <div class="lg:col-span-5 card p-5 ai-glow" id="aiPanel"></div>
+        </section>
+    </main>
+
+    <!-- TOASTS -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+    /* =========================================================
+       DADOS DO ERP — PREMIUM LUB
+       ========================================================= */
+
+    const COMPANIES = [
+        { id: 'grupo', name: 'Grupo Premium Lub', short: 'Grupo' },
+        { id: 'matriz', name: 'Premium Lub Matriz', short: 'Matriz' },
+        { id: 'pinheiros', name: 'Premium Lub Pinheiros', short: 'Pinheiros' },
+        { id: 'campinas', name: 'Premium Lub Campinas', short: 'Campinas' },
+        { id: 'distribuidora', name: 'Premium Lub Distribuidora', short: 'Distribuidora' },
+    ];
+
+    const PERIODS = [
+        { id: 'hoje', name: 'Hoje' },
+        { id: '7dias', name: '7 dias' },
+        { id: '30dias', name: '30 dias' },
+        { id: 'mes', name: 'Mês atual' },
+        { id: 'ano', name: 'Ano atual' },
+    ];
+
+    const CHART_METRICS = [
+        { id: 'receita', name: 'Receita' },
+        { id: 'lucro', name: 'Lucro' },
+        { id: 'compras', name: 'Compras' },
+        { id: 'estoque', name: 'Estoque' },
+        { id: 'pedidos', name: 'Pedidos' },
+    ];
+
+    const RANKING_TABS = ['Produtos', 'Clientes', 'Vendedores', 'Fornecedores'];
+
+    /* Dados consolidados do Grupo */
+    const GROUP_DATA = {
+        kpis: [
+            { label: 'Receita', value: 2847392, prefix: 'R$ ', trend: 12.3, icon: 'trending-up' },
+            { label: 'Lucro Líquido', value: 412856, prefix: 'R$ ', trend: 8.7, icon: 'banknote' },
+            { label: 'Fluxo de Caixa', value: 1234567, prefix: 'R$ ', trend: -2.1, icon: 'wallet' },
+            { label: 'Ticket Médio', value: 3847, prefix: 'R$ ', trend: 5.4, icon: 'receipt' },
+            { label: 'Contas a Receber', value: 892341, prefix: 'R$ ', trend: 3.2, icon: 'arrow-down-left' },
+            { label: 'Contas a Pagar', value: 567123, prefix: 'R$ ', trend: -1.8, icon: 'arrow-up-right' },
+            { label: 'Valor do Estoque', value: 3456789, prefix: 'R$ ', trend: 0.5, icon: 'package' },
+            { label: 'Pedidos', value: 1847, prefix: '', trend: 15.6, icon: 'shopping-cart' },
+            { label: 'Clientes Ativos', value: 2341, prefix: '', trend: 2.3, icon: 'users' },
+            { label: 'Alertas', value: 23, prefix: '', trend: 4, icon: 'alert-triangle' },
+        ],
+        health: [
+            { name: 'Financeiro', value: 98 },
+            { name: 'Estoque', value: 91 },
+            { name: 'Compras', value: 76 },
+            { name: 'Fiscal', value: 89 },
+            { name: 'Logística', value: 71 },
+            { name: 'Atendimento', value: 95 },
+            { name: 'RH', value: 87 },
+        ],
+        chartData: {
+            receita:  [1820000, 1950000, 2100000, 2280000, 2410000, 2530000, 2620000, 2710000, 2780000, 2847392],
+            lucro:    [280000, 295000, 310000, 330000, 348000, 362000, 375000, 388000, 400000, 412856],
+            compras:  [980000, 1050000, 1120000, 1200000, 1280000, 1340000, 1380000, 1410000, 1440000, 1470000],
+            estoque:  [3100000, 3150000, 3200000, 3280000, 3320000, 3350000, 3380000, 3410000, 3440000, 3456789],
+            pedidos:  [1420, 1510, 1580, 1640, 1690, 1720, 1760, 1790, 1820, 1847],
+        },
+        operations: {
+            estoque:      { icon: 'package', label: 'Estoque', items: [
+                { name: 'Abaixo do mínimo', value: 14, color: 'var(--danger)' },
+                { name: 'Sem giro', value: 8, color: 'var(--warning)' },
+                { name: 'Inventários', value: 2, color: 'var(--text-2)' },
+                { name: 'Transferências', value: 5, color: 'var(--text-2)' },
+            ]},
+            compras:      { icon: 'truck', label: 'Compras', items: [
+                { name: 'Aguardando aprovação', value: 12, color: 'var(--warning)' },
+                { name: 'Atrasadas', value: 4, color: 'var(--danger)' },
+                { name: 'Valor pendente', value: 'R$ 342.891', color: 'var(--text)' },
+            ]},
+            financeiro:   { icon: 'landmark', label: 'Financeiro', items: [
+                { name: 'Recebimentos do dia', value: 'R$ 89.450', color: 'var(--success)' },
+                { name: 'Pagamentos do dia', value: 'R$ 67.230', color: 'var(--text)' },
+                { name: 'Saldo previsto', value: 'R$ 22.220', color: 'var(--success)' },
+            ]},
+            fiscal:       { icon: 'file-text', label: 'Fiscal', items: [
+                { name: 'NF-e pendentes', value: 7, color: 'var(--warning)' },
+                { name: 'NF-e rejeitadas', value: 2, color: 'var(--danger)' },
+                { name: 'Eventos fiscais', value: 3, color: 'var(--text-2)' },
+            ]},
+            logistica:    { icon: 'map-pin', label: 'Logística', items: [
+                { name: 'Recebimentos', value: 6, color: 'var(--text)' },
+                { name: 'Separações', value: 11, color: 'var(--text)' },
+                { name: 'Expedições', value: 8, color: 'var(--text)' },
+                { name: 'Entregas', value: 5, color: 'var(--text)' },
+            ]},
+            atendimento:  { icon: 'headphones', label: 'Atendimento', items: [
+                { name: 'Chamados abertos', value: 23, color: 'var(--warning)' },
+                { name: 'SLA em risco', value: 4, color: 'var(--danger)' },
+                { name: 'Pendências', value: 9, color: 'var(--text-2)' },
+            ]},
+        },
+        corporate: [
+            { name: 'Matriz', receita: 1234567, lucro: 198765, margem: 16.1, estoque: 1456789, crescimento: 8.3, health: 94 },
+            { name: 'Pinheiros', receita: 847230, lucro: 133826, margem: 15.8, estoque: 987234, crescimento: 18.2, health: 91 },
+            { name: 'Campinas', receita: 512345, lucro: 52345, margem: 10.2, estoque: 678432, crescimento: -3.1, health: 72 },
+            { name: 'Distribuidora', receita: 253250, lucro: 27920, margem: 11.0, estoque: 334334, crescimento: 5.7, health: 78 },
+        ],
+        departments: [
+            { name: 'Financeiro', receita: 2847392, despesas: 2120000, lucro: 727392, margem: 25.5 },
+            { name: 'Estoque', valor: 3456789, giro: 3.2, abaixoMin: 14, avarias: 2 },
+            { name: 'Compras', pedidos: 89, valor: 1470000, fornecedores: 34, atrasos: 4 },
+            { name: 'Fiscal', emitidas: 1247, pendentes: 7, rejeitadas: 2, eventos: 3 },
+            { name: 'Logística', recebimentos: 6, expedicoes: 8, entregas: 5, atrasos: 1 },
+            { name: 'Vendas', pedidos: 1847, ticketMedio: 3847, cancelamentos: 23, devolucoes: 8 },
+        ],
+        ranking: {
+            Produtos: [
+                { name: 'Óleo Premium 5W30', value: 342890 },
+                { name: 'Graxa EP2 Multiuso', value: 287450 },
+                { name: 'Óleo Diesel 15W40', value: 245120 },
+                { name: 'Fluído Hidráulico 46', value: 198760 },
+                { name: 'Solvente Industrial', value: 167340 },
+            ],
+            Clientes: [
+                { name: 'Translog Transportes', value: 487230 },
+                { name: 'Metalúrgica São Paulo', value: 345670 },
+                { name: 'Agropecuária Horizonte', value: 298450 },
+                { name: 'Construtora Vertente', value: 234890 },
+                { name: 'Indústria Alfa Peças', value: 198760 },
+            ],
+            Vendedores: [
+                { name: 'Carlos Mendes', value: 678430 },
+                { name: 'Ana Ferreira', value: 534210 },
+                { name: 'Roberto Silva', value: 487650 },
+                { name: 'Juliana Costa', value: 412340 },
+                { name: 'Fernando Alves', value: 356780 },
+            ],
+            Fornecedores: [
+                { name: 'Petrobras Lubrificantes', value: 892340 },
+                { name: 'Castrol Distribuidora', value: 567890 },
+                { name: 'Mobil Comercial', value: 445670 },
+                { name: 'Shell Lubrificantes', value: 378230 },
+                { name: 'Valvoline Brasil', value: 234560 },
+            ],
+        },
+        timeline: [
+            { time: '08:47', company: 'Matriz', event: 'Pedido #4521 criado — R$ 12.450,00', type: 'shopping-cart' },
+            { time: '08:32', company: 'Pinheiros', event: 'NF-e #78234 emitida com sucesso', type: 'file-text' },
+            { time: '08:15', company: 'Campinas', event: 'Compra #892 aprovada pelo gestor', type: 'check-circle' },
+            { time: '07:58', company: 'Matriz', event: 'Transferência iniciada para Pinheiros', type: 'arrow-right-left' },
+            { time: '07:41', company: 'Distribuidora', event: 'Pagamento R$ 45.230 confirmado', type: 'credit-card' },
+            { time: '07:23', company: 'Pinheiros', event: 'Estoque ajustado — Lote #4521', type: 'package' },
+            { time: '07:05', company: 'Campinas', event: 'Recebimento concluído — 47 itens', type: 'truck' },
+            { time: '06:48', company: 'Matriz', event: 'SLA violado — Chamado #234', type: 'alert-triangle' },
+        ],
+        ai: [
+            { text: 'O estoque de Óleo Premium 5W30 será insuficiente em aproximadamente 3 dias ao ritmo atual de vendas.', urgency: 'high', action: 'Ver estoque' },
+            { text: 'A filial Pinheiros apresentou crescimento de 18% no período. Considere realocar recursos para acompanhar a demanda.', urgency: 'low', action: 'Ver detalhes' },
+            { text: 'O fornecedor Petrobras Lubrificantes atrasou duas entregas consecutivas. Risco de desabastecimento em 5 dias.', urgency: 'high', action: 'Avaliar fornecedor' },
+            { text: 'O caixa consolidado poderá ficar negativo em 3 dias caso os recebimentos previstos não sejam realizados.', urgency: 'medium', action: 'Ver fluxo de caixa' },
+            { text: 'O ticket médio da Distribuidora está 12% abaixo da média do grupo. Recomenda-se análise da carteira de clientes.', urgency: 'low', action: 'Analisar carteira' },
+        ],
+        notifications: [
+            { text: 'NF-e rejeitada — Pinheiros', time: '2 min', read: false },
+            { text: 'Estoque crítico — Óleo 5W30', time: '15 min', read: false },
+            { text: 'SLA violado — Chamado #234', time: '1h', read: false },
+            { text: 'Pagamento atrasado — Fornecedor Castrol', time: '2h', read: false },
+            { text: 'Compra aprovada — Campinas', time: '3h', read: false },
+        ],
+    };
+
+    /* Modificadores por empresa para gerar dados específicos */
+    const COMPANY_MODIFIERS = {
+        matriz:        { kpiMul: [0.43, 0.48, 0.42, 1.05, 0.45, 0.40, 0.42, 0.38, 0.35, 0.35], healthAdj: [0,2,3,1,4,0,-1], opsMul: [0.4,0.35,0.38,0.30,0.35,0.30] },
+        pinheiros:     { kpiMul: [0.30, 0.32, 0.30, 0.95, 0.28, 0.27, 0.29, 0.28, 0.26, 0.22], healthAdj: [1,1,-2,2,3,1,2], opsMul: [0.25,0.22,0.25,0.25,0.28,0.25] },
+        campinas:      { kpiMul: [0.18, 0.13, 0.15, 0.90, 0.16, 0.18, 0.20, 0.17, 0.18, 0.30], healthAdj: [-3,-4,-5,-2,-6,-3,-4], opsMul: [0.20,0.25,0.18,0.28,0.20,0.25] },
+        distribuidora: { kpiMul: [0.09, 0.07, 0.13, 0.80, 0.11, 0.15, 0.09, 0.17, 0.21, 0.13], healthAdj: [-2,-3,-1,0,-4,-2,-3], opsMul: [0.15,0.18,0.19,0.17,0.17,0.20] },
+    };
+
+    /* =========================================================
+       ESTADO DA APLICAÇÃO
+       ========================================================= */
+    let state = {
+        company: 'grupo',
+        period: '30dias',
+        chartMetric: 'receita',
+        rankingTab: 'Produtos',
+    };
+    let mainChart = null;
+
+    /* =========================================================
+       FUNÇÕES UTILITÁRIAS
+       ========================================================= */
+    function fmtCurrency(v) {
+        if (typeof v === 'string') return v;
+        return 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+    }
+    function fmtNumber(v) {
+        if (typeof v === 'string') return v;
+        return Math.round(v).toLocaleString('pt-BR');
+    }
+    function fmtPercent(v) {
+        return v.toFixed(1).replace('.', ',') + '%';
+    }
+    function fmtCompact(v) {
+        if (v >= 1000000) return 'R$ ' + (v/1000000).toFixed(1).replace('.', ',') + 'M';
+        if (v >= 1000) return 'R$ ' + (v/1000).toFixed(0) + 'K';
+        return 'R$ ' + v;
+    }
+    function healthColor(v) {
+        if (v >= 90) return 'var(--gold)';
+        if (v >= 80) return 'var(--success)';
+        if (v >= 70) return 'var(--warning)';
+        return 'var(--danger)';
+    }
+    function trendColor(v) {
+        /* Para alertas, tendência positiva é ruim */
+        return v > 0 ? 'var(--success)' : v < 0 ? 'var(--danger)' : 'var(--text-3)';
+    }
+    function trendIcon(v) {
+        return v > 0 ? 'trending-up' : v < 0 ? 'trending-down' : 'minus';
+    }
+    function isAlertKpi(label) {
+        return label === 'Alertas' || label === 'Contas a Pagar';
+    }
+    function getTrendColor(kpi) {
+        if (isAlertKpi(kpi.label)) return kpi.trend > 0 ? 'var(--danger)' : kpi.trend < 0 ? 'var(--success)' : 'var(--text-3)';
+        return kpi.trend > 0 ? 'var(--success)' : kpi.trend < 0 ? 'var(--danger)' : 'var(--text-3)';
+    }
+    function getTrendIcon(kpi) {
+        if (isAlertKpi(kpi.label)) return kpi.trend > 0 ? 'trending-up' : kpi.trend < 0 ? 'trending-down' : 'minus';
+        return kpi.trend > 0 ? 'trending-up' : kpi.trend < 0 ? 'trending-down' : 'minus';
+    }
+
+    /* =========================================================
+       GERAÇÃO DE DADOS POR EMPRESA
+       ========================================================= */
+    function getCompanyData(id) {
+        if (id === 'grupo') return GROUP_DATA;
+        const mod = COMPANY_MODIFIERS[id];
+        if (!mod) return GROUP_DATA;
+        const base = GROUP_DATA;
+        const companyObj = COMPANIES.find(c => c.id === id);
+
+        /* KPIs */
+        const kpis = base.kpis.map((k, i) => {
+            const mul = mod.kpiMul[i] || 0.2;
+            return { ...k, value: Math.round(k.value * mul), trend: +(k.trend * (0.5 + Math.random())).toFixed(1) };
+        });
+
+        /* Saúde */
+        const health = base.health.map((h, i) => ({
+            ...h,
+            value: Math.min(100, Math.max(30, h.value + (mod.healthAdj[i] || 0) + Math.round((Math.random()-0.5)*6)))
+        }));
+
+        /* Chart */
+        const chartData = {};
+        for (const key of Object.keys(base.chartData)) {
+            chartData[key] = base.chartData[key].map(v => Math.round(v * (mod.kpiMul[0] || 0.2) * (0.92 + Math.random()*0.16)));
+        }
+
+        /* Operações */
+        const opsKeys = Object.keys(base.operations);
+        const operations = {};
+        opsKeys.forEach((key, i) => {
+            const mul = mod.opsMul[i] || 0.2;
+            const src = base.operations[key];
+            operations[key] = {
+                ...src,
+                items: src.items.map(item => {
+                    if (typeof item.value === 'number') return { ...item, value: Math.max(0, Math.round(item.value * mul)) };
+                    /* Valor monetário */
+                    const numVal = parseInt(item.value.replace(/\D/g, ''));
+                    if (!isNaN(numVal)) {
+                        return { ...item, value: fmtCurrency(Math.round(numVal * mul)) };
+                    }
+                    return { ...item };
+                })
+            };
+        });
+
+        /* Timeline filtrado */
+        const timeline = base.timeline.filter(t => t.company === companyObj.short).length > 0
+            ? base.timeline.filter(t => t.company === companyObj.short)
+            : base.timeline.slice(0, 5);
+
+        /* AI filtrado */
+        const ai = base.ai.filter(a => {
+            if (id === 'campinas') return a.urgency === 'high' || a.urgency === 'medium';
+            if (id === 'distribuidora') return a.text.includes('ticket') || a.text.includes('Distribuidora');
+            return true;
+        }).slice(0, 3);
+
+        /* Ranking com dados da empresa */
+        const ranking = {};
+        for (const tab of RANKING_TABS) {
+            ranking[tab] = (base.ranking[tab] || []).map(r => ({
+                ...r,
+                value: Math.round(r.value * (mod.kpiMul[0] || 0.2) * (0.8 + Math.random()*0.4))
+            }));
+        }
+
+        return { kpis, health, chartData, operations, corporate: base.corporate, departments: base.departments, ranking, timeline, ai, notifications: base.notifications };
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO — KPIs
+       ========================================================= */
+    function renderKPIs() {
+        const data = getCompanyData(state.company);
+        const el = document.getElementById('kpiSection');
+        el.innerHTML = data.kpis.map(k => {
+            const tc = getTrendColor(k);
+            const ti = getTrendIcon(k);
+            const displayVal = k.prefix === 'R$ ' ? fmtCompact(k.value) : fmtNumber(k.value);
+            const trendStr = k.trend > 0 ? '+' + fmtPercent(k.trend) : fmtPercent(k.trend);
+            return `
+                <div class="card px-4 py-3.5 cursor-default">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-medium" style="color:var(--text-3);">${k.label}</span>
+                        <div class="flex items-center gap-1">
+                            <i data-lucide="${ti}" class="w-3 h-3" style="color:${tc};"></i>
+                            <span class="text-[11px] font-semibold" style="color:${tc};">${trendStr}</span>
+                        </div>
+                    </div>
+                    <div class="font-heading font-bold text-lg tracking-tight" style="color:var(--text);">${displayVal}</div>
+                </div>`;
+        }).join('');
+        lucide.createIcons();
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO — SAÚDE DO GRUPO
+       ========================================================= */
+    function renderHealth() {
+        const data = getCompanyData(state.company);
+        const el = document.getElementById('healthPanel');
+        const title = state.company === 'grupo' ? 'Saúde do Grupo' : 'Saúde — ' + COMPANIES.find(c=>c.id===state.company).short;
+        const avg = Math.round(data.health.reduce((s,h) => s+h.value, 0) / data.health.length);
+        el.innerHTML = `
+            <div class="section-title"><i data-lucide="heart-pulse"></i>${title}</div>
+            <div class="flex items-center justify-between mb-4 px-1">
+                <span class="text-[11px] font-medium" style="color:var(--text-3);">Índice geral</span>
+                <span class="font-heading font-bold text-2xl tracking-tight" style="color:${healthColor(avg)};">${avg}%</span>
+            </div>
+            <div class="space-y-3.5">
+                ${data.health.map(h => `
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="text-[12px]" style="color:var(--text-2);">${h.name}</span>
+                            <span class="text-[12px] font-semibold" style="color:${healthColor(h.value)};">${h.value}%</span>
+                        </div>
+                        <div class="health-bar-track">
+                            <div class="health-bar-fill" style="width:${h.value}%;background:${healthColor(h.value)};"></div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>`;
+        lucide.createIcons();
+        /* Animar barras */
+        requestAnimationFrame(() => {
+            el.querySelectorAll('.health-bar-fill').forEach(bar => {
+                const w = bar.style.width;
+                bar.style.width = '0%';
+                requestAnimationFrame(() => { bar.style.width = w; });
+            });
+        });
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO — GRÁFICO PRINCIPAL
+       ========================================================= */
+    const CHART_LABELS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out'];
+
+    function renderChart() {
+        const data = getCompanyData(state.company);
+        const panel = document.getElementById('chartPanel');
+        const metricObj = CHART_METRICS.find(m => m.id === state.chartMetric);
+
+        panel.innerHTML = `
+            <div class="flex items-center justify-between mb-4">
+                <div class="section-title mb-0"><i data-lucide="bar-chart-3"></i>${metricObj.name} — ${state.company === 'grupo' ? 'Grupo' : COMPANIES.find(c=>c.id===state.company).short}</div>
+                <div class="flex gap-1">
+                    ${CHART_METRICS.map(m => `<button class="pill-btn ${m.id === state.chartMetric ? 'active' : ''}" onclick="setChartMetric('${m.id}')">${m.name}</button>`).join('')}
+                </div>
+            </div>
+            <div style="height:260px;position:relative;">
+                <canvas id="mainChartCanvas"></canvas>
+            </div>`;
+        lucide.createIcons();
+
+        const canvas = document.getElementById('mainChartCanvas');
+        const ctx = canvas.getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+        gradient.addColorStop(0, 'rgba(201,168,76,0.25)');
+        gradient.addColorStop(1, 'rgba(201,168,76,0)');
+
+        const isCurrency = ['receita','lucro','compras','estoque'].includes(state.chartMetric);
+        const chartValues = data.chartData[state.chartMetric] || data.chartData.receita;
+
+        if (mainChart) mainChart.destroy();
+        mainChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: CHART_LABELS,
+                datasets: [{
+                    data: chartValues,
+                    borderColor: '#C9A84C',
+                    backgroundColor: gradient,
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    pointHoverBackgroundColor: '#C9A84C',
+                    pointHoverBorderColor: '#fff',
+                    pointHoverBorderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1e2c',
+                        titleColor: '#E8E8ED',
+                        bodyColor: '#8B8E9C',
+                        borderColor: '#282d42',
+                        borderWidth: 1,
+                        padding: 12,
+                        cornerRadius: 8,
+                        displayColors: false,
+                        titleFont: { family: 'Space Grotesk', weight: '600', size: 13 },
+                        bodyFont: { family: 'DM Sans', size: 12 },
+                        callbacks: {
+                            label: (ctx) => isCurrency ? fmtCurrency(ctx.parsed.y) : fmtNumber(ctx.parsed.y)
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#4E5168', font: { family: 'DM Sans', size: 11.5 } },
+                        border: { display: false },
+                    },
+                    y: {
+                        grid: { color: 'rgba(30,34,52,0.6)', drawBorder: false },
+                        ticks: {
+                            color: '#4E5168',
+                            font: { family: 'DM Sans', size: 11.5 },
+                            maxTicksLimit: 5,
+                            callback: (v) => isCurrency ? fmtCompact(v) : fmtNumber(v),
+                        },
+                        border: { display: false },
+                    }
+                },
+                interaction: { intersect: false, mode: 'index' },
+            }
+        });
+    }
+
+    function setChartMetric(id) {
+        state.chartMetric = id;
+        renderChart();
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO — CENTRO OPERACIONAL
+       ========================================================= */
+    function renderOperations() {
+        const data = getCompanyData(state.company);
+        const el = document.getElementById('opsPanel');
+        el.innerHTML = Object.values(data.operations).map(op => `
+            <div class="card p-4">
+                <div class="flex items-center gap-2 mb-3">
+                    <i data-lucide="${op.icon}" class="w-4 h-4" style="color:var(--text-3);"></i>
+                    <span class="font-heading font-semibold text-[13px]" style="color:var(--text);">${op.label}</span>
+                </div>
+                <div>
+                    ${op.items.map(item => `
+                        <div class="op-metric">
+                            <span class="text-[11.5px]" style="color:var(--text-3);">${item.name}</span>
+                            <span class="text-[12.5px] font-semibold" style="color:${item.color};">${typeof item.value === 'number' ? fmtNumber(item.value) : item.value}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+        lucide.createIcons();
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO — VISÃO CORPORATIVA
+       ========================================================= */
+    function renderCorporate() {
+        const panel = document.getElementById('corporatePanel');
+        const isGrupo = state.company === 'grupo';
+
+        if (isGrupo) {
+            /* Visão por empresas */
+            panel.innerHTML = `
+                <div class="section-title"><i data-lucide="building-2"></i>Visão Corporativa</div>
+                <div class="corp-row header">
+                    <span>Empresa</span><span>Receita</span><span>Lucro</span><span>Margem</span><span>Estoque</span><span>Cresc.</span>
+                </div>
+                ${GROUP_DATA.corporate.map(c => `
+                    <div class="corp-row" onclick="selectCompany('${c.name.toLowerCase()}')">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-2 h-2 rounded-full" style="background:${healthColor(c.health)};"></div>
+                            <span class="font-medium" style="color:var(--text);">${c.name}</span>
+                        </div>
+                        <span style="color:var(--text-2);">${fmtCompact(c.receita)}</span>
+                        <span style="color:var(--text-2);">${fmtCompact(c.lucro)}</span>
+                        <span style="color:${c.margem >= 14 ? 'var(--success)' : c.margem >= 11 ? 'var(--warning)' : 'var(--danger)'};">${fmtPercent(c.margem)}</span>
+                        <span style="color:var(--text-2);">${fmtCompact(c.estoque)}</span>
+                        <span style="color:${c.crescimento >= 0 ? 'var(--success)' : 'var(--danger)'};">${c.crescimento > 0 ? '+' : ''}${fmtPercent(c.crescimento)}</span>
+                    </div>
+                `).join('')}
+            `;
+        } else {
+            /* Visão por departamentos */
+            const companyShort = COMPANIES.find(c => c.id === state.company).short;
+            panel.innerHTML = `
+                <div class="section-title"><i data-lucide="layout-grid"></i>Departamentos — ${companyShort}</div>
+                <div class="space-y-2.5">
+                    ${GROUP_DATA.departments.map(d => {
+                        const metricEntries = Object.entries(d).filter(([k]) => k !== 'name');
+                        return `
+                            <div class="card p-3.5">
+                                <div class="font-heading font-semibold text-[13px] mb-2" style="color:var(--text);">${d.name}</div>
+                                <div class="flex flex-wrap gap-x-6 gap-y-1">
+                                    ${metricEntries.map(([key, val]) => `
+                                        <div>
+                                            <span class="text-[10.5px] capitalize" style="color:var(--text-3);">${key.replace(/([A-Z])/g, ' $1').trim()}</span>
+                                            <span class="text-[12px] font-semibold ml-1.5" style="color:var(--text-2);">${typeof val === 'number' && val > 1000 ? fmtCompact(val) : typeof val === 'number' ? fmtNumber(val) : val}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>`;
+                    }).join('')}
+                </div>`;
+        }
+        lucide.createIcons();
+    }
+
+    function selectCompany(name) {
+        const match = COMPANIES.find(c => c.short.toLowerCase() === name || c.name.toLowerCase().includes(name));
+        if (match) {
+            state.company = match.id;
+            document.getElementById('companyLabel').textContent = match.short;
+            renderAll();
+            showToast('Filtrado: ' + match.name);
+        }
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO — RANKING
+       ========================================================= */
+    function renderRanking() {
+        const data = getCompanyData(state.company);
+        const panel = document.getElementById('rankingPanel');
+        const items = data.ranking[state.rankingTab] || [];
+
+        panel.innerHTML = `
+            <div class="section-title"><i data-lucide="trophy"></i>Ranking</div>
+            <div class="flex gap-1 mb-4 flex-wrap">
+                ${RANKING_TABS.map(tab => `<button class="pill-btn ${tab === state.rankingTab ? 'active' : ''}" onclick="setRankingTab('${tab}')">${tab}</button>`).join('')}
+            </div>
+            <div>
+                ${items.map((item, i) => {
+                    const rankColors = ['var(--gold)', 'var(--text-2)', '#CD7F32', 'var(--text-3)', 'var(--text-3)'];
+                    return `
+                        <div class="rank-row">
+                            <span class="font-heading font-bold text-[13px] w-5 text-center" style="color:${rankColors[i] || 'var(--text-3)'};">${i + 1}</span>
+                            <span class="text-[12.5px] flex-1" style="color:var(--text);">${item.name}</span>
+                            <span class="text-[12px] font-semibold" style="color:var(--text-2);">${fmtCompact(item.value)}</span>
+                        </div>`;
+                }).join('')}
+            </div>`;
+        lucide.createIcons();
+    }
+
+    function setRankingTab(tab) {
+        state.rankingTab = tab;
+        renderRanking();
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO — TIMELINE
+       ========================================================= */
+    function renderTimeline() {
+        const data = getCompanyData(state.company);
+        const panel = document.getElementById('timelinePanel');
+        panel.innerHTML = `
+            <div class="section-title"><i data-lucide="clock"></i>Atividades Recentes</div>
+            <div class="space-y-0">
+                ${data.timeline.map(t => `
+                    <div class="timeline-item">
+                        <div class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--bg-3);">
+                            <i data-lucide="${t.type}" class="w-3.5 h-3.5" style="color:var(--text-3);"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[12.5px] leading-relaxed" style="color:var(--text);">${t.event}</div>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="text-[10.5px] font-medium px-1.5 py-0.5 rounded" style="background:var(--bg-3);color:var(--text-3);">${t.company}</span>
+                                <span class="text-[10.5px]" style="color:var(--text-3);">${t.time}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('')}
+            </div>`;
+        lucide.createIcons();
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO — INTELIGÊNCIA ARTIFICIAL
+       ========================================================= */
+    function renderAI() {
+        const data = getCompanyData(state.company);
+        const panel = document.getElementById('aiPanel');
+        panel.innerHTML = `
+            <div class="section-title"><i data-lucide="sparkles"></i>Inteligência Artificial</div>
+            <div>
+                ${data.ai.map(a => `
+                    <div class="ai-card urgency-${a.urgency}">
+                        <div class="text-[12.5px] leading-relaxed" style="color:var(--text);">${a.text}</div>
+                        <button class="ai-action" onclick="showToast('Redirecionando para ${a.action.toLowerCase()}...')">${a.action}</button>
+                    </div>
+                `).join('')}
+            </div>`;
+        lucide.createIcons();
+    }
+
+    /* =========================================================
+       DROPDOWNS
+       ========================================================= */
+    function toggleDropdown(id) {
+        const el = document.getElementById(id);
+        const wasHidden = el.classList.contains('hidden');
+        closeAllDropdowns();
+        if (wasHidden) el.classList.remove('hidden');
+    }
+
+    function closeAllDropdowns() {
+        document.querySelectorAll('.dropdown-content').forEach(el => el.classList.add('hidden'));
+    }
+
+    function renderPeriodDropdown() {
+        const el = document.getElementById('periodMenu');
+        el.innerHTML = PERIODS.map(p => `
+            <div class="dropdown-item ${p.id === state.period ? 'selected' : ''}" onclick="setPeriod('${p.id}','${p.name}')">${p.name}</div>
+        `).join('');
+    }
+
+    function renderCompanyDropdown() {
+        const el = document.getElementById('companyMenu');
+        el.innerHTML = COMPANIES.map(c => `
+            <div class="dropdown-item ${c.id === state.company ? 'selected' : ''}" onclick="setCompany('${c.id}','${c.short}')">${c.name}</div>
+        `).join('');
+    }
+
+    function renderNotifDropdown() {
+        const el = document.getElementById('notifMenu');
+        el.innerHTML = `
+            <div class="px-3 py-2 mb-1 border-b" style="border-color:var(--border);">
+                <span class="text-[11px] font-semibold uppercase tracking-wider" style="color:var(--text-3);">Notificações</span>
+            </div>
+            ${GROUP_DATA.notifications.map(n => `
+                <div class="dropdown-item" style="align-items:flex-start;gap:8px;">
+                    <div class="w-2 h-2 rounded-full mt-1 flex-shrink-0" style="background:${n.read ? 'transparent' : 'var(--gold)'};"></div>
+                    <div class="flex-1">
+                        <div class="text-[12.5px]" style="color:var(--text);">${n.text}</div>
+                        <div class="text-[10.5px] mt-0.5" style="color:var(--text-3);">${n.time}</div>
+                    </div>
+                </div>
+            `).join('')}
+        `;
+    }
+
+    function setPeriod(id, name) {
+        state.period = id;
+        document.getElementById('periodLabel').textContent = name;
+        closeAllDropdowns();
+        renderPeriodDropdown();
+        renderKPIs();
+        renderChart();
+    }
+
+    function setCompany(id, short) {
+        state.company = id;
+        document.getElementById('companyLabel').textContent = short;
+        closeAllDropdowns();
+        renderCompanyDropdown();
+        renderAll();
+        showToast('Exibindo: ' + COMPANIES.find(c=>c.id===id).name);
+    }
+
+    /* =========================================================
+       PESQUISA GLOBAL
+       ========================================================= */
+    const SEARCH_ITEMS = [
+        { text: 'Premium Lub Matriz', type: 'Empresa', action: () => setCompany('matriz','Matriz') },
+        { text: 'Premium Lub Pinheiros', type: 'Empresa', action: () => setCompany('pinheiros','Pinheiros') },
+        { text: 'Premium Lub Campinas', type: 'Empresa', action: () => setCompany('campinas','Campinas') },
+        { text: 'Premium Lub Distribuidora', type: 'Empresa', action: () => setCompany('distribuidora','Distribuidora') },
+        { text: 'Receita', type: 'Métrica', action: () => setChartMetric('receita') },
+        { text: 'Lucro', type: 'Métrica', action: () => setChartMetric('lucro') },
+        { text: 'Estoque', type: 'Módulo', action: () => showToast('Módulo Estoque') },
+        { text: 'Compras', type: 'Módulo', action: () => showToast('Módulo Compras') },
+        { text: 'Financeiro', type: 'Módulo', action: () => showToast('Módulo Financeiro') },
+        { text: 'Fiscal', type: 'Módulo', action: () => showToast('Módulo Fiscal') },
+        { text: 'Logística', type: 'Módulo', action: () => showToast('Módulo Logística') },
+        { text: 'Atendimento', type: 'Módulo', action: () => showToast('Módulo Atendimento') },
+        { text: 'Contas a Receber', type: 'Métrica', action: () => showToast('Contas a Receber') },
+        { text: 'Fluxo de Caixa', type: 'Métrica', action: () => showToast('Fluxo de Caixa') },
+        { text: 'Óleo Premium 5W30', type: 'Produto', action: () => showToast('Produto: Óleo Premium 5W30') },
+    ];
+
+    function setupSearch() {
+        const input = document.getElementById('globalSearch');
+        const results = document.getElementById('searchResults');
+
+        input.addEventListener('input', () => {
+            const q = input.value.toLowerCase().trim();
+            if (!q) { results.classList.add('hidden'); return; }
+            const filtered = SEARCH_ITEMS.filter(s => s.text.toLowerCase().includes(q));
+            if (!filtered.length) { results.classList.add('hidden'); return; }
+            results.classList.remove('hidden');
+            results.innerHTML = filtered.map(s => `
+                <div class="dropdown-item" onclick="SEARCH_ITEMS.find(i=>i.text==='${s.text}').action();document.getElementById('searchResults').classList.add('hidden');document.getElementById('globalSearch').value='';">
+                    <span>${s.text}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded" style="background:var(--bg-3);color:var(--text-3);">${s.type}</span>
+                </div>
+            `).join('');
+        });
+
+        input.addEventListener('focus', () => {
+            if (input.value.trim()) input.dispatchEvent(new Event('input'));
+        });
+    }
+
+    /* =========================================================
+       TOASTS
+       ========================================================= */
+    function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = msg;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.classList.add('toast-exit');
+            setTimeout(() => toast.remove(), 300);
+        }, 2500);
+    }
+
+    /* =========================================================
+       RENDERIZAÇÃO COMPLETA
+       ========================================================= */
+    function renderAll() {
+        renderKPIs();
+        renderHealth();
+        renderChart();
+        renderOperations();
+        renderCorporate();
+        renderRanking();
+        renderTimeline();
+        renderAI();
+    }
+
+    /* =========================================================
+       INICIALIZAÇÃO
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+        /* Renderizar dropdowns */
+        renderPeriodDropdown();
+        renderCompanyDropdown();
+        renderNotifDropdown();
+
+        /* Renderizar todo o conteúdo */
+        renderAll();
+
+        /* Pesquisa global */
+        setupSearch();
+
+        /* Fechar dropdowns ao clicar fora */
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#periodDropdown') && !e.target.closest('#companyDropdown') && !e.target.closest('#notifDropdown')) {
+                closeAllDropdowns();
+            }
+        });
+
+        /* Inicializar ícones Lucide */
+        lucide.createIcons();
+    });
+    </script>
+</body>
+</html>

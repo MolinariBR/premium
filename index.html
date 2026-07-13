@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documento Fiscal — Premium Lub ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,200..900;1,9..40,200..900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.263.1/lucide.min.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        heading: ['"Space Grotesk"', 'sans-serif'],
+                        body: ['"DM Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bg: #0C0F14;
+            --bg-elevated: #12161D;
+            --bg-card: #181D27;
+            --bg-card-hover: #1E2433;
+            --border: #252D3A;
+            --border-subtle: #1C222E;
+            --fg: #E8ECF4;
+            --fg-muted: #7A8599;
+            --fg-dim: #4A5568;
+            --accent: #00D4AA;
+            --accent-dim: rgba(0, 212, 170, 0.12);
+            --accent-hover: #00F0C0;
+            --warning: #F5A623;
+            --warning-dim: rgba(245, 166, 35, 0.12);
+            --danger: #EF4444;
+            --danger-dim: rgba(239, 68, 68, 0.12);
+            --info: #38BDF8;
+            --info-dim: rgba(56, 189, 248, 0.12);
+            --success: #22C55E;
+            --success-dim: rgba(34, 197, 94, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--fg-dim); }
+
+        /* Fundo atmosférico */
+        .bg-atmosphere {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 600px 400px at 10% 10%, rgba(0, 212, 170, 0.04) 0%, transparent 70%),
+                radial-gradient(ellipse 500px 500px at 90% 80%, rgba(56, 189, 248, 0.03) 0%, transparent 70%),
+                radial-gradient(ellipse 800px 300px at 50% 50%, rgba(0, 212, 170, 0.02) 0%, transparent 70%);
+        }
+
+        /* Grid de fundo sutil */
+        .bg-grid {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            border-color: rgba(0, 212, 170, 0.2);
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.03);
+        }
+
+        /* Abas */
+        .tab-btn {
+            position: relative;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--fg-muted);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn:hover { color: var(--fg); }
+        .tab-btn.active {
+            color: var(--accent);
+        }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 12px;
+            right: 12px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 2px 2px 0 0;
+            animation: tabSlideIn 0.25s ease;
+        }
+
+        @keyframes tabSlideIn {
+            from { transform: scaleX(0); opacity: 0; }
+            to { transform: scaleX(1); opacity: 1; }
+        }
+
+        /* Conteúdo das abas */
+        .tab-content {
+            display: none;
+            animation: fadeSlideUp 0.35s ease;
+        }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Badge de status */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .badge-success { background: var(--success-dim); color: var(--success); }
+        .badge-warning { background: var(--warning-dim); color: var(--warning); }
+        .badge-danger { background: var(--danger-dim); color: var(--danger); }
+        .badge-info { background: var(--info-dim); color: var(--info); }
+
+        .badge-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* Tabela */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        .data-table thead th {
+            padding: 12px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--fg-dim);
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-elevated);
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        .data-table thead th:first-child { border-radius: 8px 0 0 0; }
+        .data-table thead th:last-child { border-radius: 0 8px 0 0; }
+        .data-table tbody td {
+            padding: 14px 16px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background 0.15s ease;
+        }
+        .data-table tbody tr:hover td {
+            background: var(--bg-card-hover);
+        }
+        .data-table tbody tr:last-child td { border-bottom: none; }
+
+        /* Campo de informação */
+        .info-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .info-label {
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--fg-dim);
+        }
+        .info-value {
+            font-size: 14px;
+            color: var(--fg);
+            font-weight: 400;
+        }
+        .info-value.mono {
+            font-family: 'DM Mono', 'SF Mono', 'Fira Code', monospace;
+            font-size: 13px;
+            letter-spacing: 0.02em;
+        }
+
+        /* Chave de acesso */
+        .chave-acesso {
+            font-family: 'DM Mono', 'SF Mono', monospace;
+            font-size: 12.5px;
+            letter-spacing: 0.12em;
+            color: var(--fg-muted);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: all;
+        }
+        .chave-acesso:hover {
+            border-color: var(--accent);
+            color: var(--fg);
+        }
+
+        /* Timeline de eventos */
+        .timeline-item {
+            position: relative;
+            padding-left: 32px;
+            padding-bottom: 24px;
+        }
+        .timeline-item:last-child { padding-bottom: 0; }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 7px;
+            top: 24px;
+            bottom: 0;
+            width: 1px;
+            background: var(--border);
+        }
+        .timeline-item:last-child::before { display: none; }
+        .timeline-dot {
+            position: absolute;
+            left: 0;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .timeline-dot.success {
+            background: var(--success-dim);
+            border: 2px solid var(--success);
+        }
+        .timeline-dot.warning {
+            background: var(--warning-dim);
+            border: 2px solid var(--warning);
+        }
+        .timeline-dot.danger {
+            background: var(--danger-dim);
+            border: 2px solid var(--danger);
+        }
+        .timeline-dot.info {
+            background: var(--info-dim);
+            border: 2px solid var(--info);
+        }
+
+        /* Syntax highlighting do XML */
+        .xml-viewer {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            font-size: 12.5px;
+            line-height: 1.7;
+            overflow-x: auto;
+            max-height: 520px;
+            overflow-y: auto;
+            counter-reset: line;
+        }
+        .xml-line {
+            display: block;
+            padding-left: 50px;
+            position: relative;
+            white-space: pre;
+        }
+        .xml-line::before {
+            counter-increment: line;
+            content: counter(line);
+            position: absolute;
+            left: 0;
+            width: 36px;
+            text-align: right;
+            color: var(--fg-dim);
+            font-size: 11px;
+            opacity: 0.5;
+        }
+        .xml-tag { color: var(--accent); }
+        .xml-attr { color: var(--info); }
+        .xml-string { color: var(--warning); }
+        .xml-comment { color: var(--fg-dim); font-style: italic; }
+        .xml-text { color: var(--fg); }
+
+        /* Botão de ação */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 0 20px rgba(0, 212, 170, 0.25);
+            transform: translateY(-1px);
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--fg-muted);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover {
+            color: var(--fg);
+            border-color: var(--fg-dim);
+            background: var(--bg-card-hover);
+        }
+
+        /* Separador de totais */
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .total-row:last-child { border-bottom: none; }
+        .total-row.grand {
+            border-top: 2px solid var(--accent);
+            border-bottom: none;
+            margin-top: 8px;
+            padding-top: 14px;
+        }
+        .total-row.grand .total-label {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--fg);
+        }
+        .total-row.grand .total-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--accent);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Barra de impostos */
+        .tax-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg);
+            overflow: hidden;
+            position: relative;
+        }
+        .tax-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Toast de notificação */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--fg);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 1000;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Tooltip */
+        .tooltip-container { position: relative; }
+        .tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 11px;
+            color: var(--fg-muted);
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.2s ease;
+            z-index: 50;
+        }
+        .tooltip-container:hover .tooltip {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        /* Indicador de filial */
+        .filial-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        /* Modal overlay */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 900;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease;
+        }
+        .modal-overlay.show { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 480px;
+            width: 90%;
+            animation: modalSlide 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes modalSlide {
+            from { transform: translateY(20px) scale(0.97); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* Animação de entrada dos cards no resumo */
+        .stat-card {
+            animation: cardEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+        .stat-card:nth-child(1) { animation-delay: 0.05s; }
+        .stat-card:nth-child(2) { animation-delay: 0.1s; }
+        .stat-card:nth-child(3) { animation-delay: 0.15s; }
+        .stat-card:nth-child(4) { animation-delay: 0.2s; }
+
+        @keyframes cardEnter {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Shimmer na chave de acesso ao hover */
+        .chave-acesso::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,212,170,0.06), transparent);
+            transition: left 0.5s ease;
+        }
+        .chave-acesso:hover::after { left: 100%; }
+
+        /* Animação de hover nas linhas da tabela */
+        .data-table tbody tr {
+            transition: background 0.15s ease;
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            .tab-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            .stat-grid { grid-template-columns: 1fr 1fr !important; }
+            .partes-grid { grid-template-columns: 1fr !important; }
+            .financeiro-grid { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 480px) {
+            .stat-grid { grid-template-columns: 1fr !important; }
+        }
+
+        /* Reduzir animações se preferido */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Fundo atmosférico -->
+    <div class="bg-atmosphere"></div>
+    <div class="bg-grid"></div>
+
+    <!-- Header principal -->
+    <header style="background: var(--bg-elevated); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); background: rgba(18, 22, 29, 0.85);">
+        <div style="max-width: 1280px; margin: 0 auto; padding: 0 24px;">
+            <!-- Topo: breadcrumb + ações -->
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 0 0;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <a href="#" style="color: var(--fg-dim); text-decoration: none; display: flex; align-items: center; gap: 4px; font-size: 13px; transition: color 0.2s;" onmouseover="this.style.color='var(--fg-muted)'" onmouseout="this.style.color='var(--fg-dim)'">
+                        <i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i>
+                        Documentos Fiscais
+                    </a>
+                    <span style="color: var(--fg-dim); font-size: 13px;">/</span>
+                    <span style="color: var(--fg-muted); font-size: 13px; font-weight: 500;">NFe 000123456</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <button class="btn btn-ghost" onclick="showToast('Link copiado para a área de transferência')">
+                        <i data-lucide="share-2" style="width: 14px; height: 14px;"></i>
+                        Compartilhar
+                    </button>
+                    <button class="btn btn-ghost" onclick="openModal()">
+                        <i data-lucide="printer" style="width: 14px; height: 14px;"></i>
+                        Imprimir
+                    </button>
+                    <button class="btn btn-primary" onclick="showToast('DANFE gerado com sucesso')">
+                        <i data-lucide="file-down" style="width: 14px; height: 14px;"></i>
+                        DANFE
+                    </button>
+                </div>
+            </div>
+
+            <!-- Info da nota -->
+            <div style="display: flex; align-items: center; gap: 16px; padding: 16px 0; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--accent-dim); display: flex; align-items: center; justify-content: center;">
+                        <i data-lucide="file-text" style="width: 20px; height: 20px; color: var(--accent);"></i>
+                    </div>
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <h1 style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: var(--fg);">NFe 000123456</h1>
+                            <span class="filial-tag">Matriz</span>
+                        </div>
+                        <div style="font-size: 12px; color: var(--fg-dim); margin-top: 2px;">NF-e — Modelo 55 — Emitida em 15/01/2025 às 14:32</div>
+                    </div>
+                </div>
+                <div style="margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <span class="badge badge-success">
+                        <span class="badge-dot"></span>
+                        Autorizada
+                    </span>
+                    <div class="chave-acesso" onclick="copyChave(this)" title="Clique para copiar" style="position: relative;">
+                        3525 0712 3456 7890 1234 5500 1000 1234 5678 9012 3456
+                    </div>
+                </div>
+            </div>
+
+            <!-- Abas de navegação -->
+            <nav class="tab-scroll" style="display: flex; gap: 2px; overflow-x: auto; padding-bottom: 0;" role="tablist" aria-label="Seções do documento fiscal">
+                <button class="tab-btn active" data-tab="resumo" role="tab" aria-selected="true" aria-controls="panel-resumo">
+                    <i data-lucide="layout-dashboard" style="width: 15px; height: 15px;"></i>
+                    Resumo
+                </button>
+                <button class="tab-btn" data-tab="partes" role="tab" aria-selected="false" aria-controls="panel-partes">
+                    <i data-lucide="users" style="width: 15px; height: 15px;"></i>
+                    Partes
+                </button>
+                <button class="tab-btn" data-tab="itens" role="tab" aria-selected="false" aria-controls="panel-itens">
+                    <i data-lucide="package" style="width: 15px; height: 15px;"></i>
+                    Itens
+                </button>
+                <button class="tab-btn" data-tab="financeiro" role="tab" aria-selected="false" aria-controls="panel-financeiro">
+                    <i data-lucide="calculator" style="width: 15px; height: 15px;"></i>
+                    Financeiro
+                </button>
+                <button class="tab-btn" data-tab="logistica" role="tab" aria-selected="false" aria-controls="panel-logistica">
+                    <i data-lucide="truck" style="width: 15px; height: 15px;"></i>
+                    Logística
+                </button>
+                <button class="tab-btn" data-tab="historico" role="tab" aria-selected="false" aria-controls="panel-historico">
+                    <i data-lucide="clock" style="width: 15px; height: 15px;"></i>
+                    Histórico
+                </button>
+                <button class="tab-btn" data-tab="anexos" role="tab" aria-selected="false" aria-controls="panel-anexos">
+                    <i data-lucide="paperclip" style="width: 15px; height: 15px;"></i>
+                    Anexos
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <main style="position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 24px;">
+
+        <!-- ==================== ABA: RESUMO ==================== -->
+        <div id="panel-resumo" class="tab-content active" role="tabpanel">
+            <!-- Cards de estatísticas -->
+            <div class="stat-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+                <div class="card stat-card" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <span class="info-label">Valor Total</span>
+                        <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--accent-dim); display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="banknote" style="width: 16px; height: 16px; color: var(--accent);"></i>
+                        </div>
+                    </div>
+                    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--fg);">R$ 2.847,60</div>
+                    <div style="font-size: 12px; color: var(--fg-dim); margin-top: 4px;">5 itens — 48 unidades</div>
+                </div>
+                <div class="card stat-card" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <span class="info-label">Tributos</span>
+                        <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--warning-dim); display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="percent" style="width: 16px; height: 16px; color: var(--warning);"></i>
+                        </div>
+                    </div>
+                    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--fg);">R$ 892,14</div>
+                    <div style="font-size: 12px; color: var(--fg-dim); margin-top: 4px;">31,3% do valor total</div>
+                </div>
+                <div class="card stat-card" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <span class="info-label">Frete</span>
+                        <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--info-dim); display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="truck" style="width: 16px; height: 16px; color: var(--info);"></i>
+                        </div>
+                    </div>
+                    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--fg);">R$ 185,00</div>
+                    <div style="font-size: 12px; color: var(--fg-dim); margin-top: 4px;">CIF — 2 volumes</div>
+                </div>
+                <div class="card stat-card" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                        <span class="info-label">Pagamento</span>
+                        <div style="width: 32px; height: 32px; border-radius: 8px; background: var(--success-dim); display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="credit-card" style="width: 16px; height: 16px; color: var(--success);"></i>
+                        </div>
+                    </div>
+                    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--fg);">30 dias</div>
+                    <div style="font-size: 12px; color: var(--fg-dim); margin-top: 4px;">Boleto — Venc. 14/02/2025</div>
+                </div>
+            </div>
+
+            <!-- Resumo rápido: Emitente + Destinatário -->
+            <div class="partes-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <div class="card" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+                        <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent);"></div>
+                        <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted);">Emitente</span>
+                    </div>
+                    <div style="font-size: 16px; font-weight: 600; color: var(--fg); margin-bottom: 4px;">Premium Lub Distribuidora LTDA</div>
+                    <div style="font-size: 13px; color: var(--fg-muted); margin-bottom: 12px;">CNPJ 25.526.515/0001-50</div>
+                    <div style="font-size: 12px; color: var(--fg-dim);">Av. Paulista, 1578 — Bela Vista, São Paulo — SP</div>
+                    <div style="font-size: 12px; color: var(--fg-dim);">IE: 123.456.789.012 — IM: 12.345.678-9</div>
+                </div>
+                <div class="card" style="padding: 20px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+                        <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--info);"></div>
+                        <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted);">Destinatário</span>
+                    </div>
+                    <div style="font-size: 16px; font-weight: 600; color: var(--fg); margin-bottom: 4px;">Auto Mecânica Central LTDA</div>
+                    <div style="font-size: 13px; color: var(--fg-muted); margin-bottom: 12px;">CNPJ 18.392.741/0001-23</div>
+                    <div style="font-size: 12px; color: var(--fg-dim);">Rua das Indústrias, 432 — Distrito Industrial, Campinas — SP</div>
+                    <div style="font-size: 12px; color: var(--fg-dim);">IE: 987.654.321.098</div>
+                </div>
+            </div>
+
+            <!-- Produtos resumidos + Últimos eventos -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px;">
+                <div class="card" style="padding: 0; overflow: hidden;">
+                    <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 13px; font-weight: 600; color: var(--fg);">Produtos</span>
+                        <button class="btn btn-ghost" style="padding: 5px 12px; font-size: 12px;" onclick="switchTab('itens')">
+                            Ver todos
+                            <i data-lucide="arrow-right" style="width: 12px; height: 12px;"></i>
+                        </button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descrição</th>
+                                <th style="text-align: right;">Qtd</th>
+                                <th style="text-align: right;">Unit.</th>
+                                <th style="text-align: right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="color: var(--accent); font-family: 'Space Grotesk', monospace; font-weight: 600;">OL050</td>
+                                <td>Óleo Lubrificante 5W30 Sintético 1L</td>
+                                <td style="text-align: right;">12</td>
+                                <td style="text-align: right;">R$ 69,90</td>
+                                <td style="text-align: right; font-weight: 600;">R$ 838,80</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--accent); font-family: 'Space Grotesk', monospace; font-weight: 600;">OL100</td>
+                                <td>Óleo Lubrificante 10W40 Semi-Sintético 1L</td>
+                                <td style="text-align: right;">20</td>
+                                <td style="text-align: right;">R$ 54,90</td>
+                                <td style="text-align: right; font-weight: 600;">R$ 1.098,00</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--accent); font-family: 'Space Grotesk', monospace; font-weight: 600;">FT012</td>
+                                <td>Filtro de Óleo Universal FO-128</td>
+                                <td style="text-align: right;">10</td>
+                                <td style="text-align: right;">R$ 28,50</td>
+                                <td style="text-align: right; font-weight: 600;">R$ 285,00</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--accent); font-family: 'Space Grotesk', monospace; font-weight: 600;">FT023</td>
+                                <td>Filtro de Ar FA-203</td>
+                                <td style="text-align: right;">5</td>
+                                <td style="text-align: right;">R$ 42,00</td>
+                                <td style="text-align: right; font-weight: 600;">R$ 210,00</td>
+                            </tr>
+                            <tr>
+                                <td style="color: var(--accent); font-family: 'Space Grotesk', monospace; font-weight: 600;">AD005</td>
+                                <td>Aditivo Radiador Concentrado 500ml</td>
+                                <td style="text-align: right;">1</td>
+                                <td style="text-align: right;">R$ 415,80</td>
+                                <td style="text-align: right; font-weight: 600;">R$ 415,80</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card" style="padding: 20px;">
+                    <div style="font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 16px;">Eventos Recentes</div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot success"></div>
+                        <div style="font-size: 13px; font-weight: 500; color: var(--fg);">Autorizada</div>
+                        <div style="font-size: 11px; color: var(--fg-dim); margin-top: 2px;">15/01/2025 — 14:32:18</div>
+                        <div style="font-size: 11px; color: var(--fg-dim);">Protocolo 135250012345678</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot info"></div>
+                        <div style="font-size: 13px; font-weight: 500; color: var(--fg);">Envio SEFAZ</div>
+                        <div style="font-size: 11px; color: var(--fg-dim); margin-top: 2px;">15/01/2025 — 14:32:15</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot info"></div>
+                        <div style="font-size: 13px; font-weight: 500; color: var(--fg);">Assinada Digitalmente</div>
+                        <div style="font-size: 11px; color: var(--fg-dim); margin-top: 2px;">15/01/2025 — 14:32:12</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-dot info"></div>
+                        <div style="font-size: 13px; font-weight: 500; color: var(--fg);">Gerada no Sistema</div>
+                        <div style="font-size: 11px; color: var(--fg-dim); margin-top: 2px;">15/01/2025 — 14:30:00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ABA: PARTES ==================== -->
+        <div id="panel-partes" class="tab-content" role="tabpanel">
+            <div class="partes-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- Emitente -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 24px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--accent-dim); display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="building-2" style="width: 20px; height: 20px; color: var(--accent);"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 15px; font-weight: 600; color: var(--fg);">Emitente</div>
+                            <div style="font-size: 11px; color: var(--fg-dim);">Dados do remetente da nota</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="info-field">
+                            <span class="info-label">Razão Social</span>
+                            <span class="info-value">Premium Lub Distribuidora LTDA</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Nome Fantasia</span>
+                            <span class="info-value">Premium Lub</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">CNPJ</span>
+                            <span class="info-value mono">25.526.515/0001-50</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Inscrição Estadual</span>
+                            <span class="info-value mono">123.456.789.012</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Inscrição Municipal</span>
+                            <span class="info-value mono">12.345.678-9</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">CNAE Principal</span>
+                            <span class="info-value mono">46.81-4-01</span>
+                        </div>
+                        <div class="info-field" style="grid-column: span 2;">
+                            <span class="info-label">Endereço</span>
+                            <span class="info-value">Av. Paulista, 1578 — 10º andar — Bela Vista</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Município / UF</span>
+                            <span class="info-value">São Paulo — SP</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">CEP</span>
+                            <span class="info-value mono">01.310-100</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Telefone</span>
+                            <span class="info-value">(11) 3456-7890</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">E-mail</span>
+                            <span class="info-value" style="color: var(--accent);">vendas@premiumlub.com.br</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Regime Tributário</span>
+                            <span class="info-value">Lucro Real</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">CRT</span>
+                            <span class="info-value">3 — Regime Normal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Destinatário -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 24px;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: var(--info-dim); display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="user" style="width: 20px; height: 20px; color: var(--info);"></i>
+                        </div>
+                        <div>
+                            <div style="font-size: 15px; font-weight: 600; color: var(--fg);">Destinatário</div>
+                            <div style="font-size: 11px; color: var(--fg-dim);">Dados do destinatário da nota</div>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="info-field">
+                            <span class="info-label">Razão Social</span>
+                            <span class="info-value">Auto Mecânica Central LTDA</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Nome Fantasia</span>
+                            <span class="info-value">Mecânica Central</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">CNPJ</span>
+                            <span class="info-value mono">18.392.741/0001-23</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Inscrição Estadual</span>
+                            <span class="info-value mono">987.654.321.098</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Indicador IE</span>
+                            <span class="info-value">Contribuinte de ICMS</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Suframa</span>
+                            <span class="info-value" style="color: var(--fg-dim);">—</span>
+                        </div>
+                        <div class="info-field" style="grid-column: span 2;">
+                            <span class="info-label">Endereço</span>
+                            <span class="info-value">Rua das Indústrias, 432 — Galpão 8</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Município / UF</span>
+                            <span class="info-value">Campinas — SP</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">CEP</span>
+                            <span class="info-value mono">13.045-720</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Telefone</span>
+                            <span class="info-value">(19) 3456-1234</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">E-mail</span>
+                            <span class="info-value" style="color: var(--accent);">compras@mecanicacentral.com.br</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ABA: ITENS ==================== -->
+        <div id="panel-itens" class="tab-content" role="tabpanel">
+            <div class="card" style="padding: 0; overflow: hidden;">
+                <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Lista de Itens</span>
+                        <span style="font-size: 12px; color: var(--fg-dim); background: var(--bg); padding: 2px 10px; border-radius: 10px;">5 itens</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <div style="position: relative;">
+                            <i data-lucide="search" style="width: 14px; height: 14px; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--fg-dim);"></i>
+                            <input type="text" placeholder="Buscar item..." style="background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px 7px 32px; font-size: 12px; color: var(--fg); outline: none; width: 180px; font-family: 'DM Sans', sans-serif; transition: border-color 0.2s;" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'" oninput="filterItems(this.value)">
+                        </div>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="items-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th style="width: 80px;">Código</th>
+                                <th>Descrição do Produto</th>
+                                <th>NCM/CSOSN</th>
+                                <th>CFOP</th>
+                                <th>Un.</th>
+                                <th style="text-align: right;">Qtd</th>
+                                <th style="text-align: right;">Valor Unit.</th>
+                                <th style="text-align: right;">Desconto</th>
+                                <th style="text-align: right;">Valor Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="items-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ABA: FINANCEIRO ==================== -->
+        <div id="panel-financeiro" class="tab-content" role="tabpanel">
+            <div class="financeiro-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- Totais -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                        <i data-lucide="receipt" style="width: 18px; height: 18px; color: var(--accent);"></i>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Totais do Documento</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label" style="font-size: 13px; color: var(--fg-muted);">Valor dos Produtos</span>
+                        <span class="total-value" style="font-size: 14px; font-weight: 500; color: var(--fg); font-family: 'Space Grotesk', sans-serif;">R$ 2.847,60</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label" style="font-size: 13px; color: var(--fg-muted);">Frete</span>
+                        <span class="total-value" style="font-size: 14px; font-weight: 500; color: var(--fg); font-family: 'Space Grotesk', sans-serif;">R$ 185,00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label" style="font-size: 13px; color: var(--fg-muted);">Seguro</span>
+                        <span class="total-value" style="font-size: 14px; font-weight: 500; color: var(--fg); font-family: 'Space Grotesk', sans-serif;">R$ 0,00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label" style="font-size: 13px; color: var(--fg-muted);">Desconto</span>
+                        <span class="total-value" style="font-size: 14px; font-weight: 500; color: var(--danger); font-family: 'Space Grotesk', sans-serif;">- R$ 50,00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label" style="font-size: 13px; color: var(--fg-muted);">Outras Despesas</span>
+                        <span class="total-value" style="font-size: 14px; font-weight: 500; color: var(--fg); font-family: 'Space Grotesk', sans-serif;">R$ 0,00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label" style="font-size: 13px; color: var(--fg-muted);">IPI</span>
+                        <span class="total-value" style="font-size: 14px; font-weight: 500; color: var(--fg); font-family: 'Space Grotesk', sans-serif;">R$ 0,00</span>
+                    </div>
+                    <div class="total-row grand">
+                        <span class="total-label">Total da Nota</span>
+                        <span class="total-value">R$ 2.982,60</span>
+                    </div>
+                </div>
+
+                <!-- Impostos -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                        <i data-lucide="landmark" style="width: 18px; height: 18px; color: var(--warning);"></i>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Tributos Incidentes</span>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 16px;" id="tax-bars-container">
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-size: 13px; color: var(--fg-muted);">Total de Tributos</span>
+                            <span style="font-size: 16px; font-weight: 700; color: var(--warning); font-family: 'Space Grotesk', sans-serif;">R$ 892,14</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 12px; color: var(--fg-dim);">Carga tributária efetiva</span>
+                            <span style="font-size: 13px; font-weight: 600; color: var(--fg); font-family: 'Space Grotesk', sans-serif;">29,9%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagamentos -->
+                <div class="card" style="padding: 24px; grid-column: span 2;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                        <i data-lucide="credit-card" style="width: 18px; height: 18px; color: var(--success);"></i>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Condicoes de Pagamento</span>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Forma</th>
+                                    <th>Meio</th>
+                                    <th>Parcela</th>
+                                    <th style="text-align: right;">Valor</th>
+                                    <th>Vencimento</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <div style="width: 28px; height: 28px; border-radius: 6px; background: var(--info-dim); display: flex; align-items: center; justify-content: center;">
+                                                <i data-lucide="barcode" style="width: 14px; height: 14px; color: var(--info);"></i>
+                                            </div>
+                                            <span>01 — Prazo</span>
+                                        </div>
+                                    </td>
+                                    <td>Boleto Bancário</td>
+                                    <td>1/1</td>
+                                    <td style="text-align: right; font-weight: 600; font-family: 'Space Grotesk', sans-serif;">R$ 2.982,60</td>
+                                    <td style="font-family: 'Space Grotesk', sans-serif;">14/02/2025</td>
+                                    <td><span class="badge badge-warning"><span class="badge-dot"></span>Pendente</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="margin-top: 16px; padding: 12px 16px; background: var(--bg); border-radius: 8px; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="info" style="width: 14px; height: 14px; color: var(--info); flex-shrink: 0;"></i>
+                        <span style="font-size: 12px; color: var(--fg-dim);">Boleto gerado automaticamente. O documento sera enviado para o e-mail cadastrado do destinatario.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ABA: LOGÍSTICA ==================== -->
+        <div id="panel-logistica" class="tab-content" role="tabpanel">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- Transportador -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                        <i data-lucide="truck" style="width: 18px; height: 18px; color: var(--info);"></i>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Transportador</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="info-field">
+                            <span class="info-label">Razão Social</span>
+                            <span class="info-value">Jadlog Transportes LTDA</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">CNPJ/CPF</span>
+                            <span class="info-value mono">12.345.678/0001-90</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Inscrição Estadual</span>
+                            <span class="info-value mono">456.789.012.345</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Frete por Conta</span>
+                            <span class="info-value">0 — Emitente</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Modal</span>
+                            <span class="info-value">Rodoviario</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">UF Início</span>
+                            <span class="info-value">SP</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">UF Fim</span>
+                            <span class="info-value">SP</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">Placa do Veículo</span>
+                            <span class="info-value mono" style="font-size: 16px; font-weight: 600; letter-spacing: 0.05em;">ABC-1D23</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">RNTC</span>
+                            <span class="info-value mono">SP-12345678</span>
+                        </div>
+                        <div class="info-field">
+                            <span class="info-label">CPF do Motorista</span>
+                            <span class="info-value mono">***.***.***-12</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Volumes -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                        <i data-lucide="boxes" style="width: 18px; height: 18px; color: var(--accent);"></i>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Volumes Transportados</span>
+                        <span style="font-size: 12px; color: var(--fg-dim); background: var(--bg); padding: 2px 10px; border-radius: 10px; margin-left: auto;">2 volumes</span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                <span style="font-size: 13px; font-weight: 600; color: var(--fg);">Volume 1</span>
+                                <span style="font-size: 11px; color: var(--fg-dim);">Caixa</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                                <div class="info-field">
+                                    <span class="info-label">Quantidade</span>
+                                    <span class="info-value">1</span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Peso Bruto</span>
+                                    <span class="info-value">18,500 kg</span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Peso Líquido</span>
+                                    <span class="info-value">16,200 kg</span>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;">
+                                <div class="info-field">
+                                    <span class="info-label">Comprimento</span>
+                                    <span class="info-value">0,60 m</span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Largura</span>
+                                    <span class="info-value">0,40 m</span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Altura</span>
+                                    <span class="info-value">0,35 m</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 12px;">
+                                <div class="info-field">
+                                    <span class="info-label">Marcas / Numeração</span>
+                                    <span class="info-value mono" style="font-size: 12px;">PLB-2025-001234-V1</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: var(--bg); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 16px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                <span style="font-size: 13px; font-weight: 600; color: var(--fg);">Volume 2</span>
+                                <span style="font-size: 11px; color: var(--fg-dim);">Caixa</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                                <div class="info-field">
+                                    <span class="info-label">Quantidade</span>
+                                    <span class="info-value">1</span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Peso Bruto</span>
+                                    <span class="info-value">12,300 kg</span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Peso Líquido</span>
+                                    <span class="info-value">10,800 kg</span>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;">
+                                <div class="info-field">
+                                    <span class="info-label">Comprimento</span>
+                                    <span class="info-value">0,50 m</span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Largura</span>
+                                    <span class="info-value">0,40 m</span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Altura</span>
+                                    <span class="info-value">0,30 m</span>
+                                </div>
+                            </div>
+                            <div style="margin-top: 12px;">
+                                <div class="info-field">
+                                    <span class="info-label">Marcas / Numeração</span>
+                                    <span class="info-value mono" style="font-size: 12px;">PLB-2025-001234-V2</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ABA: HISTÓRICO ==================== -->
+        <div id="panel-historico" class="tab-content" role="tabpanel">
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+                <!-- Timeline completa -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 24px;">
+                        <i data-lucide="git-branch" style="width: 18px; height: 18px; color: var(--accent);"></i>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Linha do Tempo</span>
+                    </div>
+                    <div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot success"></div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Autorizada pela SEFAZ</span>
+                                <span class="badge badge-success" style="font-size: 10px; padding: 2px 8px;">Final</span>
+                            </div>
+                            <div style="font-size: 12px; color: var(--fg-dim); margin-bottom: 6px;">15 de janeiro de 2025 — 14:32:18</div>
+                            <div style="font-size: 12px; color: var(--fg-muted); background: var(--bg); padding: 10px 14px; border-radius: 8px; font-family: monospace; font-size: 11px;">
+                                Protocolo: 13525001234567890123456789012345678901234<br>
+                                Digest Value: k8H2dF9gL5mN3pQ7rS1tU4vW6xY0zA2bC4dE6fG8
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot info"></div>
+                            <div style="font-size: 14px; font-weight: 600; color: var(--fg); margin-bottom: 4px;">Envio para SEFAZ-SP</div>
+                            <div style="font-size: 12px; color: var(--fg-dim);">15 de janeiro de 2025 — 14:32:15</div>
+                            <div style="font-size: 12px; color: var(--fg-muted); margin-top: 4px;">Lote: 001 — Recibo: 352500012345678</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot info"></div>
+                            <div style="font-size: 14px; font-weight: 600; color: var(--fg); margin-bottom: 4px;">Assinatura Digital A1</div>
+                            <div style="font-size: 12px; color: var(--fg-dim);">15 de janeiro de 2025 — 14:32:12</div>
+                            <div style="font-size: 12px; color: var(--fg-muted); margin-top: 4px;">Certificado: CN=PRESMIUM LUB DISTRIBUIDORA LTDA, O=ICP-Brasil</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot info"></div>
+                            <div style="font-size: 14px; font-weight: 600; color: var(--fg); margin-bottom: 4px;">Validacao de Regras</div>
+                            <div style="font-size: 12px; color: var(--fg-dim);">15 de janeiro de 2025 — 14:32:08</div>
+                            <div style="font-size: 12px; color: var(--success); margin-top: 4px;">182 regras validadas — 0 alertas — 0 rejeicoes</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot info"></div>
+                            <div style="font-size: 14px; font-weight: 600; color: var(--fg); margin-bottom: 4px;">Calculo de Impostos</div>
+                            <div style="font-size: 12px; color: var(--fg-dim);">15 de janeiro de 2025 — 14:32:05</div>
+                            <div style="font-size: 12px; color: var(--fg-muted); margin-top: 4px;">ICMS, PIS, COFINS, IPI calculados automaticamente</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-dot info"></div>
+                            <div style="font-size: 14px; font-weight: 600; color: var(--fg); margin-bottom: 4px;">Nota Gerada no Sistema</div>
+                            <div style="font-size: 12px; color: var(--fg-dim);">15 de janeiro de 2025 — 14:30:00</div>
+                            <div style="font-size: 12px; color: var(--fg-muted); margin-top: 4px;">Usuario: carlos.silva@premiumlub.com.br — Filial: Matriz</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Protocolo e metadados -->
+                <div>
+                    <div class="card" style="padding: 24px; margin-bottom: 16px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                            <i data-lucide="shield-check" style="width: 18px; height: 18px; color: var(--success);"></i>
+                            <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Protocolo</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div class="info-field">
+                                <span class="info-label">Numero do Protocolo</span>
+                                <span class="info-value mono" style="font-size: 11px; word-break: break-all;">13525001234567890123456789012345678901234</span>
+                            </div>
+                            <div class="info-field">
+                                <span class="info-label">Data de Autorizacao</span>
+                                <span class="info-value">15/01/2025 14:32:18</span>
+                            </div>
+                            <div class="info-field">
+                                <span class="info-label">Motivo</span>
+                                <span class="info-value" style="color: var(--success);">Autorizado o uso da NF-e</span>
+                            </div>
+                            <div class="info-field">
+                                <span class="info-label">Versao do XML</span>
+                                <span class="info-value mono">4.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card" style="padding: 24px;">
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                            <i data-lucide="fingerprint" style="width: 18px; height: 18px; color: var(--fg-dim);"></i>
+                            <span style="font-size: 14px; font-weight: 600; color: var(--fg);">Auditoria</span>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div class="info-field">
+                                <span class="info-label">Usuario Responsavel</span>
+                                <span class="info-value">Carlos Silva</span>
+                            </div>
+                            <div class="info-field">
+                                <span class="info-label">E-mail</span>
+                                <span class="info-value" style="color: var(--accent); font-size: 13px;">carlos.silva@premiumlub.com.br</span>
+                            </div>
+                            <div class="info-field">
+                                <span class="info-label">IP de Origem</span>
+                                <span class="info-value mono">192.168.1.142</span>
+                            </div>
+                            <div class="info-field">
+                                <span class="info-label">Sistema</span>
+                                <span class="info-value">Premium Lub ERP v3.2.1</span>
+                            </div>
+                            <div class="info-field">
+                                <span class="info-label">Ambiente</span>
+                                <span class="info-value">
+                                    <span class="badge badge-info" style="font-size: 10px; padding: 2px 8px;">Producao</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== ABA: ANEXOS ==================== -->
+        <div id="panel-anexos" class="tab-content" role="tabpanel">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <!-- DANFE -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                        <i data-lucide="file-text" style="width: 18px; height: 18px; color: var(--accent);"></i>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">DANFE — Documento Auxiliar</span>
+                    </div>
+                    <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; gap: 16px;">
+                        <!-- Miniatura simulada do DANFE -->
+                        <div style="width: 100%; max-width: 320px; background: #fff; border-radius: 6px; padding: 20px; position: relative; color: #111;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #000;">
+                                <div>
+                                    <div style="font-size: 8px; font-weight: 700; color: #666;">DANFE</div>
+                                    <div style="font-size: 6px; color: #999;">Documento Auxiliar da Nota Fiscal Eletronica</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 7px; font-weight: 700;">NFe 000123456</div>
+                                    <div style="font-size: 6px; color: #666;">Serie 001</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                                <div style="flex: 1;">
+                                    <div style="font-size: 5px; color: #999; margin-bottom: 2px;">EMITENTE</div>
+                                    <div style="font-size: 7px; font-weight: 700;">PREMIUM LUB DISTRIBUIDORA LTDA</div>
+                                    <div style="font-size: 5px; color: #666;">25.526.515/0001-50</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                                <div style="flex: 1;">
+                                    <div style="font-size: 5px; color: #999; margin-bottom: 2px;">DESTINATARIO</div>
+                                    <div style="font-size: 7px; font-weight: 700;">AUTO MECANICA CENTRAL LTDA</div>
+                                    <div style="font-size: 5px; color: #666;">18.392.741/0001-23</div>
+                                </div>
+                            </div>
+                            <div style="border-top: 1px solid #ddd; padding-top: 6px; margin-top: 4px;">
+                                <div style="display: flex; gap: 4px; margin-bottom: 3px;">
+                                    <div style="font-size: 5px; color: #999; width: 40px;">ITEM</div>
+                                    <div style="font-size: 5px; color: #999; flex: 1;">DESCRICAO</div>
+                                    <div style="font-size: 5px; color: #999; width: 24px; text-align: right;">QTD</div>
+                                    <div style="font-size: 5px; color: #999; width: 40px; text-align: right;">TOTAL</div>
+                                </div>
+                                <div style="display: flex; gap: 4px; margin-bottom: 2px;">
+                                    <div style="font-size: 5px; width: 40px;">1</div>
+                                    <div style="font-size: 5px; flex: 1;">Oleo 5W30 Sintetico 1L</div>
+                                    <div style="font-size: 5px; width: 24px; text-align: right;">12</div>
+                                    <div style="font-size: 5px; width: 40px; text-align: right;">838,80</div>
+                                </div>
+                                <div style="display: flex; gap: 4px; margin-bottom: 2px;">
+                                    <div style="font-size: 5px; width: 40px;">2</div>
+                                    <div style="font-size: 5px; flex: 1;">Oleo 10W40 Semi-Sint. 1L</div>
+                                    <div style="font-size: 5px; width: 24px; text-align: right;">20</div>
+                                    <div style="font-size: 5px; width: 40px; text-align: right;">1.098,00</div>
+                                </div>
+                                <div style="font-size: 5px; color: #999; text-align: center; margin-top: 2px;">... mais 3 itens ...</div>
+                            </div>
+                            <div style="border-top: 2px solid #000; margin-top: 6px; padding-top: 6px; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 5px; color: #999;">TOTAL DA NOTA</div>
+                                    <div style="font-size: 12px; font-weight: 900;">R$ 2.982,60</div>
+                                </div>
+                                <div style="width: 48px; height: 48px; border: 1px solid #ddd; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                                    <div style="width: 40px; height: 40px; background: repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 50%/8px 8px; border-radius: 2px; opacity: 0.7;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-top: 16px;">
+                        <button class="btn btn-primary" style="flex: 1;" onclick="showToast('Download do DANFE PDF iniciado')">
+                            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                            Baixar PDF
+                        </button>
+                        <button class="btn btn-ghost" onclick="openModal()">
+                            <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                            Visualizar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- XML -->
+                <div class="card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+                        <i data-lucide="code-2" style="width: 18px; height: 18px; color: var(--warning);"></i>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--fg);">XML — Fonte Oficial</span>
+                    </div>
+                    <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                        <button class="btn btn-ghost" style="flex: 1; justify-content: center;" id="xml-toggle-btn" onclick="toggleXmlExpand()">
+                            <i data-lucide="maximize-2" style="width: 13px; height: 13px;"></i>
+                            Expandir
+                        </button>
+                        <button class="btn btn-ghost" style="flex: 1; justify-content: center;" onclick="copyXml()">
+                            <i data-lucide="copy" style="width: 13px; height: 13px;"></i>
+                            Copiar
+                        </button>
+                        <button class="btn btn-ghost" style="flex: 1; justify-content: center;" onclick="showToast('Download do XML iniciado')">
+                            <i data-lucide="download" style="width: 13px; height: 13px;"></i>
+                            Baixar
+                        </button>
+                    </div>
+                    <div class="xml-viewer" id="xml-viewer" style="max-height: 360px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i data-lucide="check-circle" style="width: 16px; height: 16px; color: var(--accent); flex-shrink: 0;"></i>
+        <span id="toast-message">Ação realizada com sucesso</span>
+    </div>
+
+    <!-- Modal de impressão -->
+    <div class="modal-overlay" id="print-modal" onclick="closeModal(event)">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--accent-dim); display: flex; align-items: center; justify-content: center;">
+                        <i data-lucide="printer" style="width: 18px; height: 18px; color: var(--accent);"></i>
+                    </div>
+                    <div>
+                        <div style="font-size: 16px; font-weight: 600; color: var(--fg);">Visualizar DANFE</div>
+                        <div style="font-size: 12px; color: var(--fg-dim);">Selecione o formato de impressao</div>
+                    </div>
+                </div>
+                <button style="background: none; border: none; color: var(--fg-dim); cursor: pointer; padding: 4px;" onclick="closeModal()">
+                    <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+                </button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
+                <label style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                    <input type="radio" name="print-format" value="a4" checked style="accent-color: var(--accent);">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: var(--fg);">DANFE A4 — Retrato</div>
+                        <div style="font-size: 11px; color: var(--fg-dim);">Formato padrao, una pagina</div>
+                    </div>
+                </label>
+                <label style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                    <input type="radio" name="print-format" value="a4-paisagem" style="accent-color: var(--accent);">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: var(--fg);">DANFE A4 — Paisagem</div>
+                        <div style="font-size: 11px; color: var(--fg-dim);">Mais espaco para itens</div>
+                    </div>
+                </label>
+                <label style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                    <input type="radio" name="print-format" value="termica" style="accent-color: var(--accent);">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; color: var(--fg);">DANFE Termica 80mm</div>
+                        <div style="font-size: 11px; color: var(--fg-dim);">Formato simplificado para impressora termica</div>
+                    </div>
+                </label>
+            </div>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+                <button class="btn btn-primary" onclick="closeModal(); showToast('DANFE enviado para impressao')">
+                    <i data-lucide="printer" style="width: 14px; height: 14px;"></i>
+                    Imprimir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== Dados da nota fiscal =====
+        const notaFiscal = {
+            numero: '000123456',
+            serie: '001',
+            chave: '35250712345678901234550010001234567890123456',
+            status: 'Autorizada',
+            emitente: {
+                nome: 'Premium Lub Distribuidora LTDA',
+                fantasia: 'Premium Lub',
+                cnpj: '25.526.515/0001-50',
+                ie: '123.456.789.012',
+                im: '12.345.678-9',
+                cnae: '46.81-4-01',
+                endereco: 'Av. Paulista, 1578 — 10º andar — Bela Vista',
+                municipio: 'São Paulo',
+                uf: 'SP',
+                cep: '01.310-100',
+                telefone: '(11) 3456-7890',
+                email: 'vendas@premiumlub.com.br',
+                regime: 'Lucro Real',
+                crt: '3'
+            },
+            destinatario: {
+                nome: 'Auto Mecânica Central LTDA',
+                fantasia: 'Mecânica Central',
+                cnpj: '18.392.741/0001-23',
+                ie: '987.654.321.098',
+                endereco: 'Rua das Indústrias, 432 — Galpão 8',
+                municipio: 'Campinas',
+                uf: 'SP',
+                cep: '13.045-720',
+                telefone: '(19) 3456-1234',
+                email: 'compras@mecanicacentral.com.br'
+            },
+            itens: [
+                { num: 1, codigo: 'OL050', descricao: 'Óleo Lubrificante 5W30 Sintético 1L', ncm: '2710.19.31', csosn: '101', cfop: '6102', un: 'UN', qtd: 12, unitario: 69.90, desconto: 0, total: 838.80 },
+                { num: 2, codigo: 'OL100', descricao: 'Óleo Lubrificante 10W40 Semi-Sintético 1L', ncm: '2710.19.31', csosn: '101', cfop: '6102', un: 'UN', qtd: 20, unitario: 54.90, desconto: 0, total: 1098.00 },
+                { num: 3, codigo: 'FT012', descricao: 'Filtro de Óleo Universal FO-128', ncm: '8421.23.00', csosn: '101', cfop: '6102', un: 'UN', qtd: 10, unitario: 28.50, desconto: 15.00, total: 285.00 },
+                { num: 4, codigo: 'FT023', descricao: 'Filtro de Ar FA-203', ncm: '8421.31.00', csosn: '101', cfop: '6102', un: 'UN', qtd: 5, unitario: 42.00, desconto: 0, total: 210.00 },
+                { num: 5, codigo: 'AD005', descricao: 'Aditivo Radiador Concentrado 500ml', ncm: '3811.90.90', csosn: '101', cfop: '6102', un: 'UN', qtd: 1, unitario: 415.80, desconto: 35.00, total: 415.80 }
+            ],
+            totais: {
+                produtos: 2847.60,
+                frete: 185.00,
+                seguro: 0,
+                desconto: 50.00,
+                outrasDespesas: 0,
+                ipi: 0,
+                totalNota: 2982.60
+            },
+            impostos: [
+                { nome: 'ICMS', base: 2847.60, aliquota: 18.0, valor: 512.57, cor: '#00D4AA' },
+                { nome: 'PIS', base: 2847.60, aliquota: 1.65, valor: 46.99, cor: '#38BDF8' },
+                { nome: 'COFINS', base: 2847.60, aliquota: 7.60, valor: 216.42, cor: '#F5A623' },
+                { nome: 'ICMS-ST', base: 0, aliquota: 0, valor: 0, cor: '#EF4444' },
+                { nome: 'IPI', base: 0, aliquota: 0, valor: 0, cor: '#A78BFA' },
+                { nome: 'FCP', base: 2847.60, aliquota: 2.0, valor: 56.95, cor: '#FB7185' },
+                { nome: 'Outros', base: 0, aliquota: 0, valor: 59.21, cor: '#6B7280' }
+            ],
+            pagamento: {
+                forma: '01 — Prazo',
+                meio: 'Boleto Bancário',
+                parcelas: 1,
+                valor: 2982.60,
+                vencimento: '14/02/2025',
+                status: 'Pendente'
+            }
+        };
+
+        // ===== Inicialização =====
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderItens(notaFiscal.itens);
+            renderImpostos(notaFiscal.impostos);
+            renderXml();
+            initTabs();
+            animateTaxBars();
+        });
+
+        // ===== Sistema de abas =====
+        function initTabs() {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchTab(btn.dataset.tab);
+                });
+                // Acessibilidade por teclado
+                btn.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        switchTab(btn.dataset.tab);
+                    }
+                });
+            });
+        }
+
+        function switchTab(tabName) {
+            // Desativa todas as abas
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-selected', 'false');
+            });
+            document.querySelectorAll('.tab-content').forEach(panel => {
+                panel.classList.remove('active');
+            });
+
+            // Ativa a aba selecionada
+            const activeBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+            const activePanel = document.getElementById(`panel-${tabName}`);
+
+            if (activeBtn && activePanel) {
+                activeBtn.classList.add('active');
+                activeBtn.setAttribute('aria-selected', 'true');
+                activePanel.classList.add('active');
+
+                // Re-anima barras de impostos se for a aba financeiro
+                if (tabName === 'financeiro') {
+                    animateTaxBars();
+                }
+
+                // Scroll suave para o topo do conteúdo
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // ===== Renderizar tabela de itens =====
+        function renderItens(itens) {
+            const tbody = document.getElementById('items-tbody');
+            tbody.innerHTML = itens.map(item => `
+                <tr data-search="${item.codigo.toLowerCase()} ${item.descricao.toLowerCase()}">
+                    <td style="color: var(--fg-dim); font-size: 12px;">${item.num}</td>
+                    <td style="color: var(--accent); font-family: 'Space Grotesk', monospace; font-weight: 600; font-size: 13px;">${item.codigo}</td>
+                    <td>
+                        <div style="font-weight: 500; color: var(--fg);">${item.descricao}</div>
+                        <div style="font-size: 11px; color: var(--fg-dim); margin-top: 2px;">NCM ${item.ncm} — CSOSN ${item.csosn}</div>
+                    </td>
+                    <td style="font-size: 12px; color: var(--fg-muted);">${item.ncm}</td>
+                    <td><span style="font-family: 'Space Grotesk', monospace; font-size: 13px; font-weight: 500; color: var(--info);">${item.cfop}</span></td>
+                    <td style="font-size: 12px; color: var(--fg-muted);">${item.un}</td>
+                    <td style="text-align: right; font-family: 'Space Grotesk', monospace;">${item.qtd}</td>
+                    <td style="text-align: right; font-family: 'Space Grotesk', monospace;">R$ ${item.unitario.toFixed(2).replace('.', ',')}</td>
+                    <td style="text-align: right; font-family: 'Space Grotesk', monospace; color: ${item.desconto > 0 ? 'var(--danger)' : 'var(--fg-dim)'};">${item.desconto > 0 ? '- R$ ' + item.desconto.toFixed(2).replace('.', ',') : '—'}</td>
+                    <td style="text-align: right; font-weight: 600; font-family: 'Space Grotesk', sans-serif; color: var(--fg);">R$ ${item.total.toFixed(2).replace('.', ',')}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ===== Filtro de itens =====
+        function filterItems(query) {
+            const rows = document.querySelectorAll('#items-tbody tr');
+            const normalized = query.toLowerCase().trim();
+            rows.forEach(row => {
+                const searchText = row.getAttribute('data-search');
+                row.style.display = searchText.includes(normalized) ? '' : 'none';
+            });
+        }
+
+        // ===== Renderizar barras de impostos =====
+        function renderImpostos(impostos) {
+            const container = document.getElementById('tax-bars-container');
+            const maxValor = Math.max(...impostos.map(i => i.valor), 1);
+
+            container.innerHTML = impostos.map(imp => `
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 8px; height: 8px; border-radius: 2px; background: ${imp.cor};"></div>
+                            <span style="font-size: 13px; font-weight: 500; color: var(--fg);">${imp.nome}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 11px; color: var(--fg-dim);">${imp.aliquota}%</span>
+                            <span style="font-size: 13px; font-weight: 600; color: var(--fg); font-family: 'Space Grotesk', sans-serif; min-width: 80px; text-align: right;">
+                                ${imp.valor > 0 ? 'R$ ' + imp.valor.toFixed(2).replace('.', ',') : '—'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="tax-bar">
+                        <div class="tax-bar-fill" data-width="${(imp.valor / maxValor) * 100}" style="width: 0%; background: ${imp.cor};"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ===== Animar barras de impostos =====
+        function animateTaxBars() {
+            setTimeout(() => {
+                document.querySelectorAll('.tax-bar-fill').forEach(bar => {
+                    bar.style.width = bar.dataset.width + '%';
+                });
+            }, 100);
+        }
+
+        // ===== Renderizar XML com syntax highlighting =====
+        function renderXml() {
+            const viewer = document.getElementById('xml-viewer');
+            const xmlContent = `<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe versao="4.00" Id="NFe35250712345678901234550010001234567890123456">
+      <ide>
+        <cUF>35</cUF>
+        <cNF>12345678</cNF>
+        <natOp>Venda de Mercadoria</natOp>
+        <mod>55</mod>
+        <serie>1</serie>
+        <nNF>123456</nNF>
+        <dhEmi>2025-01-15T14:30:00-03:00</dhEmi>
+        <dhSaiEnt>2025-01-15T14:30:00-03:00</dhSaiEnt>
+        <tpNF>1</tpNF>
+        <idDest>1</idDest>
+        <cMunFG>3550308</cMunFG>
+        <tpImp>1</tpImp>
+        <tpEmis>1</tpEmis>
+        <cDV>6</cDV>
+        <tpAmb>1</tpAmb>
+        <finNFe>1</finNFe>
+        <indFinal>0</indFinal>
+        <indPres>0</indPres>
+        <procEmi>0</procEmi>
+        <verProc>3.2.1</verProc>
+      </ide>
+      <emit>
+        <CNPJ>25526515000150</CNPJ>
+        <xNome>Premium Lub Distribuidora LTDA</xNome>
+        <xFant>Premium Lub</xFant>
+        <enderEmit>
+          <xLgr>Av. Paulista</xLgr>
+          <nro>1578</nro>
+          <xCpl>10 andar</xCpl>
+          <xBairro>Bela Vista</xBairro>
+          <cMun>3550308</cMun>
+          <xMun>Sao Paulo</xMun>
+          <UF>SP</UF>
+          <CEP>01310100</CEP>
+          <cPais>1058</cPais>
+          <xPais>Brasil</xPais>
+          <fone>1134567890</fone>
+        </enderEmit>
+        <IE>123456789012</IE>
+        <IM>123456789</IM>
+        <CNAE>4681401</CNAE>
+        <CRT>3</CRT>
+      </emit>
+      <dest>
+        <CNPJ>18392741000123</CNPJ>
+        <xNome>Auto Mecanica Central LTDA</xNome>
+        <enderDest>
+          <xLgr>Rua das Industrias</xLgr>
+          <nro>432</nro>
+          <xCpl>Galpao 8</xCpl>
+          <xBairro>Distrito Industrial</xBairro>
+          <cMun>3509502</cMun>
+          <xMun>Campinas</xMun>
+          <UF>SP</UF>
+          <CEP>13045720</CEP>
+          <cPais>1058</cPais>
+          <xPais>Brasil</xPais>
+          <fone>1934561234</fone>
+        </enderDest>
+        <IE>987654321098</IE>
+        <indIEDest>1</indIEDest>
+      </dest>
+      <det nItem="1">
+        <prod>
+          <cProd>OL050</cProd>
+          <cEAN>7891234560012</cEAN>
+          <xProd>Oleo Lubrificante 5W30 Sintetico 1L</xProd>
+          <NCM>27101931</NCM>
+          <CFOP>6102</CFOP>
+          <uCom>UN</uCom>
+          <qCom>12.0000</qCom>
+          <vUnCom>69.9000</vUnCom>
+          <vProd>838.80</vProd>
+          <cEANTrib>7891234560012</cEANTrib>
+          <uTrib>UN</uTrib>
+          <qTrib>12.0000</qTrib>
+          <vUnTrib>69.9000</vUnTrib>
+        </prod>
+        <imposto>...</imposto>
+      </det>
+      <!-- ... mais 4 itens ... -->
+      <total>
+        <ICMSTot>
+          <vBC>2847.60</vBC>
+          <vICMS>512.57</vICMS>
+          <vICMSDeson>0.00</vICMSDeson>
+          <vFCP>56.95</vFCP>
+          <vBCST>0.00</vBCST>
+          <vST>0.00</vST>
+          <vFCPST>0.00</vFCPST>
+          <vProd>2847.60</vProd>
+          <vFrete>185.00</vFrete>
+          <vSeg>0.00</vSeg>
+          <vDesc>50.00</vDesc>
+          <vII>0.00</vII>
+          <vIPI>0.00</vIPI>
+          <vIPIDevol>0.00</vIPIDevol>
+          <vPIS>46.99</vPIS>
+          <vCOFINS>216.42</vCOFINS>
+          <vOutro>59.21</vOutro>
+          <vNF>2982.60</vNF>
+        </ICMSTot>
+      </total>
+      <transp>
+        <modFrete>0</modFrete>
+        <transporta>
+          <CNPJ>12345678000190</CNPJ>
+          <xNome>Jadlog Transportes LTDA</xNome>
+          <IE>456789012345</IE>
+        </transporta>
+        <veicTransp>
+          <placa>ABC1D23</placa>
+          <UF>SP</UF>
+          <RNTC>SP12345678</RNTC>
+        </veicTransp>
+        <vol>
+          <qVol>2</qVol>
+          <esp>Caixa</esp>
+          <pesoB>30.800</pesoB>
+          <pesoL>27.000</pesoL>
+        </vol>
+      </transp>
+      <pag>
+        <detPag>
+          <indPag>1</indPag>
+          <tPag>01</tPag>
+          <vPag>2982.60</vPag>
+        </detPag>
+      </pag>
+      <infAdic>
+        <infCpl>Documento emitido por ME ou EPP optante pelo
+Simples Nacional. Nao gera direito a credito de IPI.
+Numero do Pedido: PED-2025-0042</infCpl>
+      </infAdic>
+    </infNFe>
+    <Signature>
+      <SignedInfo>...</SignedInfo>
+      <SignatureValue>...</SignatureValue>
+    </Signature>
+  </NFe>
+  <protNFe versao="4.00">
+    <infProt>
+      <tpAmb>1</tpAmb>
+      <verAplic>SP_NFE_PL_009</verAplic>
+      <chNFe>35250712345678901234550010001234567890123456</chNFe>
+      <dhRecbto>2025-01-15T14:32:18-03:00</dhRecbto>
+      <nProt>13525001234567890123456789012345678901234</nProt>
+      <digVal>k8H2dF9gL5mN3pQ7rS1tU4vW6xY0zA2bC4dE6fG8=</digVal>
+      <cStat>100</cStat>
+      <xMotivo>Autorizado o uso da NF-e</xMotivo>
+    </infProt>
+  </protNFe>
+</nfeProc>`;
+
+            // Syntax highlighting simples
+            const highlighted = xmlContent
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                // Comentários
+                .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="xml-comment">$1</span>')
+                // Tags de abertura com atributos
+                .replace(/(&lt;)(\w[\w:.-]*)(\s)/g, '<span class="xml-tag">$1$2</span>$3')
+                // Tags de fechamento
+                .replace(/(&lt;\/)(\w[\w:.-]*(&gt;))/g, '<span class="xml-tag">$1$2</span>')
+                // Self-closing tags
+                .replace(/(\/&gt;)/g, '<span class="xml-tag">$1</span>')
+                // Atributos
+                .replace(/(\s)([\w:-]+)(=)/g, '$1<span class="xml-attr">$2</span>$3')
+                // Strings (valores de atributos)
+                .replace(/(".*?")/g, '<span class="xml-string">$1</span>');
+
+            // Adiciona numeração de linhas
+            const lines = highlighted.split('\n');
+            viewer.innerHTML = lines.map(line =>
+                `<span class="xml-line">${line || ' '}</span>`
+            ).join('');
+        }
+
+        // ===== Expandir/Recolher XML =====
+        let xmlExpanded = false;
+        function toggleXmlExpand() {
+            const viewer = document.getElementById('xml-viewer');
+            const btn = document.getElementById('xml-toggle-btn');
+            xmlExpanded = !xmlExpanded;
+            viewer.style.maxHeight = xmlExpanded ? 'none' : '360px';
+            btn.innerHTML = xmlExpanded
+                ? '<i data-lucide="minimize-2" style="width: 13px; height: 13px;"></i> Recolher'
+                : '<i data-lucide="maximize-2" style="width: 13px; height: 13px;"></i> Expandir';
+            lucide.createIcons();
+        }
+
+        // ===== Copiar XML =====
+        function copyXml() {
+            const xmlText = document.getElementById('xml-viewer').innerText;
+            navigator.clipboard.writeText(xmlText).then(() => {
+                showToast('XML copiado para a area de transferencia');
+            }).catch(() => {
+                showToast('Erro ao copiar XML');
+            });
+        }
+
+        // ===== Copiar chave de acesso =====
+        function copyChave(el) {
+            const text = el.innerText.replace(/\s/g, '');
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Chave de acesso copiada');
+            }).catch(() => {
+                // Fallback: selecionar texto
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+            });
+        }
+
+        // ===== Toast =====
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ===== Modal =====
+        function openModal() {
+            document.getElementById('print-modal').classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal(e) {
+            if (e && e.target !== e.currentTarget) return;
+            document.getElementById('print-modal').classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        // Fechar modal com Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>

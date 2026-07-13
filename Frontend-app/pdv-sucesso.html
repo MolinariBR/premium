@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premium Lub - Sucesso</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --success: 158 64% 52%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: hsl(var(--foreground));
+      background:
+        radial-gradient(circle at 50% -18%, hsl(var(--success) / .16), transparent 34%),
+        radial-gradient(circle at 112% 18%, rgba(124, 58, 237, .10), transparent 30%),
+        hsl(var(--background));
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      min-height: 100svh;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 18px 20px;
+      background: hsl(var(--background));
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, hsl(var(--foreground) / .045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 54%);
+      pointer-events: none;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      padding-bottom: 22px;
+    }
+
+    .check {
+      width: 104px;
+      height: 104px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 26px;
+      border-radius: 34px;
+      background: hsl(var(--success));
+      color: hsl(var(--background));
+      box-shadow:
+        0 0 0 14px hsl(var(--success) / .10),
+        0 24px 54px hsl(var(--success) / .18);
+      animation: pop .5s ease both;
+    }
+
+    .check svg {
+      width: 54px;
+      height: 54px;
+      stroke: currentColor;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: draw .55s .18s ease forwards;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+
+    .subtitle {
+      max-width: 310px;
+      margin: 12px auto 24px;
+      color: hsl(var(--muted-foreground));
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 550;
+    }
+
+    .receipt-card {
+      text-align: left;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, hsl(var(--foreground) / .075), hsl(var(--foreground) / .035)),
+        hsl(var(--card));
+      padding: 16px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .2);
+    }
+
+    .sale-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid hsl(var(--border) / .62);
+      margin-bottom: 14px;
+    }
+
+    .sale-head span {
+      display: block;
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+    }
+
+    .sale-head strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 18px;
+      letter-spacing: -.02em;
+    }
+
+    .sale-total {
+      text-align: right;
+    }
+
+    .sale-total strong {
+      font-size: 22px;
+    }
+
+    .rows {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .row strong {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: hsl(var(--foreground));
+      font-size: 13px;
+      font-weight: 850;
+      text-align: right;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid hsl(var(--border) / .62);
+    }
+
+    .chip {
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: hsl(var(--secondary) / .78);
+      color: hsl(var(--foreground));
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .chip.success {
+      background: hsl(var(--success) / .12);
+      color: hsl(var(--success));
+    }
+
+    .actions {
+      display: grid;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .primary,
+    .secondary {
+      width: 100%;
+      height: 54px;
+      border: 0;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+
+    .primary:active,
+    .secondary:active {
+      transform: scale(.985);
+    }
+
+    .primary {
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+    }
+
+    .secondary {
+      border: 1px solid hsl(var(--border) / .72);
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--foreground));
+    }
+
+    @keyframes pop {
+      0% { transform: scale(.72); opacity: 0; }
+      75% { transform: scale(1.04); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes draw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @media (min-width: 431px) {
+      body {
+        padding: 20px;
+      }
+
+      .app {
+        min-height: min(860px, 100svh);
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 34px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .44);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Venda finalizada">
+    <section class="content">
+      <div class="check" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M5 12.5L9.3 16.8L19 7.2"/></svg>
+      </div>
+
+      <h1>Venda finalizada</h1>
+      <p class="subtitle" id="successMessage">Pedido registrado com sucesso.</p>
+
+      <section class="receipt-card" aria-label="Resumo da venda">
+        <div class="sale-head">
+          <div>
+            <span>Pedido</span>
+            <strong id="saleId">PV-000000</strong>
+          </div>
+          <div class="sale-total">
+            <span>Total</span>
+            <strong id="saleTotal">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="rows">
+          <div class="row"><span>Cliente</span><strong id="clientName">Cliente</strong></div>
+          <div class="row"><span>Pagamento</span><strong id="paymentMethod">Pix</strong></div>
+          <div class="row"><span>Itens</span><strong id="itemCount">0</strong></div>
+          <div class="row"><span>Flex gerado</span><strong id="flexGenerated">R$ 0,00</strong></div>
+        </div>
+
+        <div class="chips" id="statusChips"></div>
+      </section>
+
+      <div class="actions">
+        <button class="primary" id="newSaleButton" type="button">Nova venda</button>
+        <button class="secondary" id="homeButton" type="button">Voltar ao início</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const fallbackSale = {
+      id: "PV-DEMO",
+      paymentMethod: "Pix",
+      total: "R$ 0,00",
+      invoice: true,
+      receipt: true,
+      sendWhatsapp: true,
+      sendEmail: false,
+      client: {
+        type: "atacado",
+        name: "Translog Transportes LTDA",
+        tradeName: "Translog",
+        flexGenerated: 38.21
+      },
+      items: []
+    };
+
+    const sale = JSON.parse(localStorage.getItem("pl_last_sale") || "null") || fallbackSale;
+    const saleId = document.getElementById("saleId");
+    const saleTotal = document.getElementById("saleTotal");
+    const clientName = document.getElementById("clientName");
+    const paymentMethod = document.getElementById("paymentMethod");
+    const itemCount = document.getElementById("itemCount");
+    const flexGenerated = document.getElementById("flexGenerated");
+    const statusChips = document.getElementById("statusChips");
+    const successMessage = document.getElementById("successMessage");
+    const newSaleButton = document.getElementById("newSaleButton");
+    const homeButton = document.getElementById("homeButton");
+
+    const money = value => Number(value || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function render() {
+      const totalItems = (sale.items || []).reduce((sum, item) => sum + item.qty, 0);
+      const generated = sale.client?.flexGenerated || 0;
+      const chips = [
+        sale.invoice ? "Nota fiscal emitida" : null,
+        sale.receipt ? "Recibo gerado" : null,
+        sale.sendWhatsapp ? "WhatsApp enviado" : null,
+        sale.sendEmail ? "E-mail enviado" : null,
+        generated ? "Flex creditado" : null
+      ].filter(Boolean);
+
+      saleId.textContent = sale.id || "PV-DEMO";
+      saleTotal.textContent = sale.total || "R$ 0,00";
+      clientName.textContent = sale.client?.tradeName || sale.client?.name || "Cliente";
+      paymentMethod.textContent = sale.paymentMethod || "Pix";
+      itemCount.textContent = `${totalItems} item${totalItems === 1 ? "" : "s"}`;
+      flexGenerated.textContent = money(generated);
+      successMessage.textContent = generated
+        ? `Venda registrada e crédito Flex atualizado para o cliente.`
+        : `Venda registrada e documentos processados conforme seleção.`;
+      statusChips.innerHTML = chips.map(label => `<span class="chip ${label.includes("Flex") ? "success" : ""}">${label}</span>`).join("");
+    }
+
+    newSaleButton.addEventListener("click", () => {
+      localStorage.removeItem("pl_client");
+      location.href = "pdv-busca.html";
+    });
+
+    homeButton.addEventListener("click", () => {
+      location.href = "home.html";
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premium Lub - PDV</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --success: 158 64% 52%;
+      --warning: 38 92% 50%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: hsl(var(--foreground));
+      background:
+        radial-gradient(circle at 50% -18%, hsl(var(--foreground) / .10), transparent 36%),
+        radial-gradient(circle at 112% 18%, rgba(124, 58, 237, .12), transparent 30%),
+        hsl(var(--background));
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      min-height: 100svh;
+      position: relative;
+      overflow-x: hidden;
+      padding: 28px 18px 104px;
+      background: hsl(var(--background));
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, hsl(var(--foreground) / .045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 52%);
+      pointer-events: none;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: -.035em;
+    }
+
+    .title span {
+      display: block;
+      margin-top: 6px;
+      color: hsl(var(--muted-foreground));
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .new-sale {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 17px;
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      cursor: pointer;
+      box-shadow: 0 16px 38px hsl(var(--primary) / .14);
+      transition: transform .2s ease;
+    }
+
+    .new-sale:active {
+      transform: scale(.94);
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .shift-card {
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, hsl(var(--foreground) / .075), hsl(var(--foreground) / .035)),
+        hsl(var(--card));
+      padding: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .2);
+    }
+
+    .shift-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 15px;
+    }
+
+    .shift-head span {
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .online {
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: hsl(var(--success) / .12);
+      color: hsl(var(--success));
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .online::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 4px hsl(var(--success) / .12);
+    }
+
+    .shift-value {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1;
+      letter-spacing: -.04em;
+    }
+
+    .shift-card small {
+      display: block;
+      margin-top: 8px;
+      color: hsl(var(--muted-foreground));
+      font-size: 13px;
+      font-weight: 550;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 15px;
+      padding-top: 14px;
+      border-top: 1px solid hsl(var(--border) / .62);
+    }
+
+    .metric {
+      min-width: 0;
+    }
+
+    .metric strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 15px;
+    }
+
+    .metric span {
+      display: block;
+      margin-top: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: hsl(var(--muted-foreground));
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+
+    .section-head span {
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .sales {
+      display: grid;
+      gap: 11px;
+    }
+
+    .sale {
+      width: 100%;
+      display: grid;
+      gap: 13px;
+      padding: 14px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 21px;
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--foreground));
+      text-align: left;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .16);
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+
+    .sale:hover {
+      background: hsl(var(--secondary) / .58);
+      border-color: hsl(var(--ring) / .34);
+    }
+
+    .sale:active {
+      transform: scale(.985);
+    }
+
+    .sale-top,
+    .sale-bottom {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .sale h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+      letter-spacing: -.01em;
+    }
+
+    .sale p {
+      margin: 6px 0 0;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .status-chip {
+      height: 27px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .status-chip.waiting {
+      color: hsl(var(--warning));
+      background: hsl(var(--warning) / .11);
+    }
+
+    .sale-bottom span {
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sale-bottom strong {
+      font-size: 15px;
+      letter-spacing: -.02em;
+    }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(394px, calc(100% - 28px));
+      height: 70px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 7px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 26px;
+      background: hsl(var(--background) / .88);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .36);
+      backdrop-filter: blur(18px);
+      z-index: 10;
+    }
+
+    .nav a {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 20px;
+      color: hsl(var(--muted-foreground));
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .nav a.active {
+      color: hsl(var(--primary-foreground));
+      background: hsl(var(--primary));
+    }
+
+    @media (min-width: 431px) {
+      body {
+        padding: 20px;
+      }
+
+      .app {
+        min-height: min(860px, 100svh);
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 34px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .44);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="PDV Premium Lub">
+    <header class="topbar">
+      <div class="title">
+        <h1>PDV</h1>
+        <span>Vendas em andamento</span>
+      </div>
+      <button class="new-sale" id="newSaleButton" type="button" aria-label="Nova venda">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19"/><path d="M5 12H19"/></svg>
+      </button>
+    </header>
+
+    <section class="shift-card" aria-label="Resumo do turno">
+      <div class="shift-head">
+        <span>Turno atual</span>
+        <div class="online">Online</div>
+      </div>
+      <h2 class="shift-value" id="shiftRevenue">R$ 0,00</h2>
+      <small id="shiftDescription">Resumo das vendas abertas e finalizadas.</small>
+      <div class="metrics">
+        <div class="metric"><strong id="openSalesCount">0</strong><span>Abertas</span></div>
+        <div class="metric"><strong id="itemsCount">0</strong><span>Itens</span></div>
+        <div class="metric"><strong id="ticketAverage">R$ 0</strong><span>Ticket</span></div>
+      </div>
+    </section>
+
+    <section aria-label="Vendas em aberto">
+      <div class="section-head">
+        <h2>Em aberto</h2>
+        <span id="salesHint">0 pedidos</span>
+      </div>
+      <div class="sales" id="salesList"></div>
+    </section>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 4L20 11"/><path d="M6.5 10V20H17.5V10"/></svg>
+        Home
+      </a>
+      <a class="active" href="pdv-home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6H19V18H5Z"/><path d="M8 10H16"/><path d="M8 14H13"/></svg>
+        Vendas
+      </a>
+      <a href="estoque-home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7L12 3L20 7L12 11L4 7Z"/><path d="M4 12L12 16L20 12"/><path d="M4 17L12 21L20 17"/></svg>
+        Estoque
+      </a>
+      <a href="perfil.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12A4 4 0 1 0 12 4A4 4 0 0 0 12 12Z"/><path d="M4.5 20C5.7 16.7 8.4 15 12 15C15.6 15 18.3 16.7 19.5 20"/></svg>
+        Perfil
+      </a>
+    </nav>
+  </main>
+
+  <script>
+    const openSales = [
+      { id: "PDV-1042", client: "Translog Transportes", type: "Atacado", items: 8, total: 12890, status: "Aberta", updated: "há 8 min" },
+      { id: "PDV-1043", client: "Oficina União", type: "Varejo", items: 3, total: 1640, status: "Aguardando cliente", updated: "há 18 min" },
+      { id: "PDV-1044", client: "Balcão rápido", type: "Varejo", items: 2, total: 438, status: "Aberta", updated: "há 24 min" }
+    ];
+
+    const finishedToday = [
+      { total: 48920, items: 186, sales: 23 }
+    ];
+
+    const salesList = document.getElementById("salesList");
+    const salesHint = document.getElementById("salesHint");
+    const shiftRevenue = document.getElementById("shiftRevenue");
+    const shiftDescription = document.getElementById("shiftDescription");
+    const openSalesCount = document.getElementById("openSalesCount");
+    const itemsCount = document.getElementById("itemsCount");
+    const ticketAverage = document.getElementById("ticketAverage");
+    const newSaleButton = document.getElementById("newSaleButton");
+
+    const money = value => value.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      maximumFractionDigits: 0
+    });
+
+    function renderSummary() {
+      const openTotal = openSales.reduce((sum, sale) => sum + sale.total, 0);
+      const today = finishedToday[0];
+      const totalRevenue = today.total + openTotal;
+      const totalItems = openSales.reduce((sum, sale) => sum + sale.items, 0);
+      const average = today.total / today.sales;
+
+      shiftRevenue.textContent = money(totalRevenue);
+      shiftDescription.textContent = `${today.sales} finalizadas hoje · ${money(openTotal)} em aberto`;
+      openSalesCount.textContent = openSales.length;
+      itemsCount.textContent = totalItems;
+      ticketAverage.textContent = money(average);
+      salesHint.textContent = `${openSales.length} pedidos`;
+    }
+
+    function renderSales() {
+      salesList.innerHTML = openSales.map(sale => {
+        const waiting = sale.status.toLowerCase().includes("aguardando");
+        return `
+          <button class="sale" type="button" data-sale-id="${sale.id}">
+            <div class="sale-top">
+              <div>
+                <h3>${sale.id}</h3>
+                <p>${sale.client} · ${sale.type}</p>
+              </div>
+              <span class="status-chip ${waiting ? "waiting" : ""}">${sale.status}</span>
+            </div>
+            <div class="sale-bottom">
+              <span>${sale.items} itens · ${sale.updated}</span>
+              <strong>${money(sale.total)}</strong>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    salesList.addEventListener("click", event => {
+      const sale = event.target.closest("[data-sale-id]");
+      if (!sale) return;
+      location.href = "pdv-carrinho.html";
+    });
+
+    newSaleButton.addEventListener("click", () => {
+      localStorage.removeItem("pl_cart");
+      localStorage.removeItem("pl_client");
+      location.href = "pdv-busca.html";
+    });
+
+    renderSummary();
+    renderSales();
+  </script>
+</body>
+</html>

@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premium Lub - Cliente</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --input: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --success: 158 64% 52%;
+      --warning: 38 92% 50%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: hsl(var(--foreground));
+      background:
+        radial-gradient(circle at 50% -18%, hsl(var(--foreground) / .10), transparent 36%),
+        radial-gradient(circle at 112% 18%, rgba(124, 58, 237, .12), transparent 30%),
+        hsl(var(--background));
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      min-height: 100svh;
+      position: relative;
+      overflow-x: hidden;
+      padding: 22px 18px 112px;
+      background: hsl(var(--background));
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, hsl(var(--foreground) / .045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 52%);
+      pointer-events: none;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 15px;
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--foreground));
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .icon-button:active {
+      transform: scale(.96);
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .title {
+      min-width: 0;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+    }
+
+    .title span {
+      display: block;
+      margin-top: 5px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .search {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 15px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 19px;
+      background: hsl(var(--secondary) / .54);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .search:focus-within {
+      border-color: hsl(var(--ring) / .82);
+      background: hsl(var(--secondary) / .72);
+      box-shadow: 0 0 0 4px hsl(var(--ring) / .10);
+    }
+
+    .search svg {
+      flex: 0 0 auto;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: hsl(var(--foreground));
+      font-size: 15px;
+      font-weight: 550;
+    }
+
+    .search input::placeholder {
+      color: hsl(var(--muted-foreground) / .75);
+    }
+
+    .client-results {
+      display: grid;
+      gap: 9px;
+      margin: 12px 0 18px;
+    }
+
+    .client-option {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 18px;
+      background: hsl(var(--card) / .82);
+      color: hsl(var(--foreground));
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .client-option.selected {
+      border-color: hsl(var(--ring) / .55);
+      background: hsl(var(--secondary) / .72);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      background: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .client-copy {
+      min-width: 0;
+    }
+
+    .client-copy strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .client-copy span {
+      display: block;
+      margin-top: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .client-tag {
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: hsl(var(--foreground));
+      color: hsl(var(--primary-foreground));
+      padding: 0 9px;
+      font-size: 10px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      margin-bottom: 16px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 18px;
+      background: hsl(var(--card) / .82);
+    }
+
+    .segment {
+      height: 42px;
+      border: 0;
+      border-radius: 14px;
+      background: transparent;
+      color: hsl(var(--muted-foreground));
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .segment.active {
+      background: hsl(var(--foreground));
+      color: hsl(var(--primary-foreground));
+    }
+
+    .panel {
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 22px;
+      background: hsl(var(--card) / .86);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .16);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title h2 {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -.01em;
+    }
+
+    .panel-title span {
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: hsl(var(--foreground));
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 50px;
+      border: 1px solid hsl(var(--input));
+      border-radius: 15px;
+      outline: 0;
+      background: hsl(var(--secondary) / .54);
+      color: hsl(var(--foreground));
+      padding: 0 13px;
+      font-size: 14px;
+      font-weight: 550;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .field input::placeholder {
+      color: hsl(var(--muted-foreground) / .72);
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: hsl(var(--ring) / .82);
+      background: hsl(var(--secondary) / .72);
+      box-shadow: 0 0 0 4px hsl(var(--ring) / .10);
+    }
+
+    .wholesale-only.hidden,
+    .retail-only.hidden {
+      display: none;
+    }
+
+    .flex-card {
+      overflow: hidden;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, hsl(var(--foreground) / .075), hsl(var(--foreground) / .035)),
+        hsl(var(--card));
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .flex-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .flex-head h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+
+    .flex-head p {
+      margin: 5px 0 0;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      line-height: 1.35;
+      font-weight: 550;
+    }
+
+    .flex-status {
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: hsl(var(--success) / .12);
+      color: hsl(var(--success));
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .benefits {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .benefit {
+      min-width: 0;
+      padding: 10px 8px;
+      border: 1px solid hsl(var(--border) / .6);
+      border-radius: 16px;
+      background: hsl(var(--background) / .62);
+    }
+
+    .benefit strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+      line-height: 1.05;
+    }
+
+    .benefit span {
+      display: block;
+      margin-top: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: hsl(var(--muted-foreground));
+      font-size: 10px;
+      font-weight: 750;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid hsl(var(--border) / .62);
+    }
+
+    .switch-copy strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .switch-copy span {
+      display: block;
+      margin-top: 4px;
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .switch {
+      width: 52px;
+      height: 30px;
+      flex: 0 0 auto;
+      position: relative;
+      border: 0;
+      border-radius: 999px;
+      background: hsl(var(--muted));
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .switch::after {
+      content: "";
+      width: 24px;
+      height: 24px;
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      border-radius: 999px;
+      background: hsl(var(--foreground));
+      transition: transform .2s ease;
+    }
+
+    .switch.active {
+      background: hsl(var(--success));
+    }
+
+    .switch.active::after {
+      transform: translateX(22px);
+      background: hsl(var(--background));
+    }
+
+    .footer {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      z-index: 10;
+      width: min(430px, 100%);
+      transform: translateX(-50%);
+      padding: 14px 18px 18px;
+      border-top: 1px solid hsl(var(--border) / .72);
+      background: hsl(var(--background) / .92);
+      box-shadow: 0 -20px 50px rgba(0, 0, 0, .38);
+      backdrop-filter: blur(18px);
+    }
+
+    .footer-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .footer-summary strong {
+      display: block;
+      margin-top: 3px;
+      color: hsl(var(--foreground));
+      font-size: 20px;
+      letter-spacing: -.03em;
+    }
+
+    .next {
+      width: 100%;
+      height: 54px;
+      border: 0;
+      border-radius: 999px;
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      font-size: 15px;
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+
+    .next:active {
+      transform: scale(.985);
+    }
+
+    @media (min-width: 431px) {
+      body {
+        padding: 20px;
+      }
+
+      .app {
+        min-height: min(860px, 100svh);
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 34px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .44);
+      }
+
+      .footer {
+        bottom: 20px;
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Dados do cliente">
+    <header class="header">
+      <a class="icon-button" href="pdv-carrinho.html" aria-label="Voltar para carrinho">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18L9 12L15 6"/></svg>
+      </a>
+      <div class="title">
+        <h1>Cliente</h1>
+        <span>Atacado ou varejo</span>
+      </div>
+      <button class="icon-button" id="newClient" type="button" aria-label="Novo cliente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19"/><path d="M5 12H19"/></svg>
+      </button>
+    </header>
+
+    <label class="search" for="clientSearch">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 18.1A7.3 7.3 0 1 0 10.8 3.5A7.3 7.3 0 0 0 10.8 18.1Z"/><path d="M16.2 16.2L21 21"/></svg>
+      <input id="clientSearch" type="search" autocomplete="off" placeholder="Buscar cliente por nome, CPF ou CNPJ" />
+    </label>
+
+    <section class="client-results" id="clientResults" aria-label="Clientes encontrados"></section>
+
+    <section class="segmented" aria-label="Tipo de cliente">
+      <button class="segment active" id="retailSegment" type="button">Varejo</button>
+      <button class="segment" id="wholesaleSegment" type="button">Atacado</button>
+    </section>
+
+    <section class="flex-card" aria-label="Benefícios Flex">
+      <div class="flex-head">
+        <div>
+          <h2>Crédito Flex</h2>
+          <p>Use o saldo disponível ou gere crédito quando a venda fica acima da margem mínima.</p>
+        </div>
+        <span class="flex-status" id="flexStatus">Elegível</span>
+      </div>
+      <div class="benefits">
+        <div class="benefit"><strong id="flexAvailable">R$ 0,00</strong><span>Disponível</span></div>
+        <div class="benefit"><strong id="flexGenerated">R$ 0,00</strong><span>Gera agora</span></div>
+        <div class="benefit"><strong id="marginSignal">0%</strong><span>Margem</span></div>
+      </div>
+      <div class="switch-row">
+        <div class="switch-copy">
+          <strong>Aplicar Flex nesta venda</strong>
+          <span id="flexApplyLabel">Nenhum crédito selecionado</span>
+        </div>
+        <button class="switch" id="applyFlex" type="button" role="switch" aria-checked="false"></button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <h2>Dados fiscais</h2>
+        <span id="fiscalHint">Venda varejo</span>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="documentInput" id="documentLabel">CPF</label>
+          <input id="documentInput" inputmode="numeric" placeholder="000.000.000-00" />
+        </div>
+        <div class="field">
+          <label for="nameInput" id="nameLabel">Nome do cliente</label>
+          <input id="nameInput" placeholder="Nome completo" />
+        </div>
+        <div class="field wholesale-only hidden">
+          <label for="tradeNameInput">Nome fantasia</label>
+          <input id="tradeNameInput" placeholder="Nome comercial" />
+        </div>
+        <div class="field wholesale-only hidden">
+          <label for="stateRegistrationInput">Inscrição estadual</label>
+          <input id="stateRegistrationInput" placeholder="ISENTO ou número da IE" />
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <h2>Contato e negociação</h2>
+        <span id="contactHint">Recibo e pós-venda</span>
+      </div>
+      <div class="form-grid">
+        <div class="field wholesale-only hidden">
+          <label for="buyerInput">Comprador responsável</label>
+          <input id="buyerInput" placeholder="Nome do comprador" />
+        </div>
+        <div class="field">
+          <label for="phoneInput">Telefone</label>
+          <input id="phoneInput" inputmode="tel" placeholder="(00) 00000-0000" />
+        </div>
+        <div class="field">
+          <label for="emailInput">E-mail</label>
+          <input id="emailInput" type="email" placeholder="cliente@email.com" />
+        </div>
+        <div class="field wholesale-only hidden">
+          <label for="paymentTermInput">Condição comercial</label>
+          <select id="paymentTermInput">
+            <option>À vista</option>
+            <option selected>Faturado 14 dias</option>
+            <option>Faturado 28 dias</option>
+            <option>Faturado 30/60</option>
+          </select>
+        </div>
+        <div class="field retail-only">
+          <label for="vehicleInput">Veículo ou placa</label>
+          <input id="vehicleInput" placeholder="Opcional" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" aria-label="Resumo para pagamento">
+    <div class="footer-summary">
+      <span>Venda<strong id="saleTotal">R$ 0,00</strong></span>
+      <span>Flex aplicado<strong id="flexAppliedValue">R$ 0,00</strong></span>
+    </div>
+    <button class="next" id="nextButton" type="button">Avançar para pagamento</button>
+  </footer>
+
+  <script>
+    const clients = [
+      {
+        id: "c1",
+        type: "atacado",
+        name: "Translog Transportes LTDA",
+        tradeName: "Translog",
+        document: "12555123000144",
+        stateRegistration: "123456789",
+        buyer: "Marcos Andrade",
+        phone: "99988557318",
+        email: "financeiro@translog.com",
+        paymentTerm: "Faturado 14 dias",
+        flexBalance: 385.4,
+        marginProfile: 24
+      },
+      {
+        id: "c2",
+        type: "varejo",
+        name: "João Pereira",
+        tradeName: "",
+        document: "43299877120",
+        stateRegistration: "",
+        buyer: "",
+        phone: "98981234567",
+        email: "joao@email.com",
+        paymentTerm: "À vista",
+        vehicle: "OXR-8A21",
+        flexBalance: 42.5,
+        marginProfile: 18
+      },
+      {
+        id: "c3",
+        type: "atacado",
+        name: "Auto Peças Pinheiro LTDA",
+        tradeName: "Auto Peças Pinheiro",
+        document: "08444111000190",
+        stateRegistration: "ISENTO",
+        buyer: "Renata Costa",
+        phone: "98991112222",
+        email: "compras@pinheiroauto.com",
+        paymentTerm: "Faturado 28 dias",
+        flexBalance: 710.8,
+        marginProfile: 27
+      }
+    ];
+
+    const clientSearch = document.getElementById("clientSearch");
+    const clientResults = document.getElementById("clientResults");
+    const retailSegment = document.getElementById("retailSegment");
+    const wholesaleSegment = document.getElementById("wholesaleSegment");
+    const newClient = document.getElementById("newClient");
+    const documentInput = document.getElementById("documentInput");
+    const nameInput = document.getElementById("nameInput");
+    const tradeNameInput = document.getElementById("tradeNameInput");
+    const stateRegistrationInput = document.getElementById("stateRegistrationInput");
+    const buyerInput = document.getElementById("buyerInput");
+    const phoneInput = document.getElementById("phoneInput");
+    const emailInput = document.getElementById("emailInput");
+    const paymentTermInput = document.getElementById("paymentTermInput");
+    const vehicleInput = document.getElementById("vehicleInput");
+    const documentLabel = document.getElementById("documentLabel");
+    const nameLabel = document.getElementById("nameLabel");
+    const fiscalHint = document.getElementById("fiscalHint");
+    const contactHint = document.getElementById("contactHint");
+    const flexAvailable = document.getElementById("flexAvailable");
+    const flexGenerated = document.getElementById("flexGenerated");
+    const marginSignal = document.getElementById("marginSignal");
+    const flexStatus = document.getElementById("flexStatus");
+    const applyFlex = document.getElementById("applyFlex");
+    const flexApplyLabel = document.getElementById("flexApplyLabel");
+    const saleTotal = document.getElementById("saleTotal");
+    const flexAppliedValue = document.getElementById("flexAppliedValue");
+    const nextButton = document.getElementById("nextButton");
+
+    let selectedClient = null;
+    let clientType = "varejo";
+    let useFlex = false;
+
+    const money = value => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const digits = value => value.replace(/\D/g, "");
+
+    function getCart() {
+      return JSON.parse(localStorage.getItem("pl_cart") || "[]");
+    }
+
+    function getCartTotal() {
+      return getCart().reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function getEstimatedMargin() {
+      const cart = getCart();
+      if (!cart.length) return selectedClient?.marginProfile || 18;
+      const weighted = cart.reduce((sum, item) => {
+        const productMargin = item.category === "pneus" ? 14 : item.category === "filtros" ? 31 : item.category === "graxas" ? 26 : 22;
+        return sum + productMargin * item.price * item.qty;
+      }, 0);
+      return Math.round(weighted / getCartTotal());
+    }
+
+    function getFlexGenerated() {
+      const total = getCartTotal();
+      const margin = getEstimatedMargin();
+      const excessMargin = Math.max(0, margin - 18);
+      return total * (excessMargin / 100) * 0.18;
+    }
+
+    function getFlexAvailable() {
+      return selectedClient?.flexBalance || 0;
+    }
+
+    function getFlexApplied() {
+      if (!useFlex) return 0;
+      return Math.min(getFlexAvailable(), getCartTotal() * 0.12);
+    }
+
+    function maskCpfCnpj(value) {
+      const numbers = digits(value).slice(0, 14);
+      if (numbers.length > 11) {
+        return numbers
+          .replace(/^(\d{2})(\d)/, "$1.$2")
+          .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+          .replace(/\.(\d{3})(\d)/, ".$1/$2")
+          .replace(/(\d{4})(\d)/, "$1-$2");
+      }
+      return numbers
+        .replace(/^(\d{3})(\d)/, "$1.$2")
+        .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+        .replace(/\.(\d{3})(\d)/, ".$1-$2");
+    }
+
+    function maskPhone(value) {
+      return digits(value)
+        .slice(0, 11)
+        .replace(/^(\d{2})(\d)/, "($1) $2")
+        .replace(/(\d{5})(\d)/, "$1-$2");
+    }
+
+    function initials(name) {
+      return name.split(" ").filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    }
+
+    function setType(type, keepSelected = false) {
+      clientType = type;
+      if (!keepSelected && selectedClient?.type !== type) {
+        selectedClient = null;
+        useFlex = false;
+      }
+      retailSegment.classList.toggle("active", type === "varejo");
+      wholesaleSegment.classList.toggle("active", type === "atacado");
+      documentLabel.textContent = type === "atacado" ? "CNPJ" : "CPF";
+      nameLabel.textContent = type === "atacado" ? "Razão social" : "Nome do cliente";
+      fiscalHint.textContent = type === "atacado" ? "Venda atacado" : "Venda varejo";
+      contactHint.textContent = type === "atacado" ? "Compras e faturamento" : "Recibo e pós-venda";
+      documentInput.placeholder = type === "atacado" ? "00.000.000/0000-00" : "000.000.000-00";
+      document.querySelectorAll(".wholesale-only").forEach(el => el.classList.toggle("hidden", type !== "atacado"));
+      document.querySelectorAll(".retail-only").forEach(el => el.classList.toggle("hidden", type !== "varejo"));
+      updateFlex();
+      renderClients();
+    }
+
+    function renderClients() {
+      const query = clientSearch.value.trim().toLowerCase();
+      const visible = clients
+        .filter(client => client.type === clientType)
+        .filter(client => `${client.name} ${client.tradeName} ${client.document}`.toLowerCase().includes(query))
+        .slice(0, 3);
+
+      clientResults.innerHTML = visible.map(client => `
+        <button class="client-option ${selectedClient?.id === client.id ? "selected" : ""}" type="button" data-client-id="${client.id}">
+          <span class="avatar">${initials(client.tradeName || client.name)}</span>
+          <span class="client-copy">
+            <strong>${client.tradeName || client.name}</strong>
+            <span>${maskCpfCnpj(client.document)} · Flex ${money(client.flexBalance)}</span>
+          </span>
+          <span class="client-tag">${client.type}</span>
+        </button>
+      `).join("");
+    }
+
+    function fillClient(client) {
+      selectedClient = client;
+      setType(client.type, true);
+      documentInput.value = maskCpfCnpj(client.document);
+      nameInput.value = client.name;
+      tradeNameInput.value = client.tradeName || "";
+      stateRegistrationInput.value = client.stateRegistration || "";
+      buyerInput.value = client.buyer || "";
+      phoneInput.value = maskPhone(client.phone || "");
+      emailInput.value = client.email || "";
+      paymentTermInput.value = client.paymentTerm || "À vista";
+      vehicleInput.value = client.vehicle || "";
+      useFlex = false;
+      updateFlex();
+      renderClients();
+    }
+
+    function clearClient() {
+      selectedClient = null;
+      clientSearch.value = "";
+      documentInput.value = "";
+      nameInput.value = "";
+      tradeNameInput.value = "";
+      stateRegistrationInput.value = "";
+      buyerInput.value = "";
+      phoneInput.value = "";
+      emailInput.value = "";
+      paymentTermInput.value = "À vista";
+      vehicleInput.value = "";
+      useFlex = false;
+      setType("varejo", true);
+      updateFlex();
+    }
+
+    function updateFlex() {
+      const available = getFlexAvailable();
+      const generated = getFlexGenerated();
+      const margin = getEstimatedMargin();
+      const applied = getFlexApplied();
+      const total = getCartTotal();
+
+      flexAvailable.textContent = money(available);
+      flexGenerated.textContent = money(generated);
+      marginSignal.textContent = `${margin}%`;
+      flexStatus.textContent = margin >= 18 ? "Elegível" : "Revisar";
+      applyFlex.classList.toggle("active", useFlex);
+      applyFlex.setAttribute("aria-checked", String(useFlex));
+      flexApplyLabel.textContent = useFlex ? `${money(applied)} será usado como desconto` : "Nenhum crédito selecionado";
+      saleTotal.textContent = money(Math.max(0, total - applied));
+      flexAppliedValue.textContent = money(applied);
+    }
+
+    clientResults.addEventListener("click", event => {
+      const option = event.target.closest("[data-client-id]");
+      if (!option) return;
+      const client = clients.find(item => item.id === option.dataset.clientId);
+      if (client) fillClient(client);
+    });
+
+    retailSegment.addEventListener("click", () => setType("varejo"));
+    wholesaleSegment.addEventListener("click", () => setType("atacado"));
+    newClient.addEventListener("click", clearClient);
+    clientSearch.addEventListener("input", renderClients);
+    documentInput.addEventListener("input", event => {
+      event.target.value = maskCpfCnpj(event.target.value);
+    });
+    phoneInput.addEventListener("input", event => {
+      event.target.value = maskPhone(event.target.value);
+    });
+    applyFlex.addEventListener("click", () => {
+      if (!getFlexAvailable()) return;
+      useFlex = !useFlex;
+      updateFlex();
+    });
+    nextButton.addEventListener("click", () => {
+      const clientPayload = {
+        type: clientType,
+        document: documentInput.value,
+        name: nameInput.value,
+        tradeName: tradeNameInput.value,
+        stateRegistration: stateRegistrationInput.value,
+        buyer: buyerInput.value,
+        phone: phoneInput.value,
+        email: emailInput.value,
+        paymentTerm: paymentTermInput.value,
+        vehicle: vehicleInput.value,
+        flexAvailable: getFlexAvailable(),
+        flexGenerated: getFlexGenerated(),
+        flexApplied: getFlexApplied(),
+        totalAfterFlex: Math.max(0, getCartTotal() - getFlexApplied())
+      };
+      localStorage.setItem("pl_client", JSON.stringify(clientPayload));
+      location.href = "pdv-checkout.html";
+    });
+
+    fillClient(clients[0]);
+  </script>
+</body>
+</html>

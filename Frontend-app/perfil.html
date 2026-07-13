@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premium Lub - Perfil</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --success: 158 64% 52%;
+      --danger: 0 84% 64%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: hsl(var(--foreground));
+      background:
+        radial-gradient(circle at 50% -18%, hsl(var(--foreground) / .10), transparent 36%),
+        radial-gradient(circle at 112% 18%, rgba(124, 58, 237, .12), transparent 30%),
+        hsl(var(--background));
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      min-height: 100svh;
+      position: relative;
+      overflow-x: hidden;
+      padding: 28px 18px 104px;
+      background: hsl(var(--background));
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, hsl(var(--foreground) / .045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 52%);
+      pointer-events: none;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1;
+      letter-spacing: -.035em;
+    }
+
+    .title span {
+      display: block;
+      margin-top: 6px;
+      color: hsl(var(--muted-foreground));
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .status-pill {
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: hsl(var(--success) / .12);
+      color: hsl(var(--success));
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: currentColor;
+      box-shadow: 0 0 0 4px hsl(var(--success) / .12);
+    }
+
+    .profile-card {
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 26px;
+      background:
+        linear-gradient(180deg, hsl(var(--foreground) / .075), hsl(var(--foreground) / .035)),
+        hsl(var(--card));
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, .2);
+    }
+
+    .profile-main {
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 24px;
+      background: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+      font-size: 22px;
+      font-weight: 900;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .24);
+    }
+
+    .profile-main h2 {
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 21px;
+      line-height: 1.1;
+      letter-spacing: -.025em;
+    }
+
+    .profile-main p {
+      margin: 6px 0 0;
+      color: hsl(var(--muted-foreground));
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .profile-meta {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 15px;
+      padding-top: 14px;
+      border-top: 1px solid hsl(var(--border) / .62);
+    }
+
+    .meta {
+      min-width: 0;
+      padding: 10px 8px;
+      border: 1px solid hsl(var(--border) / .58);
+      border-radius: 16px;
+      background: hsl(var(--background) / .62);
+    }
+
+    .meta strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .meta span {
+      display: block;
+      margin-top: 5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: hsl(var(--muted-foreground));
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .panel {
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 22px;
+      background: hsl(var(--card) / .86);
+      padding: 6px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .16);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-top: 1px solid hsl(var(--border) / .62);
+    }
+
+    .row:first-child {
+      border-top: 0;
+    }
+
+    .row-copy {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .row-icon {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .row strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .row span {
+      display: block;
+      margin-top: 4px;
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .switch {
+      width: 52px;
+      height: 30px;
+      flex: 0 0 auto;
+      position: relative;
+      border: 0;
+      border-radius: 999px;
+      background: hsl(var(--muted));
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .switch::after {
+      content: "";
+      width: 24px;
+      height: 24px;
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      border-radius: 999px;
+      background: hsl(var(--foreground));
+      transition: transform .2s ease;
+    }
+
+    .switch.active {
+      background: hsl(var(--success));
+    }
+
+    .switch.active::after {
+      transform: translateX(22px);
+      background: hsl(var(--background));
+    }
+
+    .logout {
+      width: 100%;
+      height: 54px;
+      border: 1px solid hsl(var(--danger) / .28);
+      border-radius: 999px;
+      background: hsl(var(--danger) / .10);
+      color: hsl(var(--danger));
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .logout:active {
+      transform: scale(.985);
+    }
+
+    .nav {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: min(394px, calc(100% - 28px));
+      height: 70px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 7px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 26px;
+      background: hsl(var(--background) / .88);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .36);
+      backdrop-filter: blur(18px);
+      z-index: 12;
+    }
+
+    .nav a {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-radius: 20px;
+      color: hsl(var(--muted-foreground));
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .nav a.active {
+      color: hsl(var(--primary-foreground));
+      background: hsl(var(--primary));
+    }
+
+    @media (min-width: 431px) {
+      body {
+        padding: 20px;
+      }
+
+      .app {
+        min-height: min(860px, 100svh);
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 34px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .44);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Perfil do usuário">
+    <header class="topbar">
+      <div class="title">
+        <h1>Perfil</h1>
+        <span>Conta e preferências</span>
+      </div>
+      <div class="status-pill">Online</div>
+    </header>
+
+    <section class="profile-card" aria-label="Dados do usuário">
+      <div class="profile-main">
+        <div class="avatar" id="avatar">CM</div>
+        <div>
+          <h2 id="name">Carlos Mendes</h2>
+          <p id="role">Vendedor</p>
+        </div>
+      </div>
+      <div class="profile-meta">
+        <div class="meta"><strong id="unit">Imperatriz</strong><span>Unidade</span></div>
+        <div class="meta"><strong id="shift">Turno A</strong><span>Turno</span></div>
+        <div class="meta"><strong id="profile">PDV</strong><span>Perfil</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Configurações">
+      <div class="row">
+        <div class="row-copy">
+          <div class="row-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V5"/><path d="M12 19V21"/><path d="M4.22 4.22L5.64 5.64"/><path d="M18.36 18.36L19.78 19.78"/><path d="M3 12H5"/><path d="M19 12H21"/><path d="M4.22 19.78L5.64 18.36"/><path d="M18.36 5.64L19.78 4.22"/><path d="M12 16A4 4 0 1 0 12 8A4 4 0 0 0 12 16Z"/></svg>
+          </div>
+          <div>
+            <strong>Tema escuro</strong>
+            <span>Mesmo padrão visual do ERP</span>
+          </div>
+        </div>
+        <button class="switch active" type="button" role="switch" aria-checked="true" data-setting="theme"></button>
+      </div>
+
+      <div class="row">
+        <div class="row-copy">
+          <div class="row-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8C6 15 3.5 16 3.5 16H20.5S18 15 18 8Z"/><path d="M10 20H14"/></svg>
+          </div>
+          <div>
+            <strong>Notificações</strong>
+            <span>Vendas, estoque e alertas Flex</span>
+          </div>
+        </div>
+        <button class="switch active" type="button" role="switch" aria-checked="true" data-setting="notifications"></button>
+      </div>
+
+      <div class="row">
+        <div class="row-copy">
+          <div class="row-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7L12 3L20 7L12 11L4 7Z"/><path d="M4 12L12 16L20 12"/><path d="M4 17L12 21L20 17"/></svg>
+          </div>
+          <div>
+            <strong>Modo estoque</strong>
+            <span>Exibir rotas e localização rápida</span>
+          </div>
+        </div>
+        <button class="switch active" type="button" role="switch" aria-checked="true" data-setting="warehouse"></button>
+      </div>
+    </section>
+
+    <button class="logout" id="logoutButton" type="button">Sair da conta</button>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11L12 4L20 11"/><path d="M6.5 10V20H17.5V10"/></svg>
+        Home
+      </a>
+      <a href="pdv-home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6H19V18H5Z"/><path d="M8 10H16"/><path d="M8 14H13"/></svg>
+        Vendas
+      </a>
+      <a href="estoque-home.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7L12 3L20 7L12 11L4 7Z"/><path d="M4 12L12 16L20 12"/><path d="M4 17L12 21L20 17"/></svg>
+        Estoque
+      </a>
+      <a class="active" href="perfil.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12A4 4 0 1 0 12 4A4 4 0 0 0 12 12Z"/><path d="M4.5 20C5.7 16.7 8.4 15 12 15C15.6 15 18.3 16.7 19.5 20"/></svg>
+        Perfil
+      </a>
+    </nav>
+  </main>
+
+  <script>
+    const fallbackUser = {
+      name: "Carlos Mendes",
+      role: "Vendedor",
+      unit: "Imperatriz",
+      shift: "Turno A",
+      profile: "PDV"
+    };
+
+    const user = { ...fallbackUser, ...JSON.parse(localStorage.getItem("pl_user") || "{}") };
+    const avatar = document.getElementById("avatar");
+    const nameEl = document.getElementById("name");
+    const roleEl = document.getElementById("role");
+    const unitEl = document.getElementById("unit");
+    const shiftEl = document.getElementById("shift");
+    const profileEl = document.getElementById("profile");
+    const logoutButton = document.getElementById("logoutButton");
+
+    function initials(name) {
+      return name.split(" ").filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    }
+
+    function renderUser() {
+      avatar.textContent = initials(user.name) || "PL";
+      nameEl.textContent = user.name;
+      roleEl.textContent = user.role;
+      unitEl.textContent = user.unit || fallbackUser.unit;
+      shiftEl.textContent = user.shift || fallbackUser.shift;
+      profileEl.textContent = user.profile || fallbackUser.profile;
+    }
+
+    document.querySelectorAll(".switch").forEach(button => {
+      button.addEventListener("click", () => {
+        button.classList.toggle("active");
+        button.setAttribute("aria-checked", String(button.classList.contains("active")));
+        localStorage.setItem(`pl_setting_${button.dataset.setting}`, String(button.classList.contains("active")));
+      });
+    });
+
+    logoutButton.addEventListener("click", () => {
+      localStorage.clear();
+      location.href = "login.html";
+    });
+
+    renderUser();
+  </script>
+</body>
+</html>

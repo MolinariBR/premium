@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Premium Lub - Buscar Produto</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --background: 240 10% 3.9%;
+      --foreground: 0 0% 98%;
+      --card: 240 10% 3.9%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 240 5.9% 10%;
+      --secondary: 240 3.7% 15.9%;
+      --muted: 240 3.7% 15.9%;
+      --muted-foreground: 240 5% 64.9%;
+      --border: 240 3.7% 15.9%;
+      --input: 240 3.7% 15.9%;
+      --ring: 240 4.9% 83.9%;
+      --success: 158 64% 52%;
+      --warning: 38 92% 50%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, Roboto, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: hsl(var(--foreground));
+      background:
+        radial-gradient(circle at 50% -18%, hsl(var(--foreground) / .10), transparent 36%),
+        radial-gradient(circle at 112% 18%, rgba(124, 58, 237, .12), transparent 30%),
+        hsl(var(--background));
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .app {
+      width: min(430px, 100%);
+      min-height: 100svh;
+      position: relative;
+      overflow-x: hidden;
+      padding: 22px 0 98px;
+      background: hsl(var(--background));
+    }
+
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image: radial-gradient(circle, hsl(var(--foreground) / .045) 1px, transparent 1px);
+      background-size: 30px 30px;
+      mask-image: linear-gradient(to bottom, black, transparent 52%);
+      pointer-events: none;
+    }
+
+    .app > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      padding: 0 18px 14px;
+      background: linear-gradient(to bottom, hsl(var(--background)) 78%, hsl(var(--background) / 0));
+    }
+
+    .header {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 15px;
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--foreground));
+      text-decoration: none;
+      cursor: pointer;
+      transition: background .2s ease, transform .2s ease, border-color .2s ease;
+    }
+
+    .icon-button:active {
+      transform: scale(.96);
+    }
+
+    .icon-button.active {
+      border-color: hsl(var(--ring) / .5);
+      background: hsl(var(--foreground));
+      color: hsl(var(--primary-foreground));
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    .title {
+      min-width: 0;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.05;
+      letter-spacing: -.03em;
+    }
+
+    .title span {
+      display: block;
+      margin-top: 5px;
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .search {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 15px;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 19px;
+      background: hsl(var(--secondary) / .54);
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+
+    .search:focus-within {
+      border-color: hsl(var(--ring) / .82);
+      background: hsl(var(--secondary) / .72);
+      box-shadow: 0 0 0 4px hsl(var(--ring) / .10);
+    }
+
+    .search svg {
+      flex: 0 0 auto;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .search input {
+      width: 100%;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: hsl(var(--foreground));
+      font-size: 15px;
+      font-weight: 550;
+    }
+
+    .search input::placeholder {
+      color: hsl(var(--muted-foreground) / .75);
+    }
+
+    .filters {
+      display: none;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 0 2px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filters.open {
+      display: flex;
+    }
+
+    .chip {
+      height: 34px;
+      flex: 0 0 auto;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 999px;
+      background: hsl(var(--card) / .86);
+      color: hsl(var(--muted-foreground));
+      padding: 0 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: hsl(var(--foreground));
+      color: hsl(var(--primary-foreground));
+      border-color: hsl(var(--foreground));
+    }
+
+    .content {
+      display: grid;
+      gap: 24px;
+      padding-top: 8px;
+    }
+
+    .section {
+      min-width: 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+
+    .section-head span {
+      color: hsl(var(--muted-foreground));
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rail {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 168px;
+      gap: 12px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      padding: 0 18px 4px;
+      scrollbar-width: none;
+    }
+
+    .rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    .product-card {
+      min-width: 0;
+      min-height: 282px;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid hsl(var(--border) / .72);
+      border-radius: 22px;
+      background: hsl(var(--card) / .88);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .18);
+    }
+
+    .photo {
+      height: 122px;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 30%, hsl(var(--foreground) / .12), transparent 45%),
+        hsl(var(--secondary));
+    }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      filter: saturate(.9) contrast(1.02);
+    }
+
+    .photo::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 46px;
+      background: linear-gradient(to top, rgba(0, 0, 0, .46), transparent);
+    }
+
+    .badge {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 1;
+      height: 25px;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, .5);
+      color: hsl(var(--foreground));
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(10px);
+    }
+
+    .product-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+    }
+
+    .product-name {
+      margin: 0;
+      min-height: 38px;
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      font-size: 14px;
+      line-height: 1.28;
+      letter-spacing: -.01em;
+    }
+
+    .product-code {
+      margin: 6px 0 0;
+      color: hsl(var(--muted-foreground));
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .price {
+      font-size: 16px;
+      font-weight: 850;
+      letter-spacing: -.02em;
+    }
+
+    .stock {
+      color: hsl(var(--success));
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .stock.low {
+      color: hsl(var(--warning));
+    }
+
+    .quantity {
+      display: grid;
+      grid-template-columns: 34px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 13px;
+    }
+
+    .qty-button {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      background: hsl(var(--secondary));
+      color: hsl(var(--foreground));
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+
+    .qty-button:active {
+      transform: scale(.94);
+    }
+
+    .qty-button:disabled {
+      opacity: .42;
+      cursor: default;
+    }
+
+    .qty-value {
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: hsl(var(--background));
+      color: hsl(var(--foreground));
+      font-size: 14px;
+      font-weight: 850;
+    }
+
+    .empty {
+      display: none;
+      min-height: 280px;
+      place-items: center;
+      padding: 0 34px;
+      color: hsl(var(--muted-foreground));
+      text-align: center;
+    }
+
+    .empty.visible {
+      display: grid;
+    }
+
+    .empty strong {
+      display: block;
+      margin-bottom: 7px;
+      color: hsl(var(--foreground));
+      font-size: 16px;
+    }
+
+    .empty p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .cart-button {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      z-index: 12;
+      width: min(394px, calc(100% - 28px));
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transform: translateX(-50%);
+      border: 0;
+      border-radius: 999px;
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      padding: 0 18px;
+      font-weight: 850;
+      box-shadow: 0 18px 46px hsl(var(--primary) / .16);
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+
+    .cart-button:active {
+      transform: translateX(-50%) scale(.985);
+    }
+
+    .cart-button small {
+      font-size: 12px;
+      font-weight: 800;
+      opacity: .72;
+    }
+
+    @media (min-width: 431px) {
+      body {
+        padding: 20px;
+      }
+
+      .app {
+        min-height: min(860px, 100svh);
+        border: 1px solid hsl(var(--border) / .72);
+        border-radius: 34px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .44);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="Busca de produtos no PDV">
+    <section class="topbar">
+      <header class="header">
+        <a class="icon-button" href="pdv-home.html" aria-label="Voltar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18L9 12L15 6"/></svg>
+        </a>
+        <div class="title">
+          <h1>Produtos</h1>
+          <span>PDV Premium Lub</span>
+        </div>
+        <button class="icon-button" id="filterButton" type="button" aria-label="Filtrar produtos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H20"/><path d="M7 12H17"/><path d="M10 18H14"/></svg>
+        </button>
+      </header>
+
+      <label class="search" for="searchInput">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 18.1A7.3 7.3 0 1 0 10.8 3.5A7.3 7.3 0 0 0 10.8 18.1Z"/><path d="M16.2 16.2L21 21"/></svg>
+        <input id="searchInput" type="search" autocomplete="off" placeholder="Buscar por nome, ID ou código" />
+      </label>
+
+      <div class="filters" id="filters" aria-label="Filtros de categoria"></div>
+    </section>
+
+    <section class="content" id="content" aria-label="Fileiras de produtos"></section>
+
+    <section class="empty" id="emptyState" aria-live="polite">
+      <div>
+        <strong>Nenhum produto encontrado</strong>
+        <p>Altere a busca ou selecione outro filtro para encontrar produtos.</p>
+      </div>
+    </section>
+
+    <button class="cart-button" id="cartButton" type="button">
+      <span id="cartLabel">Carrinho vazio</span>
+      <small id="cartTotal">R$ 0,00</small>
+    </button>
+  </main>
+
+  <script>
+    const categories = [
+      { id: "todos", label: "Todos" },
+      { id: "oleos", label: "Óleos" },
+      { id: "filtros", label: "Filtros" },
+      { id: "graxas", label: "Graxas" },
+      { id: "pneus", label: "Pneus" }
+    ];
+
+    const productRows = [
+      {
+        title: "Mais vendidos",
+        subtitle: "PDV rápido",
+        products: [
+          { id: "123", barcode: "789001", category: "oleos", name: "Óleo Sintético 5W30 1L", price: 69.9, stock: 420, image: "https://images.unsplash.com/photo-1635436338433-89747d0ca6f2?auto=format&fit=crop&w=420&q=80" },
+          { id: "124", barcode: "789002", category: "oleos", name: "Óleo Diesel 15W40 Balde 20L", price: 438.9, stock: 96, image: "https://images.unsplash.com/photo-1635436338433-89747d0ca6f2?auto=format&fit=crop&w=420&q=80" },
+          { id: "125", barcode: "789003", category: "filtros", name: "Filtro de Óleo Universal FO-128", price: 28.5, stock: 820, image: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=420&q=80" },
+          { id: "126", barcode: "789004", category: "graxas", name: "Graxa EP2 Multiuso 20kg", price: 512.5, stock: 42, image: "https://images.unsplash.com/photo-1613214149922-f1809c99b414?auto=format&fit=crop&w=420&q=80" }
+        ]
+      },
+      {
+        title: "Reposição de oficina",
+        subtitle: "Alta saída",
+        products: [
+          { id: "127", barcode: "789005", category: "pneus", name: "Pneu Carga 295/80 R22.5", price: 2890, stock: 18, image: "https://images.unsplash.com/photo-1600706432502-77a0e2e327e9?auto=format&fit=crop&w=420&q=80" },
+          { id: "128", barcode: "789006", category: "filtros", name: "Filtro de Ar Caminhão AR-220", price: 84.9, stock: 154, image: "https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=420&q=80" },
+          { id: "129", barcode: "789007", category: "oleos", name: "Fluido de Freio DOT 4 500ml", price: 31.9, stock: 238, image: "https://images.unsplash.com/photo-1615906655593-ad0386982a0f?auto=format&fit=crop&w=420&q=80" },
+          { id: "130", barcode: "789008", category: "graxas", name: "Desengripante Premium 300ml", price: 18.9, stock: 310, image: "https://images.unsplash.com/photo-1607860108855-64acf2078ed9?auto=format&fit=crop&w=420&q=80" }
+        ]
+      },
+      {
+        title: "Estoque estratégico",
+        subtitle: "Conferir saldo",
+        products: [
+          { id: "131", barcode: "789009", category: "oleos", name: "Óleo 10W40 Semissintético 1L", price: 52.9, stock: 74, image: "https://images.unsplash.com/photo-1635436338433-89747d0ca6f2?auto=format&fit=crop&w=420&q=80" },
+          { id: "132", barcode: "789010", category: "filtros", name: "Filtro Combustível FC-530", price: 45.9, stock: 66, image: "https://images.unsplash.com/photo-1487754180451-c456f719a1fc?auto=format&fit=crop&w=420&q=80" },
+          { id: "133", barcode: "789011", category: "pneus", name: "Pneu Passeio 185/65 R15", price: 429.9, stock: 32, image: "https://images.unsplash.com/photo-1600706432502-77a0e2e327e9?auto=format&fit=crop&w=420&q=80" },
+          { id: "134", barcode: "789012", category: "oleos", name: "Aditivo Radiador Concentrado", price: 26.9, stock: 115, image: "https://images.unsplash.com/photo-1615906655593-ad0386982a0f?auto=format&fit=crop&w=420&q=80" }
+        ]
+      }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const filterButton = document.getElementById("filterButton");
+    const filters = document.getElementById("filters");
+    const content = document.getElementById("content");
+    const emptyState = document.getElementById("emptyState");
+    const cartButton = document.getElementById("cartButton");
+    const cartLabel = document.getElementById("cartLabel");
+    const cartTotal = document.getElementById("cartTotal");
+
+    let activeCategory = "todos";
+
+    const allProducts = productRows.flatMap(row => row.products);
+    const money = value => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function getCart() {
+      return JSON.parse(localStorage.getItem("pl_cart") || "[]");
+    }
+
+    function setCart(cart) {
+      localStorage.setItem("pl_cart", JSON.stringify(cart));
+    }
+
+    function getQuantity(productId) {
+      const item = getCart().find(cartItem => cartItem.id === productId);
+      return item?.qty || 0;
+    }
+
+    function productMatches(product, query) {
+      const text = `${product.id} ${product.barcode} ${product.name}`.toLowerCase();
+      const categoryMatch = activeCategory === "todos" || product.category === activeCategory;
+      return categoryMatch && text.includes(query);
+    }
+
+    function renderFilters() {
+      filters.innerHTML = categories.map(category => `
+        <button class="chip ${category.id === activeCategory ? "active" : ""}" type="button" data-category="${category.id}">
+          ${category.label}
+        </button>
+      `).join("");
+    }
+
+    function renderProducts() {
+      const query = searchInput.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      content.innerHTML = productRows.map(row => {
+        const products = row.products.filter(product => productMatches(product, query));
+        visibleCount += products.length;
+
+        if (!products.length) return "";
+
+        return `
+          <section class="section">
+            <div class="section-head">
+              <h2>${row.title}</h2>
+              <span>${row.subtitle}</span>
+            </div>
+            <div class="rail">
+              ${products.map(renderCard).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+
+      emptyState.classList.toggle("visible", visibleCount === 0);
+    }
+
+    function renderCard(product) {
+      const quantity = getQuantity(product.id);
+      const stockClass = product.stock <= 24 ? "stock low" : "stock";
+
+      return `
+        <article class="product-card">
+          <div class="photo">
+            <img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.style.display='none'" />
+            <span class="badge">${product.category}</span>
+          </div>
+          <div class="product-body">
+            <h3 class="product-name">${product.name}</h3>
+            <p class="product-code">ID ${product.id} · ${product.barcode}</p>
+            <div class="price-row">
+              <strong class="price">${money(product.price)}</strong>
+              <span class="${stockClass}">${product.stock} un.</span>
+            </div>
+            <div class="quantity">
+              <button class="qty-button" type="button" data-action="decrease" data-product-id="${product.id}" ${quantity === 0 ? "disabled" : ""}>−</button>
+              <span class="qty-value">${quantity}</span>
+              <button class="qty-button" type="button" data-action="increase" data-product-id="${product.id}">+</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function changeQuantity(productId, delta) {
+      const product = allProducts.find(item => item.id === productId);
+      if (!product) return;
+
+      const cart = getCart();
+      const existing = cart.find(item => item.id === productId);
+      const currentQuantity = existing?.qty || 0;
+      const nextQuantity = Math.max(0, Math.min(product.stock, currentQuantity + delta));
+
+      if (existing && nextQuantity === 0) {
+        setCart(cart.filter(item => item.id !== productId));
+      } else if (existing) {
+        existing.qty = nextQuantity;
+        setCart(cart);
+      } else if (nextQuantity > 0) {
+        setCart([...cart, { ...product, qty: nextQuantity }]);
+      }
+
+      renderProducts();
+      updateCart();
+    }
+
+    function updateCart() {
+      const cart = getCart();
+      const count = cart.reduce((total, item) => total + item.qty, 0);
+      const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      cartLabel.textContent = count ? `${count} item${count > 1 ? "s" : ""} no carrinho` : "Carrinho vazio";
+      cartTotal.textContent = money(total);
+    }
+
+    filterButton.addEventListener("click", () => {
+      filters.classList.toggle("open");
+      filterButton.classList.toggle("active", filters.classList.contains("open"));
+    });
+
+    filters.addEventListener("click", event => {
+      const chip = event.target.closest("[data-category]");
+      if (!chip) return;
+      activeCategory = chip.dataset.category;
+      renderFilters();
+      renderProducts();
+    });
+
+    content.addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      changeQuantity(button.dataset.productId, button.dataset.action === "increase" ? 1 : -1);
+    });
+
+    searchInput.addEventListener("input", renderProducts);
+    cartButton.addEventListener("click", () => {
+      location.href = "pdv-carrinho.html";
+    });
+
+    renderFilters();
+    renderProducts();
+    updateCart();
+  </script>
+</body>
+</html>

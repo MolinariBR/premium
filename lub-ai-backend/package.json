@@ -1,0 +1,15 @@
+{
+  "name": "lub-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:mcp": "npm --prefix ../mcp-server run build",
+    "start": "node src/server.js",
+    "dev": "npm run build:mcp && node src/server.js"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  }
+}

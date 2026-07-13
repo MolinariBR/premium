@@ -1,0 +1,19 @@
+{
+  "name": "premium-lub-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP Server para LUB AI",
+  "main": "dist/server.js",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.7.3"
+  }
+}
