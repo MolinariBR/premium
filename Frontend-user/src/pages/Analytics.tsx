@@ -108,47 +108,60 @@ const VIEW_MODE_OPTIONS: Array<{
 ]
 
 const ANALYTICS_COLORS = {
+  // Identidade — uso seletivo: toolbar, chat, badge de marca
   brand: '#D6B75A',
+
+  // Semáforo operacional — imutável
   success: '#34D399',
   warning: '#FBBF24',
-  danger: '#F87171',
+  danger:  '#F87171',
+
+  // Dados financeiros
+  inflow:  '#2DD4BF',
+  outflow: '#475569', // Slate-600 — baseline de predição legível contra fundo escuro
+
+  // IA / Informação
   info: '#60A5FA',
-  inflow: '#2DD4BF',
-  outflow: '#CBD5E1',
-  commercial: '#D6B75A',
-  inventory: '#38BDF8',
-  product: '#A78BFA',
-  service: '#22D3EE',
-  customer: '#34D399',
-  finance: '#2DD4BF',
-  people: '#F472B6',
-  geography: '#84CC16',
-  operations: '#94A3B8',
+
+  // Módulos — 7 famílias cromáticas distintas
+  commercial: '#D6B75A', // Âmbar   — financeiro/vendas   (= brand, semântico)
+  inventory:  '#38BDF8', // Azul-ceu — estoque            (distinto do teal)
+  product:    '#A78BFA', // Violeta  — produto/marketing
+  service:    '#22D3EE', // Ciano    — serviços            (distinto do teal e azul)
+  customer:   '#34D399', // Esmeralda — clientes           (= success, semântico)
+  finance:    '#2DD4BF', // Teal     — finanças/caixa
+  people:     '#F472B6', // Rosa     — RH/Pessoas
+  geography:  '#84CC16', // Lime     — geográfico
+  operations: '#94A3B8', // Slate    — logística/operações
+
+  // Módulos com cor própria — antes colidiams com `warning`
+  purchases:  '#FB923C', // Laranja  — compras (urgência operacional ≠ warning)
+  regulatory: '#E879F9', // Fúcsia   — fiscal/legal (urgência legal ≠ warning)
 }
 
 const CHART_METRIC_COLORS: Record<string, string> = {
   receita: ANALYTICS_COLORS.commercial,
-  lucro: ANALYTICS_COLORS.success,
-  compras: ANALYTICS_COLORS.warning,
+  lucro:   ANALYTICS_COLORS.success,
+  compras: ANALYTICS_COLORS.purchases,
   estoque: ANALYTICS_COLORS.inventory,
   pedidos: ANALYTICS_COLORS.info,
 }
 
 const MODULE_CHART_COLORS: Partial<Record<DashboardCardId, string>> = {
-  commercial: ANALYTICS_COLORS.commercial,
-  stock: ANALYTICS_COLORS.inventory,
-  products: ANALYTICS_COLORS.product,
-  services: ANALYTICS_COLORS.service,
-  fleet: ANALYTICS_COLORS.info,
-  finance: ANALYTICS_COLORS.finance,
-  purchases: ANALYTICS_COLORS.warning,
-  employees: ANALYTICS_COLORS.people,
-  logistics: ANALYTICS_COLORS.operations,
-  geographic: ANALYTICS_COLORS.geography,
-  marketing: ANALYTICS_COLORS.product,
-  predictive: ANALYTICS_COLORS.danger,
-  regulatory: ANALYTICS_COLORS.warning,
-  strategic: ANALYTICS_COLORS.brand,
+  commercial:   ANALYTICS_COLORS.commercial,
+  stock:        ANALYTICS_COLORS.inventory,
+  products:     ANALYTICS_COLORS.product,
+  services:     ANALYTICS_COLORS.service,
+  fleet:        ANALYTICS_COLORS.info,
+  finance:      ANALYTICS_COLORS.finance,
+  purchases:    ANALYTICS_COLORS.purchases,   // laranja — antes: warning
+  employees:    ANALYTICS_COLORS.people,
+  logistics:    ANALYTICS_COLORS.operations,
+  geographic:   ANALYTICS_COLORS.geography,
+  marketing:    ANALYTICS_COLORS.product,
+  predictive:   ANALYTICS_COLORS.danger,
+  regulatory:   ANALYTICS_COLORS.regulatory,  // fúcsia  — antes: warning
+  strategic:    ANALYTICS_COLORS.brand,
 }
 
 type FocusedPanelTab = 'panel' | 'chat'
@@ -173,36 +186,42 @@ type FocusedAiMessage = {
 }
 
 const TONE_TEXT_CLASS = {
-  default: 'text-slate-200',
-  brand: 'text-[#D6B75A]',
-  info: 'text-[#60A5FA]',
-  success: 'text-[#34D399]',
-  warning: 'text-[#FBBF24]',
-  danger: 'text-[#F87171]',
-  inflow: 'text-[#2DD4BF]',
-  outflow: 'text-[#CBD5E1]',
+  default:    'text-slate-200',
+  brand:      'text-[#D6B75A]',
+  info:       'text-[#60A5FA]',
+  success:    'text-[#34D399]',
+  warning:    'text-[#FBBF24]',
+  danger:     'text-[#F87171]',
+  inflow:     'text-[#2DD4BF]',
+  outflow:    'text-[#94A3B8]',  // mais escuro que antes para constraste
+  purchases:  'text-[#FB923C]',  // laranja — compras
+  regulatory: 'text-[#E879F9]',  // fúcsia  — fiscal/legal
 } satisfies Record<AnalyticsTone, string>
 
 const TONE_SURFACE_CLASS = {
-  default: 'border-border/45 bg-background/70 text-muted-foreground',
-  brand: 'border-[#D6B75A]/25 bg-[#D6B75A]/10 text-foreground',
-  info: 'border-[#60A5FA]/25 bg-[#60A5FA]/10 text-foreground',
-  success: 'border-[#34D399]/25 bg-[#34D399]/10 text-foreground',
-  warning: 'border-[#FBBF24]/30 bg-[#FBBF24]/10 text-foreground',
-  danger: 'border-[#F87171]/35 bg-[#F87171]/10 text-foreground',
-  inflow: 'border-[#2DD4BF]/25 bg-[#2DD4BF]/10 text-foreground',
-  outflow: 'border-[#CBD5E1]/20 bg-[#CBD5E1]/10 text-foreground',
+  default:    'border-border/45 bg-background/70 text-muted-foreground',
+  brand:      'border-[#D6B75A]/25 bg-[#D6B75A]/10 text-foreground',
+  info:       'border-[#60A5FA]/25 bg-[#60A5FA]/10 text-foreground',
+  success:    'border-[#34D399]/25 bg-[#34D399]/10 text-foreground',
+  warning:    'border-[#FBBF24]/30 bg-[#FBBF24]/10 text-foreground',
+  danger:     'border-[#F87171]/35 bg-[#F87171]/10 text-foreground',
+  inflow:     'border-[#2DD4BF]/25 bg-[#2DD4BF]/10 text-foreground',
+  outflow:    'border-[#475569]/20 bg-[#475569]/10 text-foreground',
+  purchases:  'border-[#FB923C]/25 bg-[#FB923C]/10 text-foreground',   // laranja
+  regulatory: 'border-[#E879F9]/25 bg-[#E879F9]/10 text-foreground',   // fúcsia
 } satisfies Record<AnalyticsTone, string>
 
 const TONE_ACCENT_CLASS = {
-  default: 'border-l-muted-foreground bg-background/70',
-  brand: 'border-l-[#D6B75A] bg-[#D6B75A]/10',
-  info: 'border-l-[#60A5FA] bg-[#60A5FA]/10',
-  success: 'border-l-[#34D399] bg-[#34D399]/10',
-  warning: 'border-l-[#FBBF24] bg-[#FBBF24]/10',
-  danger: 'border-l-[#F87171] bg-[#F87171]/10',
-  inflow: 'border-l-[#2DD4BF] bg-[#2DD4BF]/10',
-  outflow: 'border-l-[#CBD5E1] bg-[#CBD5E1]/10',
+  default:    'border-l-muted-foreground bg-background/70',
+  brand:      'border-l-[#D6B75A] bg-[#D6B75A]/10',
+  info:       'border-l-[#60A5FA] bg-[#60A5FA]/10',
+  success:    'border-l-[#34D399] bg-[#34D399]/10',
+  warning:    'border-l-[#FBBF24] bg-[#FBBF24]/10',
+  danger:     'border-l-[#F87171] bg-[#F87171]/10',
+  inflow:     'border-l-[#2DD4BF] bg-[#2DD4BF]/10',
+  outflow:    'border-l-[#475569] bg-[#475569]/10',
+  purchases:  'border-l-[#FB923C] bg-[#FB923C]/10',   // laranja
+  regulatory: 'border-l-[#E879F9] bg-[#E879F9]/10',   // fúcsia
 } satisfies Record<AnalyticsTone, string>
 
 function toneTextClass(tone: AnalyticsTone = 'default') {
@@ -1263,7 +1282,7 @@ export default function Analytics() {
           <Button
             type="button"
             size="icon"
-            className="absolute bottom-1.5 right-1.5 h-7 w-7"
+            className="absolute bottom-1.5 right-1.5 h-8 w-8"
             onClick={() => runFocusedAiPrompt(card, focusedAiDraft)}
             disabled={isFocusedThinking || !focusedAiDraft.trim()}
             aria-label="Enviar pergunta contextual"
@@ -1429,7 +1448,7 @@ export default function Analytics() {
                         variant={viewMode === option.id ? 'default' : 'ghost'}
                         size="icon"
                         onClick={() => setViewMode(option.id)}
-                        className="h-8 w-8"
+                        className="h-9 w-9"
                         aria-label={option.label}
                       >
                         <Icon className="h-4 w-4" />
@@ -1530,7 +1549,7 @@ export default function Analytics() {
                   <GripVertical className="h-4 w-4" />
                 </div>
               )}
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#D6B75A]/10 text-[#D6B75A]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground">
                 <TitleIcon className="h-4 w-4" />
               </div>
               <div className="min-w-0">
@@ -1685,7 +1704,7 @@ export default function Analytics() {
                 variant={chartMetric === metric.id ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setChartMetric(metric.id)}
-                className="h-7 text-xs"
+                className="h-8 text-xs"
               >
                 {metric.name}
               </Button>
@@ -2165,7 +2184,7 @@ export default function Analytics() {
               <Button
                 type="button"
                 size="icon"
-                className="absolute bottom-1.5 right-1.5 h-7 w-7"
+                className="absolute bottom-1.5 right-1.5 h-8 w-8"
                 onClick={sendChatMessage}
                 disabled={isChatThinking || !chatDraft.trim()}
                 aria-label="Enviar pergunta para IA"

@@ -253,7 +253,7 @@ function matchesNaturalTransactionQuery(transaction: TransactionRecord, query: s
 
 function DetailField({ label, value }: { label: string; value: string | number | undefined }) {
   return (
-    <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+    <div className="rounded-lg border border-border/40 bg-secondary/60 p-3">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-1 break-words font-medium">{value || 'Não informado'}</div>
     </div>
@@ -291,19 +291,19 @@ function TransactionCard({
         </div>
 
         <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-          <div className="rounded-lg bg-background/55 p-3">
+          <div className="rounded-lg bg-secondary/60 p-3">
             <div className="text-xs text-muted-foreground">Vencimento</div>
             <div className="mt-1 font-medium">{transaction.dueDate}</div>
           </div>
-          <div className="rounded-lg bg-background/55 p-3">
+          <div className="rounded-lg bg-secondary/60 p-3">
             <div className="text-xs text-muted-foreground">Conta bancária</div>
             <div className="mt-1 truncate font-medium">{transaction.bankAccount}</div>
           </div>
-          <div className="rounded-lg bg-background/55 p-3">
+          <div className="rounded-lg bg-secondary/60 p-3">
             <div className="text-xs text-muted-foreground">Nota</div>
             <div className="mt-1 truncate font-medium">{transaction.invoiceNumber}</div>
           </div>
-          <div className="rounded-lg bg-background/55 p-3">
+          <div className="rounded-lg bg-secondary/60 p-3">
             <div className="text-xs text-muted-foreground">Juros / multa</div>
             <div className="mt-1 font-medium">{formatBusinessCurrency(transaction.interestValue + transaction.fineValue)}</div>
           </div>
@@ -332,24 +332,22 @@ function TransactionDetailDrawer({
 }) {
   return (
     <Sheet open={Boolean(transaction)} onOpenChange={onClose}>
-      <SheetContent className="w-full overflow-y-auto border-border bg-background p-0 sm:max-w-3xl">
+      <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
         {transaction && (
           <>
-            <div className="border-b border-border/40 bg-card/80 px-6 py-5">
-              <SheetHeader>
-                <div className="flex flex-wrap items-center gap-2 pr-8">
-                  <SheetTitle>{transaction.id}</SheetTitle>
-                  <Badge variant="outline" className={cn('rounded-md', statusClass[transaction.status])}>
-                    {transactionStatusLabels[transaction.status]}
-                  </Badge>
-                  <Badge variant="secondary" className="rounded-md">{transaction.unit}</Badge>
-                  <Badge variant="secondary" className="rounded-md">{transactionMethodLabel(transaction)}</Badge>
-                </div>
-                <SheetDescription>{transaction.nature} · {transaction.company}</SheetDescription>
-              </SheetHeader>
-            </div>
+            <SheetHeader>
+              <div className="flex flex-wrap items-center gap-2 pr-8">
+                <SheetTitle>{transaction.id}</SheetTitle>
+                <Badge variant="outline" className={cn('rounded-md', statusClass[transaction.status])}>
+                  {transactionStatusLabels[transaction.status]}
+                </Badge>
+                <Badge variant="secondary" className="rounded-md">{transaction.unit}</Badge>
+                <Badge variant="secondary" className="rounded-md">{transactionMethodLabel(transaction)}</Badge>
+              </div>
+              <SheetDescription>{transaction.nature} · {transaction.company}</SheetDescription>
+            </SheetHeader>
 
-            <div className="space-y-5 p-6">
+            <div className="mt-6 space-y-6">
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className="rounded-lg border border-border/40 bg-card/80 p-4">
                   <div className="text-xs text-muted-foreground">Valor transação</div>
@@ -424,7 +422,7 @@ function TransactionDetailDrawer({
                   <CardContent className="space-y-3">
                     <DetailField label="Método" value={transaction.reconciliation.method} />
                     <DetailField label="Referência bancária" value={transaction.reconciliation.bankReference || 'Ainda não informada'} />
-                    <div className="rounded-lg border border-border/40 bg-background/55 p-3 text-sm text-muted-foreground">
+                    <div className="rounded-lg border border-border/40 bg-secondary/60 p-3 text-sm text-muted-foreground">
                       {transaction.reconciliation.matchedBy}
                     </div>
                   </CardContent>
@@ -649,21 +647,21 @@ function Transacoes() {
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                  <div className="rounded-lg border border-border/40 bg-secondary/60 p-3">
                     <div className="text-xs text-muted-foreground">Entradas totais</div>
                     <div className="mt-1 font-semibold text-emerald-300">{formatBusinessCurrency(totals.entradasTotal)}</div>
                   </div>
-                  <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                  <div className="rounded-lg border border-border/40 bg-secondary/60 p-3">
                     <div className="text-xs text-muted-foreground">Saídas totais</div>
                     <div className="mt-1 font-semibold text-rose-300">{formatBusinessCurrency(totals.saidasTotal)}</div>
                   </div>
-                  <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                  <div className="rounded-lg border border-border/40 bg-secondary/60 p-3">
                     <div className="text-xs text-muted-foreground">Pendentes</div>
                     <div className={cn('mt-1 font-semibold', totals.pendentes ? 'text-amber-300' : 'text-emerald-300')}>
                       {totals.pendentes} transações
                     </div>
                   </div>
-                  <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                  <div className="rounded-lg border border-border/40 bg-secondary/60 p-3">
                     <div className="text-xs text-muted-foreground">Alertas</div>
                     <div className={cn('mt-1 font-semibold', operationalSummary.alerts ? 'text-amber-300' : 'text-emerald-300')}>
                       {operationalSummary.alerts} exceções
@@ -829,7 +827,7 @@ function Transacoes() {
             </CardHeader>
             <CardContent className="space-y-4">
               {!filteredTransactions.length ? (
-                <div className="rounded-lg border border-border/40 bg-background/55 p-8 text-center text-sm text-muted-foreground">
+                <div className="rounded-lg border border-border/40 bg-secondary/60 p-8 text-center text-sm text-muted-foreground">
                   Nenhuma transação encontrada para os filtros atuais.
                 </div>
               ) : viewMode === 'table' ? (
@@ -849,7 +847,7 @@ function Transacoes() {
                     </div>
                     <div className="mt-2 space-y-1">
                       {paginatedTransactions.map((transaction) => (
-                        <div key={transaction.id} className={cn('grid items-center gap-2 rounded-lg border border-transparent px-3 py-3 text-sm transition-colors hover:border-border/40 hover:bg-background/55', transactionTableGrid)}>
+                        <div key={transaction.id} className={cn('grid items-center gap-2 rounded-lg border border-transparent px-3 py-3 text-sm transition-colors hover:border-border/40 hover:bg-secondary/60', transactionTableGrid)}>
                           <span className="font-medium tabular-nums">{transaction.id}</span>
                           <span className="min-w-0">
                             <span className="block truncate font-medium">{transaction.nature}</span>
@@ -966,7 +964,7 @@ function Transacoes() {
         <TransactionDetailDrawer transaction={selectedTransaction} onClose={(open) => !open && setSelectedTransaction(undefined)} />
 
         <Sheet open={attentionDrawerOpen} onOpenChange={setAttentionDrawerOpen}>
-          <SheetContent className="w-full overflow-y-auto border-border bg-background sm:max-w-xl">
+          <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
             <SheetHeader>
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-amber-300" />
@@ -1019,15 +1017,15 @@ function Transacoes() {
                     </Badge>
                   </div>
                   <div className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-                    <div className="rounded-lg bg-background/55 p-2">
+                    <div className="rounded-lg bg-secondary/60 p-2">
                       <div className="text-xs text-muted-foreground">Vencimento</div>
                       <div className="mt-1 font-medium">{transaction.dueDate}</div>
                     </div>
-                    <div className="rounded-lg bg-background/55 p-2">
+                    <div className="rounded-lg bg-secondary/60 p-2">
                       <div className="text-xs text-muted-foreground">Unidade</div>
                       <div className="mt-1 truncate font-medium">{transaction.unit}</div>
                     </div>
-                    <div className="rounded-lg bg-background/55 p-2">
+                    <div className="rounded-lg bg-secondary/60 p-2">
                       <div className="text-xs text-muted-foreground">Valor</div>
                       <div className={cn('mt-1 font-medium', typeClass[transaction.type])}>{signedCurrency(transaction)}</div>
                     </div>
@@ -1043,7 +1041,7 @@ function Transacoes() {
         </Sheet>
 
         <Sheet open={tableGuideOpen} onOpenChange={setTableGuideOpen}>
-          <SheetContent className="w-full overflow-y-auto border-border bg-background sm:max-w-lg">
+          <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
             <SheetHeader>
               <div className="flex items-center gap-2">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full border border-primary/40 text-sm font-semibold text-primary">?</span>

@@ -87,7 +87,7 @@ function CreateAuxiliarySheet({ type }: { type: AuxiliaryType }) {
           Novo {group?.singular}
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full overflow-y-auto border-border bg-background p-4 sm:max-w-xl sm:p-6">
+      <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader className="text-left">
           <SheetTitle>Novo {group?.singular}</SheetTitle>
           <SheetDescription className="leading-relaxed">
@@ -97,17 +97,17 @@ function CreateAuxiliarySheet({ type }: { type: AuxiliaryType }) {
         <div className="mt-6 space-y-4">
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium text-muted-foreground">Nome</span>
-            <Input placeholder={`Nome da ${group?.singular}`} className="h-10 bg-background/70" />
+            <Input placeholder={`Nome da ${group?.singular}`} className="h-10 bg-secondary/60" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium text-muted-foreground">Código</span>
-            <Input placeholder="Código interno" className="h-10 bg-background/70" />
+            <Input placeholder="Código interno" className="h-10 bg-secondary/60" />
           </label>
           <label className="block">
             <span className="mb-1.5 block text-xs font-medium text-muted-foreground">Descrição</span>
-            <Textarea placeholder="Descrição, aplicação ou observações" className="min-h-28 bg-background/70" />
+            <Textarea placeholder="Descrição, aplicação ou observações" className="min-h-28 bg-secondary/60" />
           </label>
-          <div className="rounded-lg border border-border/40 bg-card/80 p-4">
+          <div className="rounded-lg border border-border/40 bg-secondary/30 p-4">
             <div className="mb-2 flex items-center gap-2 text-sm font-medium">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               Governança

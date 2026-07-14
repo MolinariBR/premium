@@ -369,42 +369,40 @@ function Logistica() {
       </div>
 
       <Sheet open={Boolean(selectedOrder)} onOpenChange={(open) => !open && setSelectedOrderId(null)}>
-        <SheetContent className="w-full overflow-y-auto border-border bg-background p-0 sm:max-w-3xl">
+        <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
           {selectedOrder && (
             <>
-              <div className="border-b border-border/40 p-5">
-                <SheetHeader>
-                  <SheetTitle className="flex flex-wrap items-center gap-2">
-                    {selectedOrder.id}
-                    <Badge variant="outline" className={`rounded-md border px-2 ${getPriorityClass(selectedOrder.priority)}`}>
-                      {selectedOrder.priority}
-                    </Badge>
-                  </SheetTitle>
-                  <SheetDescription>
-                    {getFlow(selectedOrder.flowId).label} em {getUnitName(selectedOrder.unitId)}
-                  </SheetDescription>
-                </SheetHeader>
-              </div>
+              <SheetHeader>
+                <SheetTitle className="flex flex-wrap items-center gap-2">
+                  {selectedOrder.id}
+                  <Badge variant="outline" className={`rounded-md border px-2 ${getPriorityClass(selectedOrder.priority)}`}>
+                    {selectedOrder.priority}
+                  </Badge>
+                </SheetTitle>
+                <SheetDescription>
+                  {getFlow(selectedOrder.flowId).label} em {getUnitName(selectedOrder.unitId)}
+                </SheetDescription>
+              </SheetHeader>
 
-              <div className="space-y-5 p-5">
+              <div className="mt-6 space-y-6">
                 <div>
                   <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Resumo</div>
-                  <div className="rounded-xl border border-border/40 bg-card/70 p-4">
+                  <div className="rounded-xl border border-border/30 bg-secondary/30 p-4">
                     <div className="text-sm font-medium">{selectedOrder.customer}</div>
                     <p className="mt-2 text-sm text-muted-foreground">{selectedOrder.summary}</p>
                     {selectedOrder.destination && (
                       <p className="mt-2 text-sm text-muted-foreground">Destino: {selectedOrder.destination}</p>
                     )}
                     <div className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
-                      <div className="rounded-lg bg-background/55 p-2.5">
+                      <div className="rounded-lg bg-secondary/60 p-2.5">
                         <div className="text-xs text-muted-foreground">Itens</div>
                         <div className="font-semibold">{selectedOrder.items}</div>
                       </div>
-                      <div className="rounded-lg bg-background/55 p-2.5">
+                      <div className="rounded-lg bg-secondary/60 p-2.5">
                         <div className="text-xs text-muted-foreground">Valor</div>
                         <div className="font-semibold">{formatCurrency(selectedOrder.amount)}</div>
                       </div>
-                      <div className="rounded-lg bg-background/55 p-2.5">
+                      <div className="rounded-lg bg-secondary/60 p-2.5">
                         <div className="text-xs text-muted-foreground">Responsável</div>
                         <div className="truncate font-semibold">{selectedOrder.owner}</div>
                       </div>
@@ -421,7 +419,7 @@ function Logistica() {
                       const label = statusLabels[selectedOrder.flowId][index]
 
                       return (
-                        <div key={column.id} className="flex gap-3 rounded-xl border border-border/30 bg-card/60 p-3">
+                        <div key={column.id} className="flex gap-3 rounded-xl border border-border/30 bg-secondary/30 p-3">
                           <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs ${
                             done
                               ? 'border-emerald-400 bg-emerald-400 text-background'

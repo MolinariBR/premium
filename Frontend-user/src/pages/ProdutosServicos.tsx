@@ -135,7 +135,7 @@ function PricingRuleSelect({
 }) {
   return (
     <Select value={value || 'none'} onValueChange={(next) => onChange(next === 'none' ? null : next)}>
-      <SelectTrigger className="bg-background/70">
+      <SelectTrigger className="bg-secondary/60">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
@@ -170,21 +170,19 @@ function XmlImportSheet({
           Importar XML
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full overflow-y-auto border-border bg-background p-0 sm:max-w-4xl">
-        <div className="border-b border-border/40 p-5">
-          <SheetHeader>
-            <SheetTitle>Importação de XML de entrada</SheetTitle>
-            <SheetDescription>
-              O XML atualiza custo e dados fiscais. A regra de venda continua sendo escolha humana no cadastro.
-            </SheetDescription>
-          </SheetHeader>
-        </div>
-        <div className="space-y-4 p-5">
+      <SheetContent className="w-full overflow-y-auto sm:max-w-4xl">
+        <SheetHeader>
+          <SheetTitle>Importação de XML de entrada</SheetTitle>
+          <SheetDescription>
+            O XML atualiza custo e dados fiscais. A regra de venda continua sendo escolha humana no cadastro.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="mt-6 space-y-6">
           <Textarea
             value={xml}
             onChange={(event) => setXml(event.target.value)}
             placeholder="Cole aqui o XML da NF-e"
-            className="min-h-48 resize-y bg-background/70 font-mono text-xs"
+            className="min-h-48 resize-y bg-secondary/60 font-mono text-xs"
           />
           <Button variant="outline" className="h-10 gap-2 rounded-lg" onClick={parse}>
             <Upload className="h-4 w-4" />
@@ -197,15 +195,15 @@ function XmlImportSheet({
                 <div key={item.id} className="grid gap-3 rounded-xl border border-border/40 bg-card/80 p-4 md:grid-cols-[minmax(0,1fr)_120px_120px_140px]">
                   <label className="text-xs text-muted-foreground">
                     Produto
-                    <Input value={item.name} onChange={(event) => setItems((current) => current.map((entry, i) => i === index ? { ...entry, name: event.target.value } : entry))} className="mt-1 bg-background/70 text-foreground" />
+                    <Input value={item.name} onChange={(event) => setItems((current) => current.map((entry, i) => i === index ? { ...entry, name: event.target.value } : entry))} className="mt-1 bg-secondary/60 text-foreground" />
                   </label>
                   <label className="text-xs text-muted-foreground">
                     NCM
-                    <Input value={item.ncm} onChange={(event) => setItems((current) => current.map((entry, i) => i === index ? { ...entry, ncm: event.target.value } : entry))} className="mt-1 bg-background/70 text-foreground" />
+                    <Input value={item.ncm} onChange={(event) => setItems((current) => current.map((entry, i) => i === index ? { ...entry, ncm: event.target.value } : entry))} className="mt-1 bg-secondary/60 text-foreground" />
                   </label>
                   <label className="text-xs text-muted-foreground">
                     Custo
-                    <Input value={item.costValue} type="number" onChange={(event) => setItems((current) => current.map((entry, i) => i === index ? { ...entry, costValue: Number(event.target.value) || 0 } : entry))} className="mt-1 bg-background/70 text-foreground" />
+                    <Input value={item.costValue} type="number" onChange={(event) => setItems((current) => current.map((entry, i) => i === index ? { ...entry, costValue: Number(event.target.value) || 0 } : entry))} className="mt-1 bg-secondary/60 text-foreground" />
                   </label>
                   <div className="flex items-end md:justify-end">
                     <Badge variant={item.matchedProductId ? 'secondary' : 'outline'} className="rounded-md">
@@ -242,18 +240,16 @@ function ProductDetailSheet({
 
   return (
     <Sheet open={Boolean(product)} onOpenChange={onClose}>
-      <SheetContent className="w-full overflow-y-auto border-border bg-background p-0 sm:max-w-3xl">
-        <div className="border-b border-border/40 p-5">
-          <SheetHeader>
-            <SheetTitle>{product?.name || 'Item'}</SheetTitle>
-            <SheetDescription>
-              O cadastro referencia uma regra existente. O preço é leitura do motor.
-            </SheetDescription>
-          </SheetHeader>
-        </div>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-3xl">
+        <SheetHeader>
+          <SheetTitle>{product?.name || 'Item'}</SheetTitle>
+          <SheetDescription>
+            O cadastro referencia uma regra existente. O preço é leitura do motor.
+          </SheetDescription>
+        </SheetHeader>
         {product && result && (
-          <div className="space-y-5 p-5">
-            <div className="flex items-start gap-3 rounded-xl border border-border/40 bg-card/80 p-4">
+          <div className="mt-6 space-y-6">
+            <div className="flex items-start gap-3 rounded-xl border border-border/40 bg-secondary/30 p-4">
               <Avatar className="h-14 w-14 rounded-xl">
                 <AvatarFallback className="rounded-xl bg-primary/10 text-primary">{product.type === 'produto' ? 'PR' : 'SV'}</AvatarFallback>
               </Avatar>
@@ -273,15 +269,15 @@ function ProductDetailSheet({
               </div>
             </label>
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-border/40 bg-card/80 p-3">
+              <div className="rounded-xl border border-border/40 bg-secondary/60 p-3">
                 <div className="text-xs text-muted-foreground">Custo</div>
                 <div className="mt-1 font-semibold">{formatPricingCurrency(product.cost.value)}</div>
               </div>
-              <div className="rounded-xl border border-border/40 bg-card/80 p-3">
+              <div className="rounded-xl border border-border/40 bg-secondary/60 p-3">
                 <div className="text-xs text-muted-foreground">Preço calculado</div>
                 <div className="mt-1 font-semibold text-emerald-300">{formatPricingCurrency(result.finalPrice)}</div>
               </div>
-              <div className="rounded-xl border border-border/40 bg-card/80 p-3">
+              <div className="rounded-xl border border-border/40 bg-secondary/60 p-3">
                 <div className="text-xs text-muted-foreground">Margem</div>
                 <div className="mt-1 font-semibold">{result.marginPercent.toFixed(1)}%</div>
               </div>
@@ -296,7 +292,7 @@ function ProductDetailSheet({
                 ['Custo origem', product.cost.source],
                 ['Política', getPolicyName(product.policyId, policies)],
               ].map(([label, value]) => (
-                <div key={label} className="flex items-start justify-between gap-3 rounded-xl border border-border/30 bg-card/80 px-3 py-2.5">
+                <div key={label} className="flex items-start justify-between gap-3 rounded-xl border border-border/30 bg-secondary/30 px-3 py-2.5">
                   <span className="text-sm text-muted-foreground">{label}</span>
                   <span className="max-w-[60%] text-right text-sm font-medium">{value}</span>
                 </div>
@@ -420,16 +416,16 @@ function ProdutosServicos() {
 
           <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
             {[
-              ['Itens', products.length, PackageCheck, 'text-primary'],
-              ['Produtos', products.filter((product) => product.type === 'produto').length, PackageOpen, 'text-cyan-300'],
-              ['Com regra', products.length - pendingCount, CheckCircle2, 'text-emerald-300'],
-              ['Pendentes', pendingCount, AlertTriangle, 'text-amber-300'],
-            ].map(([label, value, Icon, color]) => (
-              <Card key={label as string} className="h-full border-border/40 bg-card/80">
+              { label: 'Itens', value: products.length, icon: PackageCheck, color: 'text-primary' },
+              { label: 'Produtos', value: products.filter((product) => product.type === 'produto').length, icon: PackageOpen, color: 'text-cyan-300' },
+              { label: 'Com regra', value: products.length - pendingCount, icon: CheckCircle2, color: 'text-emerald-300' },
+              { label: 'Pendentes', value: pendingCount, icon: AlertTriangle, color: 'text-amber-300' },
+            ].map(({ label, value, icon: Icon, color }) => (
+              <Card key={label} className="h-full border-border/40 bg-card/80">
                 <CardContent className="h-full p-4">
-                  <Icon className={cn('h-5 w-5', color as string)} />
-                  <div className="mt-3 text-xl font-semibold">{value as number}</div>
-                  <div className="text-xs text-muted-foreground">{label as string}</div>
+                  <Icon className={cn('h-5 w-5', color)} />
+                  <div className="mt-3 text-xl font-semibold">{value}</div>
+                  <div className="text-xs text-muted-foreground">{label}</div>
                 </CardContent>
               </Card>
             ))}

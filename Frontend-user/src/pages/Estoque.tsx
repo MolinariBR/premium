@@ -1216,19 +1216,17 @@ function Estoque() {
           </Tabs>
 
           <Sheet open={Boolean(selectedPosition)} onOpenChange={(open) => !open && setSelectedPosition(null)}>
-            <SheetContent className="w-full overflow-y-auto border-border bg-background p-0 sm:max-w-2xl">
+            <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
               {selectedPosition && (
                 <>
-                  <div className="border-b border-border/40 p-5">
-                    <SheetHeader>
-                      <SheetTitle>{selectedPosition.product}</SheetTitle>
-                      <SheetDescription>
-                        {selectedPosition.address} • {selectedPosition.sku} • {selectedUnitName}
-                      </SheetDescription>
-                    </SheetHeader>
-                  </div>
+                  <SheetHeader>
+                    <SheetTitle>{selectedPosition.product}</SheetTitle>
+                    <SheetDescription>
+                      {selectedPosition.address} • {selectedPosition.sku} • {selectedUnitName}
+                    </SheetDescription>
+                  </SheetHeader>
 
-                  <div className="space-y-5 p-5">
+                  <div className="mt-6 space-y-6">
                     <div className="rounded-xl border border-border/40 bg-card/80 p-4">
                       <div className="mb-4 flex items-start justify-between gap-3">
                         <div>
@@ -1246,15 +1244,15 @@ function Estoque() {
                         </div>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-xl bg-background/55 p-3">
+                        <div className="rounded-xl bg-secondary/60 p-3">
                           <div className="text-xs text-muted-foreground">Quantidade</div>
                           <div className="mt-1 text-xl font-semibold">{selectedPosition.quantity}</div>
                         </div>
-                        <div className="rounded-xl bg-background/55 p-3">
+                        <div className="rounded-xl bg-secondary/60 p-3">
                           <div className="text-xs text-muted-foreground">Mínimo</div>
                           <div className="mt-1 text-xl font-semibold">{selectedPosition.minStock}</div>
                         </div>
-                        <div className="rounded-xl bg-background/55 p-3">
+                        <div className="rounded-xl bg-secondary/60 p-3">
                           <div className="text-xs text-muted-foreground">Reservado</div>
                           <div className="mt-1 text-xl font-semibold">{selectedPosition.reserved}</div>
                         </div>

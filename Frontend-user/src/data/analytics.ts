@@ -58,7 +58,7 @@ export type IntelligenceMetric = {
   tone?: AnalyticsTone
 }
 
-export type AnalyticsTone = 'default' | 'brand' | 'info' | 'success' | 'warning' | 'danger' | 'inflow' | 'outflow'
+export type AnalyticsTone = 'default' | 'brand' | 'info' | 'success' | 'warning' | 'danger' | 'inflow' | 'outflow' | 'purchases' | 'regulatory'
 
 export type OperationItem = {
   name: string

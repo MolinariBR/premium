@@ -58,7 +58,6 @@ function Login() {
         </p>
 
         <Button
-          size="lg"
           className="mt-8 h-11 gap-2 rounded-full px-8 shadow-lg shadow-primary/15"
           onClick={() => setSheetOpen(true)}
         >
@@ -72,7 +71,7 @@ function Login() {
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent
           side="right"
-          className="flex w-full flex-col justify-center overflow-y-auto border-border/40 bg-background/95 p-5 backdrop-blur sm:max-w-md sm:p-8"
+          className="flex w-full flex-col justify-center overflow-y-auto sm:max-w-md"
         >
           <SheetHeader className="mb-8 text-left">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border/40 bg-card/80">
@@ -101,7 +100,7 @@ function Login() {
                   placeholder="seu@email.com"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  className="h-11 rounded-lg bg-background/70 pl-9"
+                  className="h-11 rounded-lg bg-secondary/60 pl-9"
                   autoComplete="email"
                 />
               </span>
@@ -117,7 +116,7 @@ function Login() {
                   placeholder="Digite sua senha"
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className="h-11 rounded-lg bg-background/70 pl-9 pr-11"
+                  className="h-11 rounded-lg bg-secondary/60 pl-9 pr-11"
                   autoComplete="current-password"
                 />
                 <button
@@ -132,7 +131,7 @@ function Login() {
             </label>
 
             <div className="flex justify-end">
-              <Button type="button" variant="link" className="h-auto px-0 text-xs text-muted-foreground hover:text-primary">
+              <Button type="button" variant="ghost" className="h-auto px-0 text-xs text-muted-foreground hover:bg-transparent hover:text-primary">
                 Recuperar senha
               </Button>
             </div>
