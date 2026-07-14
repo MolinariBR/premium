@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Building2, BarChart3, Users, Settings, Bell, LifeBuoy, TrendingUp, BadgeDollarSign, Receipt, LogOut, Truck, PackageCheck, ShieldCheck, Warehouse, ShoppingCart, ArrowRightLeft } from 'lucide-react'
+import { LayoutDashboard, Building2, BarChart3, Users, Settings, Bell, LifeBuoy, TrendingUp, BadgeDollarSign, Receipt, LogOut, Truck, PackageCheck, ShieldCheck, Warehouse, ShoppingCart, ArrowRightLeft, UserRound, ClipboardList, BriefcaseBusiness } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import {
@@ -7,6 +7,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
@@ -17,23 +18,48 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 
-const links = [
-  { to: '/', label: 'Unidades', icon: LayoutDashboard, end: true },
-  { to: '/departamentos', label: 'Departamentos', icon: Building2 },
-  { to: '/vendas', label: 'Vendas', icon: ShoppingCart },
-  { to: '/transacoes', label: 'Transações', icon: ArrowRightLeft },
-  { to: '/produtos-servicos', label: 'Produtos e Serviços', icon: PackageCheck },
-  { to: '/cadastros-auxiliares', label: 'Cadastros Auxiliares', icon: ShieldCheck },
-  { to: '/precificacao', label: 'Precificação', icon: BadgeDollarSign },
-  { to: '/nfe', label: 'NF-e', icon: Receipt },
-  { to: '/usuarios', label: 'Usuários', icon: Users },
-  { to: '/notificacoes', label: 'Notificações', icon: Bell },
-  { to: '/suporte', label: 'Suporte', icon: LifeBuoy },
-  { to: '/analytics', label: 'Analytics', icon: TrendingUp },
-  { to: '/estoque', label: 'Estoque', icon: Warehouse },
-  { to: '/logistica', label: 'Logística', icon: Truck },
-  { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
-  { to: '/configuracoes', label: 'Configurações', icon: Settings },
+const brandSymbol = '/assets/brand/premium-lub-symbol-transparent.png'
+
+const navSections = [
+  {
+    title: 'Gestão',
+    links: [
+      { to: '/unidades', label: 'Unidades', icon: LayoutDashboard },
+      { to: '/departamentos', label: 'Departamentos', icon: Building2 },
+      { to: '/analytics', label: 'Analytics', icon: TrendingUp },
+    ],
+  },
+  {
+    title: 'Operação',
+    links: [
+      { to: '/vendas', label: 'Vendas', icon: ShoppingCart },
+      { to: '/transacoes', label: 'Transações', icon: ArrowRightLeft },
+      { to: '/produtos-servicos', label: 'Produtos e Serviços', icon: PackageCheck },
+      { to: '/precificacao', label: 'Precificação', icon: BadgeDollarSign },
+      { to: '/nfe', label: 'NF-e', icon: Receipt },
+      { to: '/inventario', label: 'Inventário', icon: ClipboardList },
+      { to: '/estoque', label: 'Estoque', icon: Warehouse },
+      { to: '/logistica', label: 'Logística', icon: Truck },
+    ],
+  },
+  {
+    title: 'Pessoas',
+    links: [
+      { to: '/usuarios', label: 'Usuários', icon: Users },
+      { to: '/pessoas-mais', label: 'Pessoas+', icon: BriefcaseBusiness },
+      { to: '/perfil', label: 'Perfil', icon: UserRound },
+    ],
+  },
+  {
+    title: 'Sistema',
+    links: [
+      { to: '/notificacoes', label: 'Notificações', icon: Bell },
+      { to: '/suporte', label: 'Suporte', icon: LifeBuoy },
+      { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+      { to: '/cadastros-auxiliares', label: 'Cadastros Auxiliares', icon: ShieldCheck },
+      { to: '/configuracoes', label: 'Configurações', icon: Settings },
+    ],
+  },
 ]
 
 function Sidebar() {
@@ -47,17 +73,23 @@ function Sidebar() {
 
   return (
     <ShadcnSidebar collapsible="icon" variant="floating">
-      <SidebarHeader>
+      <SidebarHeader className="p-2 pb-1">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
               tooltip="Premium Lub"
               onClick={toggleSidebar}
-              className="h-12"
+              className="h-11 rounded-lg"
             >
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-[12px] font-semibold leading-none text-sidebar-primary-foreground">
-                PL
+              <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-sidebar-primary/10 ring-1 ring-sidebar-border">
+                <img
+                  src={brandSymbol}
+                  alt="Premium Lub"
+                  width={28}
+                  height={28}
+                  className="h-7 w-7 object-contain"
+                />
               </div>
               <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-semibold">Premium Lub</span>
@@ -70,39 +102,44 @@ function Sidebar() {
 
       <SidebarSeparator />
 
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {links.map(({ to, label, icon: Icon, end }) => (
-                <SidebarMenuItem key={to}>
-                  <SidebarMenuButton
-                    asChild
-                    tooltip={label}
-                    isActive={isActive(to, end)}
-                    className="h-10"
-                  >
-                    <NavLink to={to} end={end}>
-                      <Icon />
-                      <span>{label}</span>
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+      <SidebarContent className="gap-1 px-1 py-1 [scrollbar-gutter:stable]">
+        {navSections.map((section) => (
+          <SidebarGroup key={section.title} className="px-1 py-1">
+            <SidebarGroupLabel className="h-6 px-2 text-[10px] font-semibold uppercase tracking-wide text-sidebar-foreground/55">
+              {section.title}
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu className="gap-0.5">
+                {section.links.map(({ to, label, icon: Icon, end }) => (
+                  <SidebarMenuItem key={to}>
+                    <SidebarMenuButton
+                      asChild
+                      tooltip={label}
+                      isActive={isActive(to, end)}
+                      className="h-9 rounded-lg"
+                    >
+                      <NavLink to={to} end={end} className="min-w-0">
+                        <Icon />
+                        <span>{label}</span>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
       <SidebarSeparator />
 
-      <SidebarFooter>
+      <SidebarFooter className="p-2 pt-1">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Sair"
               size="sm"
-              className="h-9"
+              className="h-9 rounded-lg"
               type="button"
               onClick={() => toast.error('Saindo do sistema...')}
             >

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useHead } from '@unhead/react'
-import { Droplets, ArrowRight, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,8 +13,10 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 
+const brandSymbol = '/assets/brand/premium-lub-symbol-transparent.png'
+
 function Login() {
-  useHead({ title: 'Login — Premium Lub' })
+  useHead({ title: 'Login - Premium Lub' })
 
   const navigate = useNavigate()
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -23,161 +25,137 @@ function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleLogin = (event: React.FormEvent) => {
+    event.preventDefault()
     setLoading(true)
-    // Simula transição — sem autenticação real
-    setTimeout(() => {
-      navigate('/')
-    }, 800)
+
+    window.setTimeout(() => {
+      navigate('/unidades')
+    }, 700)
   }
 
   return (
-    <div className="relative flex min-h-svh w-full flex-col items-center justify-center overflow-hidden bg-background">
-
-      {/* Orbs de fundo — iguais ao restante do app */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[28rem] w-[28rem] rounded-full bg-primary/20 blur-[120px]" />
-        <div className="absolute top-1/3 -right-40 h-[28rem] w-[28rem] rounded-full bg-violet-600/15 blur-[120px]" />
-        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-sky-600/10 blur-[100px]" />
+    <main className="relative flex min-h-svh w-full items-center justify-center overflow-hidden bg-background px-4 py-8">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-primary/20 blur-[120px]" />
+        <div className="absolute -right-40 top-1/3 h-96 w-96 rounded-full bg-violet-600/15 blur-[120px]" />
       </div>
 
-      {/* Grid de pontos sutil */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle, hsl(var(--foreground)) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-        }}
-      />
-
-      {/* Card central */}
-      <div className="relative z-10 flex flex-col items-center gap-8 px-4 text-center">
-
-        {/* Logo */}
-        <div className="relative">
-          {/* Halo */}
-          <div className="absolute inset-0 scale-150 rounded-full bg-primary/10 blur-2xl" />
-          <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-border/40 bg-card/80 shadow-2xl backdrop-blur">
-            <Droplets className="h-12 w-12 text-primary drop-shadow-[0_0_12px_hsl(var(--primary)/0.6)]" />
-          </div>
-          {/* Brilho inferior */}
-          <div className="absolute -bottom-2 left-1/2 h-4 w-16 -translate-x-1/2 rounded-full bg-primary/30 blur-md" />
+      <section className="relative z-10 flex w-full max-w-[420px] flex-col items-center text-center">
+        <div className="flex h-24 w-24 items-center justify-center rounded-3xl border border-border/40 bg-card/80 shadow-2xl shadow-black/25 backdrop-blur">
+          <img
+            src={brandSymbol}
+            alt="Premium Lub"
+            width={68}
+            height={68}
+            className="h-[68px] w-[68px] object-contain"
+          />
         </div>
 
-        {/* Nome */}
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Premium Lub
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Gestão inteligente de lubrificantes
-          </p>
-        </div>
+        <h1 className="mt-6 text-3xl font-semibold tracking-tight">Premium Lub</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Acesso web ao ambiente corporativo
+        </p>
 
-        {/* Botão de entrar */}
         <Button
           size="lg"
-          className="gap-2 rounded-full px-8 shadow-lg shadow-primary/20 transition-all hover:shadow-primary/40 hover:scale-105 active:scale-95"
+          className="mt-8 h-11 gap-2 rounded-full px-8 shadow-lg shadow-primary/15"
           onClick={() => setSheetOpen(true)}
         >
           Entrar
           <ArrowRight className="h-4 w-4" />
         </Button>
 
-        {/* Versão */}
-        <p className="text-[11px] text-muted-foreground/40">v1.0 · Grupo Empresarial</p>
-      </div>
+        <p className="mt-8 text-[11px] text-muted-foreground/70">Versão 1.0.0</p>
+      </section>
 
-      {/* Sheet lateral de login */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent
           side="right"
-          className="flex w-full flex-col justify-center gap-0 border-l border-border/40 bg-background/95 backdrop-blur sm:max-w-md"
+          className="flex w-full flex-col justify-center overflow-y-auto border-border/40 bg-background/95 p-5 backdrop-blur sm:max-w-md sm:p-8"
         >
-          <SheetHeader className="mb-8">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-border/40 bg-card/80">
-              <Droplets className="h-6 w-6 text-primary" />
+          <SheetHeader className="mb-8 text-left">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border/40 bg-card/80">
+              <img
+                src={brandSymbol}
+                alt="Premium Lub"
+                width={40}
+                height={40}
+                className="h-10 w-10 object-contain"
+              />
             </div>
-            <SheetTitle className="text-2xl">Bem-vindo de volta</SheetTitle>
-            <SheetDescription>
-              Acesse sua conta Premium Lub para continuar
+            <SheetTitle className="text-2xl">Entrar no sistema</SheetTitle>
+            <SheetDescription className="leading-relaxed">
+              Use suas credenciais corporativas para continuar.
             </SheetDescription>
           </SheetHeader>
 
           <form onSubmit={handleLogin} className="space-y-4">
-            {/* E-mail */}
-            <div className="space-y-1.5">
-              <label htmlFor="login-email" className="text-sm font-medium text-foreground">
-                E-mail
-              </label>
-              <div className="relative">
+            <label htmlFor="login-email" className="block space-y-1.5">
+              <span className="text-sm font-medium text-foreground">E-mail</span>
+              <span className="relative block">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="login-email"
                   type="email"
                   placeholder="seu@email.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-9"
+                  onChange={(event) => setEmail(event.target.value)}
+                  className="h-11 rounded-lg bg-background/70 pl-9"
                   autoComplete="email"
                 />
-              </div>
-            </div>
+              </span>
+            </label>
 
-            {/* Senha */}
-            <div className="space-y-1.5">
-              <label htmlFor="login-password" className="text-sm font-medium text-foreground">
-                Senha
-              </label>
-              <div className="relative">
+            <label htmlFor="login-password" className="block space-y-1.5">
+              <span className="text-sm font-medium text-foreground">Senha</span>
+              <span className="relative block">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
+                  placeholder="Digite sua senha"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-9 pr-10"
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="h-11 rounded-lg bg-background/70 pl-9 pr-11"
                   autoComplete="current-password"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                  onClick={() => setShowPassword((current) => !current)}
+                  className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                 >
-                  {showPassword
-                    ? <EyeOff className="h-4 w-4" />
-                    : <Eye className="h-4 w-4" />
-                  }
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
-              </div>
+              </span>
+            </label>
+
+            <div className="flex justify-end">
+              <Button type="button" variant="link" className="h-auto px-0 text-xs text-muted-foreground hover:text-primary">
+                Recuperar senha
+              </Button>
             </div>
 
-            {/* Botão submit */}
-            <Button
-              type="submit"
-              className="mt-2 w-full gap-2 shadow-lg shadow-primary/20"
-              disabled={loading}
-            >
-              {loading
-                ? <><Loader2 className="h-4 w-4 animate-spin" /> Entrando...</>
-                : <><ArrowRight className="h-4 w-4" /> Acessar sistema</>
-              }
+            <Button type="submit" className="h-11 w-full gap-2 rounded-lg shadow-lg shadow-primary/15" disabled={loading}>
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Entrando
+                </>
+              ) : (
+                <>
+                  Acessar
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </Button>
           </form>
 
-          {/* Separador decorativo */}
-          <div className="mt-8 flex items-center gap-3 text-xs text-muted-foreground/40">
-            <div className="h-px flex-1 bg-border/40" />
-            Acesso seguro
-            <div className="h-px flex-1 bg-border/40" />
-          </div>
+          <p className="mt-8 text-center text-[11px] text-muted-foreground/70">Versão 1.0.0</p>
         </SheetContent>
       </Sheet>
-    </div>
+    </main>
   )
 }
 

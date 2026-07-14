@@ -92,12 +92,22 @@ export interface InvoiceTotals {
 }
 
 export interface InvoiceData {
+  id: string
   numero: string
   serie: string
   chave: string
   status: string
   filial: string
   modelo: string
+  tipoMovimento?: string
+  top?: string
+  natureza?: string
+  statusSefaz?: string
+  motivoRejeicao?: string
+  tempoAutorizacaoMin?: number
+  riscoCancelamentoHoras?: number
+  certificadoStatus?: string
+  insight?: string
   dataEmissao: string
   dataHora: string
   emitente: InvoiceParty
@@ -120,6 +130,7 @@ export interface InvoiceData {
 }
 
 export const invoice: InvoiceData = {
+  id: 'nfe-000123456',
   numero: '000123456',
   serie: '001',
   chave: '35250712345678901234550010001234567890123456',
@@ -293,6 +304,228 @@ export const invoice: InvoiceData = {
   ambiente: 'Produção',
 }
 
+const withInvoiceOverrides = (overrides: Partial<InvoiceData>): InvoiceData => ({
+  ...invoice,
+  ...overrides,
+  emitente: { ...invoice.emitente, ...overrides.emitente },
+  destinatario: { ...invoice.destinatario, ...overrides.destinatario },
+  totais: { ...invoice.totais, ...overrides.totais },
+  pagamento: { ...invoice.pagamento, ...overrides.pagamento },
+  transporte: { ...invoice.transporte, ...overrides.transporte },
+  itens: overrides.itens ?? invoice.itens,
+  impostos: overrides.impostos ?? invoice.impostos,
+  volumes: overrides.volumes ?? invoice.volumes,
+  historico: overrides.historico ?? invoice.historico,
+})
+
+export const invoices: InvoiceData[] = [
+  withInvoiceOverrides({
+    id: 'nfe-000123456',
+    tipoMovimento: 'Nota Venda',
+    top: '1101 - Venda lubrificantes',
+    natureza: 'Venda de mercadoria adquirida de terceiros',
+    statusSefaz: 'Autorizada',
+    tempoAutorizacaoMin: 2,
+    certificadoStatus: 'A1 válido até 18/11/2026',
+    insight: 'Autorização dentro do tempo normal.',
+  }),
+  withInvoiceOverrides({
+    id: 'nfe-000123612',
+    numero: '000123612',
+    chave: '35250712345678901234550010001236127890123456',
+    status: 'Pendente',
+    filial: 'São Luís',
+    dataEmissao: '14/07/2026',
+    dataHora: '14/07/2026 às 11:18',
+    tipoMovimento: 'Nota Venda',
+    top: '1102 - Venda atacado',
+    natureza: 'Venda atacado com entrega futura',
+    statusSefaz: 'Aguardando autorização',
+    tempoAutorizacaoMin: 36,
+    certificadoStatus: 'A1 válido até 18/11/2026',
+    insight: 'Acima do tempo médio. Verificar retorno SEFAZ-MA.',
+    destinatario: {
+      nome: 'Posto Avenida Norte LTDA',
+      fantasia: 'Posto Avenida Norte',
+      cnpj: '11.240.882/0001-45',
+      municipio: 'São Luís',
+      uf: 'MA',
+      email: 'compras@avenidanorte.com.br',
+    },
+    totais: { produtos: 8420.9, frete: 320, seguro: 0, desconto: 180, outrasDespesas: 0, ipi: 0, totalNota: 8560.9 },
+    pagamento: { forma: '01 — Prazo', meio: 'Boleto Bancário', parcelas: 3, valor: 8560.9, vencimento: '14/08/2026', status: 'Aguardando faturamento' },
+    historico: [
+      { titulo: 'Aguardando retorno SEFAZ', descricao: 'Lote recebido, sem autorização final.', dataHora: '14/07/2026 — 11:21:40', tipo: 'warning' },
+      { titulo: 'Envio para SEFAZ-MA', descricao: 'Lote: 041 — Recibo: 212600012345612', dataHora: '14/07/2026 — 11:21:03', tipo: 'info' },
+      { titulo: 'Nota Gerada no Sistema', descricao: 'Usuário: carlos.silva@premiumlub.com.br — Filial: São Luís', dataHora: '14/07/2026 — 11:18:00', tipo: 'info' },
+    ],
+  }),
+  withInvoiceOverrides({
+    id: 'nfe-000123640',
+    numero: '000123640',
+    chave: '35250712345678901234550010001236407890123456',
+    status: 'Rejeitada',
+    filial: 'Imperatriz',
+    dataEmissao: '14/07/2026',
+    dataHora: '14/07/2026 às 09:44',
+    tipoMovimento: 'Nota Venda',
+    top: '1205 - Venda interestadual',
+    natureza: 'Venda interestadual para contribuinte',
+    statusSefaz: 'Rejeição 778',
+    motivoRejeicao: 'Informado NCM inexistente no item 3.',
+    tempoAutorizacaoMin: 1,
+    certificadoStatus: 'A1 válido até 18/11/2026',
+    insight: 'Corrigir cadastro fiscal do produto antes de reenviar.',
+    destinatario: {
+      nome: 'Transportes Tocantins EIRELI',
+      fantasia: 'Tocantins Log',
+      cnpj: '04.885.771/0001-62',
+      municipio: 'Araguaína',
+      uf: 'TO',
+      email: 'fiscal@tocantinslog.com.br',
+    },
+    totais: { produtos: 3210, frete: 0, seguro: 0, desconto: 0, outrasDespesas: 0, ipi: 0, totalNota: 3210 },
+    historico: [
+      { titulo: 'Rejeitada pela SEFAZ', descricao: 'Rejeição 778 — NCM informado inexistente.', dataHora: '14/07/2026 — 09:45:12', tipo: 'danger', detalhes: 'Item 3: NCM 8421.31.99 não localizado na tabela vigente.' },
+      { titulo: 'Envio para SEFAZ-MA', descricao: 'Lote: 042 — Recibo: 212600012345640', dataHora: '14/07/2026 — 09:45:00', tipo: 'info' },
+      { titulo: 'Nota Gerada no Sistema', descricao: 'Usuário: ana.fiscal@premiumlub.com.br — Filial: Imperatriz', dataHora: '14/07/2026 — 09:44:00', tipo: 'info' },
+    ],
+  }),
+  withInvoiceOverrides({
+    id: 'nfe-000123701',
+    numero: '000123701',
+    chave: '35250712345678901234550010001237017890123456',
+    status: 'Autorizada',
+    filial: 'Belém',
+    dataEmissao: '13/07/2026',
+    dataHora: '13/07/2026 às 16:08',
+    tipoMovimento: 'Nota Venda',
+    top: '1101 - Venda lubrificantes',
+    natureza: 'Venda de mercadoria adquirida de terceiros',
+    statusSefaz: 'Autorizada',
+    tempoAutorizacaoMin: 4,
+    riscoCancelamentoHoras: 19,
+    certificadoStatus: 'A1 válido até 18/11/2026',
+    insight: 'Prazo de cancelamento próximo. Conferir solicitação do cliente.',
+    destinatario: {
+      nome: 'Oficina Tapajós Serviços LTDA',
+      fantasia: 'Oficina Tapajós',
+      cnpj: '27.915.330/0001-18',
+      municipio: 'Belém',
+      uf: 'PA',
+      email: 'financeiro@oficinatapajos.com.br',
+    },
+    totais: { produtos: 1240.5, frete: 80, seguro: 0, desconto: 40, outrasDespesas: 0, ipi: 0, totalNota: 1280.5 },
+  }),
+  withInvoiceOverrides({
+    id: 'nfe-000123820',
+    numero: '000123820',
+    chave: '35250712345678901234550010001238207890123456',
+    status: 'Cancelada',
+    filial: 'Teresina',
+    dataEmissao: '12/07/2026',
+    dataHora: '12/07/2026 às 10:25',
+    tipoMovimento: 'Devolução',
+    top: '2201 - Devolução cliente',
+    natureza: 'Devolução de venda',
+    statusSefaz: 'Cancelada',
+    motivoRejeicao: 'Cancelamento homologado por duplicidade operacional.',
+    tempoAutorizacaoMin: 3,
+    certificadoStatus: 'A1 válido até 18/11/2026',
+    insight: 'Cancelamento concluído. XML e evento disponíveis.',
+    destinatario: {
+      nome: 'Auto Peças Delta LTDA',
+      fantasia: 'Delta Auto Peças',
+      cnpj: '35.182.904/0001-70',
+      municipio: 'Teresina',
+      uf: 'PI',
+      email: 'nfe@deltaautopecas.com.br',
+    },
+    totais: { produtos: 920, frete: 0, seguro: 0, desconto: 0, outrasDespesas: 0, ipi: 0, totalNota: 920 },
+    historico: [
+      { titulo: 'Cancelamento homologado', descricao: 'Evento 110111 registrado na SEFAZ.', dataHora: '12/07/2026 — 10:38:12', tipo: 'success' },
+      { titulo: 'Cancelamento solicitado', descricao: 'Justificativa: duplicidade operacional.', dataHora: '12/07/2026 — 10:35:44', tipo: 'warning' },
+      { titulo: 'Autorizada pela SEFAZ', descricao: 'Protocolo 13525001234567890123456789012345678901234', dataHora: '12/07/2026 — 10:28:18', tipo: 'success' },
+    ],
+  }),
+  withInvoiceOverrides({
+    id: 'nfe-000124010',
+    numero: '000124010',
+    chave: '35250712345678901234550010001240107890123456',
+    status: 'Denegada',
+    filial: 'Parauapebas',
+    dataEmissao: '11/07/2026',
+    dataHora: '11/07/2026 às 15:40',
+    tipoMovimento: 'Nota Venda',
+    top: '1102 - Venda atacado',
+    natureza: 'Venda atacado com entrega imediata',
+    statusSefaz: 'Denegada',
+    motivoRejeicao: 'Destinatário com irregularidade fiscal na UF.',
+    tempoAutorizacaoMin: 2,
+    certificadoStatus: 'A1 válido até 18/11/2026',
+    insight: 'Não reenviar sem revisão cadastral do parceiro.',
+    destinatario: {
+      nome: 'Mineração Serra Norte SA',
+      fantasia: 'Serra Norte',
+      cnpj: '07.440.192/0001-09',
+      municipio: 'Parauapebas',
+      uf: 'PA',
+      email: 'fiscal@serranorte.com.br',
+    },
+    totais: { produtos: 18750, frete: 650, seguro: 0, desconto: 500, outrasDespesas: 0, ipi: 0, totalNota: 18900 },
+  }),
+  withInvoiceOverrides({
+    id: 'nfe-000124082',
+    numero: '000124082',
+    chave: '35250712345678901234550010001240827890123456',
+    status: 'Autorizada',
+    filial: 'Marabá',
+    dataEmissao: '10/07/2026',
+    dataHora: '10/07/2026 às 13:12',
+    tipoMovimento: 'Nota Venda',
+    top: '1301 - Venda balcão',
+    natureza: 'Venda presencial varejo',
+    statusSefaz: 'Autorizada',
+    tempoAutorizacaoMin: 1,
+    certificadoStatus: 'A1 válido até 18/11/2026',
+    insight: 'Venda varejo sem pendência fiscal.',
+    destinatario: {
+      nome: 'Cliente Consumidor Identificado',
+      fantasia: 'Consumidor final',
+      cnpj: '***.***.***-**',
+      municipio: 'Marabá',
+      uf: 'PA',
+      email: 'cliente@premiumlub.com.br',
+    },
+    totais: { produtos: 486.9, frete: 0, seguro: 0, desconto: 12, outrasDespesas: 0, ipi: 0, totalNota: 474.9 },
+  }),
+  withInvoiceOverrides({
+    id: 'nfe-000124170',
+    numero: '000124170',
+    chave: '35250712345678901234550010001241707890123456',
+    status: 'Pendente',
+    filial: 'Santarém',
+    dataEmissao: '09/07/2026',
+    dataHora: '09/07/2026 às 17:55',
+    tipoMovimento: 'Nota Venda',
+    top: '1101 - Venda lubrificantes',
+    natureza: 'Venda de mercadoria adquirida de terceiros',
+    statusSefaz: 'Contingência',
+    tempoAutorizacaoMin: 148,
+    certificadoStatus: 'A1 válido até 18/11/2026',
+    insight: 'Nota em contingência. Monitorar transmissão de retorno.',
+    destinatario: {
+      nome: 'Agrícola Rio Tapajós LTDA',
+      fantasia: 'Rio Tapajós Agro',
+      cnpj: '23.104.551/0001-90',
+      municipio: 'Santarém',
+      uf: 'PA',
+      email: 'compras@riotapajosagro.com.br',
+    },
+    totais: { produtos: 6420, frete: 250, seguro: 0, desconto: 120, outrasDespesas: 0, ipi: 0, totalNota: 6550 },
+  }),
+]
+
 export const formatCurrency = (value: number) =>
   new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -303,4 +536,7 @@ export const formatCurrency = (value: number) =>
 export const formatChave = (chave: string) =>
   chave.replace(/(.{4})/g, '$1 ').trim()
 
-export const getInvoice = () => invoice
+export const getInvoices = () => invoices
+
+export const getInvoice = (id?: string) =>
+  invoices.find((item) => item.id === id || item.numero === id || item.chave === id) ?? invoices[0]

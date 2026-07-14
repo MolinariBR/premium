@@ -289,9 +289,11 @@ export default function LubAI() {
               display: none !important;
             }
 
-            .lub-ai-agent-shell .openui-agent-sidebar-container--collapsed .openui-agent-sidebar-header__logo {
+            .lub-ai-agent-shell .openui-agent-sidebar-container--collapsed [aria-label="Expand sidebar"],
+            .lub-ai-agent-shell .openui-agent-sidebar-container--collapsed [aria-label="Collapse sidebar"] {
               opacity: 0 !important;
               pointer-events: none !important;
+              visibility: hidden !important;
             }
 
             .lub-ai-agent-shell .openui-agent-container {
@@ -337,7 +339,7 @@ export default function LubAI() {
           agentName="LUB AI"
           starters={starters}
           starterVariant="short"
-          logoUrl="/favicon.ico"
+          logoUrl="/assets/brand/premium-lub-symbol-transparent.png"
           scrollVariant="always"
           labels={{
             defaultCategory: 'Artefatos',

@@ -95,7 +95,7 @@ import {
 } from '@/data/analytics'
 import { cn } from '@/lib/utils'
 import { sendAnalyticsChatMessage } from '@/services/analytics-ai-service'
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 
 const VIEW_MODE_OPTIONS: Array<{
   id: AnalyticsViewMode
@@ -149,6 +149,27 @@ const MODULE_CHART_COLORS: Partial<Record<DashboardCardId, string>> = {
   predictive: ANALYTICS_COLORS.danger,
   regulatory: ANALYTICS_COLORS.warning,
   strategic: ANALYTICS_COLORS.brand,
+}
+
+type FocusedPanelTab = 'panel' | 'chat'
+
+type FocusedScenario = {
+  id: string
+  moduleId: DashboardCardId
+  prompt: string
+  summary: string
+  action: string
+  confidence: string
+  mode: 'transfer' | 'cash' | 'stock' | 'margin' | 'forecast'
+  lift: number
+  metrics: Array<{ label: string; value: string; tone?: AnalyticsTone }>
+  chartData?: Array<Record<string, number | string>>
+}
+
+type FocusedAiMessage = {
+  id: string
+  role: 'assistant' | 'user'
+  text: string
 }
 
 const TONE_TEXT_CLASS = {
@@ -368,14 +389,22 @@ export default function Analytics() {
   const [isEditingLayout, setIsEditingLayout] = useState(false)
   const [draggingCardId, setDraggingCardId] = useState<DashboardCardId | null>(null)
   const [dragOverCardId, setDragOverCardId] = useState<DashboardCardId | null>(null)
+  const [focusedCardId, setFocusedCardId] = useState<DashboardCardId | null>(null)
+  const [focusedPanelTab, setFocusedPanelTab] = useState<FocusedPanelTab>('panel')
+  const [focusedAiDraft, setFocusedAiDraft] = useState('')
+  const [focusedAiMessages, setFocusedAiMessages] = useState<Partial<Record<DashboardCardId, FocusedAiMessage[]>>>({})
+  const [focusedAiThinking, setFocusedAiThinking] = useState<Partial<Record<DashboardCardId, boolean>>>({})
+  const [focusedScenarios, setFocusedScenarios] = useState<Partial<Record<DashboardCardId, FocusedScenario>>>({})
   const [chatDraft, setChatDraft] = useState('')
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => safeReadChatMessages())
   const [isChatThinking, setIsChatThinking] = useState(false)
+  const focusedAiTimers = useRef<number[]>([])
 
   const viewMode = preferences.viewMode
   const chatOpen = preferences.chatOpen
   const chatWidth = preferences.chatWidth
   const dashboardCards = preferences.cards
+  const focusedCard = focusedCardId ? dashboardCards.find((card) => card.id === focusedCardId) ?? null : null
   const canEditDashboard = canCustomizeDashboard(MOCK_ANALYTICS_USER)
 
   const updatePreferences = useCallback((patch: Partial<AnalyticsPreferences>) => {
@@ -392,18 +421,28 @@ export default function Analytics() {
     window.sessionStorage.setItem(ANALYTICS_CHAT_KEY, JSON.stringify(chatMessages))
   }, [chatMessages])
 
+  useEffect(() => () => {
+    focusedAiTimers.current.forEach((timer) => window.clearTimeout(timer))
+    focusedAiTimers.current = []
+  }, [])
+
   useEffect(() => {
-    if (viewMode !== 'maximized') return
+    if (!focusedCardId && viewMode !== 'maximized') return
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (focusedCardId) {
+          setFocusedCardId(null)
+          return
+        }
+
         updatePreferences({ viewMode: 'default' })
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [updatePreferences, viewMode])
+  }, [focusedCardId, updatePreferences, viewMode])
 
   const data = useMemo(() => getCompanyData(companyId, periodId), [companyId, periodId])
   const isGrupo = companyId === 'grupo'
@@ -569,8 +608,795 @@ export default function Analytics() {
     card.size === 'compact' && 'lg:col-span-4',
     card.size === 'standard' && 'lg:col-span-6',
     card.size === 'wide' && 'lg:col-span-12',
-    card.height === 'tall' && 'lg:min-h-[410px]'
+    card.height === 'normal' && card.size !== 'wide' && 'lg:min-h-[350px]',
+    card.height === 'tall' && 'lg:min-h-[430px]'
   )
+
+  const getDashboardCardTitleConfig = (cardId: DashboardCardId) => {
+    const module = INTELLIGENCE_MODULES.find((item) => item.id === cardId)
+    const titles: Partial<Record<DashboardCardId, { title: string; icon: typeof Activity }>> = {
+      kpis: { title: 'Indicadores executivos', icon: TrendingUp },
+      decision: { title: 'Motor de decisão', icon: BrainCircuit },
+      operations: { title: 'Centro operacional', icon: Activity },
+      corporate: { title: isGrupo ? 'Visão corporativa e ranking' : `Departamentos e ranking — ${companyShort}`, icon: Building2 },
+      timeline: { title: 'Eventos e recomendações', icon: Clock },
+    }
+
+    return module
+      ? { title: module.title, icon: getIconComponent(module.icon), module }
+      : { ...(titles[cardId] || { title: cardId, icon: Activity }), module: undefined }
+  }
+
+  const renderDashboardCardContent = (card: DashboardCardConfig, isFocused = false) => {
+    const module = INTELLIGENCE_MODULES.find((item) => item.id === card.id)
+    const scenario = focusedScenarios[card.id]
+
+    return (
+      <div className={cn(isFocused && 'space-y-5')}>
+        {card.id === 'kpis' && renderKpis(scenario)}
+        {card.id === 'decision' && renderDecisionEngine(scenario)}
+        {module && renderIntelligenceModule(module, isFocused, scenario)}
+        {card.id === 'operations' && renderOperations()}
+        {card.id === 'corporate' && renderCorporateAndRanking()}
+        {card.id === 'timeline' && renderTimelineAndInsights()}
+      </div>
+    )
+  }
+
+  const getFocusedSignals = (cardId: DashboardCardId, module?: IntelligenceModule) => {
+    if (module) return module.metrics.slice(0, 4)
+
+    const findKpi = (label: string) => data.kpis.find((item: any) => item.label === label)
+    const kpiSignal = (label: string, tone: AnalyticsTone = 'default') => {
+      const kpi = findKpi(label)
+      return {
+        label,
+        value: kpi?.prefix === 'R$ ' ? fmtCompact(kpi.value) : fmtNumber(kpi?.value ?? 0),
+        tone,
+      }
+    }
+
+    const delayedPurchases = data.operations.compras?.items.find((item: any) => item.name === 'Atrasadas')?.value ?? 0
+    const lowStock = data.operations.estoque?.items.find((item: any) => item.name === 'Abaixo do mínimo')?.value ?? 0
+    const fiscalPending = data.operations.fiscal?.items.find((item: any) => item.name === 'NF-e pendentes')?.value ?? 0
+
+    const signals: Record<string, Array<{ label: string; value: string; tone?: AnalyticsTone }>> = {
+      kpis: [
+        kpiSignal('Receita', 'brand'),
+        kpiSignal('Lucro Líquido', 'success'),
+        kpiSignal('Pedidos', 'info'),
+        kpiSignal('Alertas', 'warning'),
+      ],
+      decision: [
+        { label: 'Saúde consolidada', value: `${overallHealth}%`, tone: overallHealth >= 80 ? 'success' : overallHealth >= 70 ? 'warning' : 'danger' },
+        { label: 'Área crítica', value: data.health.reduce((lowest: any, item: any) => item.value < lowest.value ? item : lowest, data.health[0])?.name ?? 'Operação', tone: 'warning' },
+        { label: 'Ruptura prevista', value: '3 dias', tone: 'danger' },
+        { label: 'Resposta', value: 'Reposição assistida', tone: 'info' },
+      ],
+      operations: [
+        { label: 'Abaixo do mínimo', value: fmtNumber(lowStock as number), tone: 'danger' },
+        { label: 'Compras atrasadas', value: fmtNumber(delayedPurchases as number), tone: 'warning' },
+        { label: 'NF-e pendentes', value: fmtNumber(fiscalPending as number), tone: 'warning' },
+        { label: 'Saldo previsto', value: data.operations.financeiro?.items[2]?.value as string, tone: 'success' },
+      ],
+      corporate: [
+        { label: 'Receita grupo', value: kpiSignal('Receita').value, tone: 'brand' },
+        { label: 'Unidades', value: fmtNumber(data.corporate.length), tone: 'info' },
+        { label: 'Melhor margem', value: `${Math.max(...data.corporate.map((item: any) => item.margem)).toFixed(1).replace('.', ',')}%`, tone: 'success' },
+        { label: 'Menor saúde', value: `${Math.min(...data.corporate.map((item: any) => item.health))}%`, tone: 'warning' },
+      ],
+      timeline: [
+        { label: 'Eventos recentes', value: fmtNumber(data.timeline.length), tone: 'info' },
+        { label: 'Recomendações', value: fmtNumber(data.ai.length), tone: 'brand' },
+        { label: 'Risco alto', value: fmtNumber(data.ai.filter((item: any) => item.urgency === 'high').length), tone: 'danger' },
+        { label: 'Próxima ação', value: data.ai[0]?.action ?? 'Analisar', tone: 'warning' },
+      ],
+    }
+
+    return signals[cardId] ?? [
+      { label: 'Índice', value: `${overallHealth}%`, tone: 'success' },
+      { label: 'Período', value: PERIODS.find((period) => period.id === periodId)?.name ?? periodId, tone: 'default' },
+      { label: 'Unidade', value: companyShort, tone: 'brand' },
+      { label: 'Ação', value: 'Acompanhar', tone: 'info' },
+    ]
+  }
+
+  const getFocusedDecisionLevels = (cardId: DashboardCardId, module?: IntelligenceModule): Array<[string, string]> => {
+    if (module) return module.decisionLevels
+
+    const levels: Record<string, Array<[string, string]>> = {
+      kpis: [
+        ['Índice', `Receita de ${kpiValue('Receita')} e lucro líquido de ${kpiValue('Lucro Líquido')} no período.`],
+        ['Predição', 'Se a curva atual continuar, pedidos e caixa devem exigir atenção conjunta nos próximos dias.'],
+        ['Decisão', 'Usar o painel para priorizar alertas de estoque, contas a receber e metas de unidade.'],
+      ],
+      decision: [
+        ['Índice', `Saúde operacional consolidada em ${overallHealth}%, com leitura cruzada entre financeiro, estoque, compras e fiscal.`],
+        ['Predição', 'Ruptura e atrasos de fornecedor tendem a pressionar margem caso não haja reposição e negociação ativa.'],
+        ['Decisão', 'Ativar plano de reposição dos SKUs críticos e revisar recebíveis de maior impacto.'],
+      ],
+      operations: [
+        ['Índice', 'Operação compara estoque, compras, financeiro, fiscal, logística e atendimento no mesmo quadro.'],
+        ['Predição', 'Atrasos em compras e pendências fiscais podem criar gargalo na expedição e no faturamento.'],
+        ['Decisão', 'Tratar primeiro itens abaixo do mínimo, compras atrasadas e notas fiscais pendentes.'],
+      ],
+      corporate: [
+        ['Índice', 'Ranking mostra dispersão entre unidades, margem e saúde por operação.'],
+        ['Predição', 'Unidades com margem menor e saúde abaixo da média tendem a perder eficiência no ciclo seguinte.'],
+        ['Decisão', 'Comparar top performers com unidades críticas e replicar mix, metas e política de estoque.'],
+      ],
+      timeline: [
+        ['Índice', 'Eventos recentes e recomendações formam a fila temporal de atenção do gestor.'],
+        ['Predição', 'Eventos de alto risco devem virar ação antes de aparecerem como perda operacional nos KPIs.'],
+        ['Decisão', 'Converter recomendações críticas em tarefas por responsável e acompanhar retorno.'],
+      ],
+    }
+
+    return levels[cardId] ?? levels.decision
+  }
+
+  const kpiValue = (label: string) => {
+    const item = data.kpis.find((kpi: any) => kpi.label === label)
+    if (!item) return '0'
+    return item.prefix === 'R$ ' ? fmtCompact(item.value) : fmtNumber(item.value)
+  }
+
+  const formatScenarioMetricValue = (label: string, value: string, scenario: FocusedScenario) => {
+    const normalized = value.replace(/\./g, '').replace(',', '.')
+    const numeric = Number.parseFloat(normalized.replace(/[^\d.-]/g, ''))
+    if (!Number.isFinite(numeric)) return value
+
+    const lowerValue = `${label} ${value}`.toLowerCase()
+    const isCurrency = value.includes('R$')
+    const isPercent = value.includes('%')
+    const isDays = lowerValue.includes('dia')
+    const shouldReduce = isDays || /risco|ruptura|atras|churn|inadimpl|retrabalho|pend|multa|juros/i.test(lowerValue)
+    const multiplier = shouldReduce ? Math.max(0.62, 2 - scenario.lift) : scenario.lift
+    const nextValue = numeric * multiplier
+
+    if (isCurrency) return fmtCompact(Math.round(nextValue))
+    if (isPercent) return `${nextValue.toFixed(1).replace('.', ',')}%`
+    if (isDays) return `${Math.max(1, Math.round(nextValue))} dias`
+    if (Number.isInteger(numeric)) return fmtNumber(Math.max(0, Math.round(nextValue)))
+    return nextValue.toFixed(1).replace('.', ',')
+  }
+
+  const scenarioToneForMetric = (tone: AnalyticsTone | undefined, scenario: FocusedScenario): AnalyticsTone | undefined => {
+    if (scenario.mode === 'stock' || scenario.mode === 'transfer') return tone === 'danger' ? 'warning' : tone === 'warning' ? 'success' : tone
+    if (scenario.mode === 'cash') return tone === 'danger' ? 'warning' : tone
+    return tone
+  }
+
+  const parseMetricNumber = (value: string) => {
+    const normalized = value
+      .replace(/R\$\s?/g, '')
+      .replace(/M/gi, '000000')
+      .replace(/K/gi, '000')
+      .replace(/x/gi, '')
+      .replace(/\./g, '')
+      .replace(',', '.')
+      .replace(/[^\d.-]/g, '')
+    const parsed = Number.parseFloat(normalized)
+    return Number.isFinite(parsed) ? parsed : 0
+  }
+
+  const projectChartPoints = (points: Array<Record<string, number | string>>, lift: number) =>
+    points.map((point, index) => {
+      const value = typeof point.value === 'number' ? point.value : Number(point.value) || 0
+      const progress = points.length > 1 ? (index + 1) / points.length : 1
+      const projected = Math.round(value * (1 + ((lift - 1) * progress)))
+
+      return {
+        ...point,
+        baseline: value,
+        value: projected,
+      }
+    })
+
+  const getModuleMetricChartData = (module: IntelligenceModule) =>
+    module.metrics.map((metric) => ({
+      name: metric.label.length > 11 ? `${metric.label.slice(0, 10)}.` : metric.label,
+      value: Math.max(1, Math.round(parseMetricNumber(metric.value))),
+    }))
+
+  const getScenarioChartSource = (card: DashboardCardConfig, module?: IntelligenceModule) => {
+    if (module?.chartData?.length) return module.chartData
+    if (card.id === 'decision') return chartSeries
+    if (card.id === 'kpis') {
+      return data.kpis.slice(0, 7).map((kpi: any) => ({
+        name: kpi.label.replace('Contas a ', '').replace('Lucro Líquido', 'Lucro'),
+        value: kpi.prefix === 'R$ ' ? Math.round(kpi.value / 1000) : kpi.value,
+      }))
+    }
+    if (module?.metrics?.length) {
+      return getModuleMetricChartData(module)
+    }
+
+    return chartSeries
+  }
+
+  const getFocusedContextLines = (card: DashboardCardConfig, module?: IntelligenceModule) => {
+    if (module) {
+      return [
+        `Módulo: ${module.title}`,
+        `Métricas: ${module.metrics.map((metric) => `${metric.label} ${metric.value}`).join(' · ')}`,
+        module.chart === 'none' ? 'Gráfico: sem série temporal' : `Gráfico: ${module.chartData.length} pontos mockados`,
+      ]
+    }
+
+    const contexts: Record<string, string[]> = {
+      kpis: [`Receita: ${kpiValue('Receita')}`, `Lucro líquido: ${kpiValue('Lucro Líquido')}`, `Pedidos: ${kpiValue('Pedidos')}`],
+      decision: [`Saúde consolidada: ${overallHealth}%`, `Área mais sensível: ${data.health.reduce((lowest: any, item: any) => item.value < lowest.value ? item : lowest, data.health[0])?.name ?? 'Operação'}`],
+      operations: ['Estoque, compras, financeiro, fiscal, logística e atendimento cruzados no mesmo quadro.'],
+      corporate: [`Unidades analisadas: ${data.corporate.length}`, `Receita consolidada: ${kpiValue('Receita')}`],
+      timeline: [`Eventos recentes: ${data.timeline.length}`, `Recomendações ativas: ${data.ai.length}`],
+    }
+
+    return contexts[card.id] ?? [`Card: ${getDashboardCardTitleConfig(card.id).title}`, `Período: ${PERIODS.find((period) => period.id === periodId)?.name ?? periodId}`]
+  }
+
+  const getFocusedChatSuggestions = (card: DashboardCardConfig, module?: IntelligenceModule) => {
+    const moduleSuggestions: Partial<Record<DashboardCardId, string[]>> = {
+      commercial: [
+        'Se eu transferir o produto de menor giro para a cidade com melhor venda, qual o impacto na receita?',
+        'Qual vendedor ou unidade está puxando a conversão para baixo?',
+        'Projete a venda se aumentarmos disponibilidade dos SKUs líderes.',
+      ],
+      stock: [
+        'Qual SKU entra em ruptura primeiro e como a transferência muda a cobertura?',
+        'Simule mover estoque parado para a unidade com maior giro.',
+        'Quais produtos vencem antes de girar no ritmo atual?',
+      ],
+      products: [
+        'Qual produto deve receber reposicionamento de preço?',
+        'Simule reduzir desconto em itens com margem baixa.',
+        'Quais SKUs têm venda baixa mas margem boa?',
+      ],
+      services: [
+        'Qual serviço está gerando retrabalho e reduzindo produtividade?',
+        'Projete o impacto de reduzir o tempo médio de execução.',
+        'Qual mecânico/equipe deve receber prioridade operacional?',
+      ],
+      customer: [
+        'Quais clientes têm maior risco de churn?',
+        'Simule recuperar clientes inativos com oferta de recompra.',
+        'Qual segmento deve receber ação VIP primeiro?',
+      ],
+      fleet: [
+        'Quais veículos devem retornar por quilometragem nos próximos dias?',
+        'Simule antecipar manutenção de veículos em risco.',
+        'Qual frota tem maior potencial de recompra?',
+      ],
+      finance: [
+        'O que acontece se anteciparmos recebíveis desta semana?',
+        'Como o caixa muda se compras atrasarem 5 dias?',
+        'Qual conta pesa mais na margem do período?',
+      ],
+      purchases: [
+        'Qual fornecedor aumenta mais o risco de ruptura?',
+        'Simule trocar compra atrasada por fornecedor mais rápido.',
+        'Qual pedido deve ser aprovado primeiro pelo impacto no estoque?',
+      ],
+      employees: [
+        'Qual função está com maior gargalo de produtividade?',
+        'Projete a meta se redistribuirmos equipe entre unidades.',
+        'Quem precisa de acompanhamento por absenteísmo ou performance?',
+      ],
+      logistics: [
+        'Qual rota tem maior atraso e custo por entrega?',
+        'Simule priorizar expedição das unidades com maior venda.',
+        'Onde o recebimento está travando a operação?',
+      ],
+      geographic: [
+        'Qual cidade tem demanda reprimida para este mix?',
+        'Simule mover estoque de uma cidade fraca para uma cidade forte.',
+        'Onde abrir campanha local primeiro?',
+      ],
+      marketing: [
+        'Qual campanha tem melhor ROAS e recompra?',
+        'Simule deslocar verba para a origem com maior conversão.',
+        'Qual público deve receber campanha de retenção?',
+      ],
+      predictive: [
+        'Qual previsão cruzada exige ação hoje?',
+        'Simule reduzir ruptura e mostre impacto em recompra.',
+        'Qual variável mais explica churn ou atraso?',
+      ],
+      prescriptive: [
+        'Qual ação tem maior impacto com menor esforço?',
+        'Monte uma ordem de execução para a operação de hoje.',
+        'Simule executar a recomendação principal agora.',
+      ],
+      regulatory: [
+        'Qual risco fiscal precisa ser tratado primeiro?',
+        'Simule regularizar pendências e mostre impacto no score.',
+        'O que muda se uma nota crítica atrasar baixa?',
+      ],
+      strategic: [
+        'Qual decisão estratégica muda mais o EBITDA?',
+        'Simule redistribuir estoque e equipe entre unidades.',
+        'Quais unidades merecem investimento prioritário?',
+      ],
+    }
+
+    if (module && moduleSuggestions[module.id]) return moduleSuggestions[module.id] ?? []
+
+    if (card.id === 'kpis') {
+      return [
+        'Qual indicador está puxando o resultado para baixo?',
+        'Simule antecipar recebíveis e reduzir ruptura no mesmo período.',
+        'Projete receita e margem no cenário mais provável.',
+      ]
+    }
+
+    return [
+      'Analise este card e mostre o principal risco.',
+      'Crie uma projeção para os próximos pontos do gráfico.',
+      'Qual ação teria maior impacto operacional agora?',
+    ]
+  }
+
+  const getModuleScenarioResponse = (
+    cardId: DashboardCardId,
+    prompt: string,
+    mode: FocusedScenario['mode'],
+    title: string,
+  ) => {
+    const promptContext = prompt.length > 120 ? `${prompt.slice(0, 117)}...` : prompt
+    const lowerPrompt = prompt.toLowerCase()
+    const asksTransfer = /mover|transfer|cidade|unidade|remanejar|realocar/.test(lowerPrompt)
+    const asksCause = /por que|porque|explica|causa|puxando|variável|variavel/.test(lowerPrompt)
+    const asksPriority = /primeiro|prioridade|maior impacto|qual ação|qual acao|ordem/.test(lowerPrompt)
+    const transferText = 'A curva projetada melhora porque o estoque sai de uma praça com baixo giro e passa para uma unidade com maior velocidade de venda.'
+    const moduleResponses: Partial<Record<DashboardCardId, { summary: string; action: string }>> = {
+      commercial: {
+        summary: asksTransfer
+          ? `${transferText} No comercial, isso aparece como ganho de receita sem mexer no desconto, porque a venda melhora por disponibilidade e praça correta.`
+          : asksCause
+            ? 'O que mais pesa aqui é conversão com disponibilidade. Se o produto existe na loja errada, o vendedor perde a venda mesmo com demanda ativa em outra unidade.'
+            : 'Projetei a venda considerando melhor disponibilidade dos SKUs de giro. A barra sobe mais no fim da série porque o efeito comercial aparece depois que o estoque chega ao ponto de venda.',
+        action: asksPriority ? 'Eu começaria pela unidade com maior conversão e menor cobertura do SKU líder.' : 'Validar disponibilidade por unidade, preservar margem e direcionar o vendedor para os SKUs de maior giro.',
+      },
+      stock: {
+        summary: asksTransfer
+          ? `${transferText} No estoque, a cobertura da unidade destino melhora e o saldo parado perde peso sem precisar comprar mais.`
+          : /validade|vence|venc/.test(lowerPrompt)
+            ? 'O risco principal não é só quantidade: é validade contra giro. A simulação reduz o estoque parado e melhora a chance de vender antes do lote envelhecer.'
+            : 'O gargalo está na cobertura dos itens críticos. A projeção sobe quando a IA reduz a ruptura antes do próximo pico de demanda.',
+        action: 'Executar transferência por lote, validade e custo logístico, depois revisar ponto mínimo do SKU.',
+      },
+      products: {
+        summary: /preço|preco|margem|desconto/.test(lowerPrompt)
+          ? 'A simulação mexe no preço com cuidado: se o produto já tem giro, desconto só corrói margem. Se tem baixo giro, a IA aceita desconto menor e remanejamento antes de baixar preço.'
+          : asksTransfer
+            ? 'Para produto, a transferência faz sentido quando o SKU tem baixa saída na origem e venda recorrente no destino. O gráfico sobe porque o estoque vira venda, não promoção.'
+            : 'O mix está carregando produto de baixo giro junto com itens bons. A leitura sugere proteger margem dos SKUs fortes e destravar os parados por praça.',
+        action: 'Comparar preço de compra, preço de venda, margem e giro antes de aplicar promoção ou remanejamento.',
+      },
+      services: {
+        summary: /retrabalho|tempo|produtividade|mecânico|mecanico/.test(lowerPrompt)
+          ? 'Aqui o ganho vem de reduzir retrabalho e tempo médio. A curva melhora porque a agenda absorve mais serviços sem aumentar equipe.'
+          : 'A IA leu o serviço como gargalo operacional: se organizar agenda e checklist, o efeito aparece em produtividade antes de aparecer em faturamento.',
+        action: 'Priorizar equipe/serviço com maior retrabalho e redistribuir agenda nos horários de pico.',
+      },
+      customer: {
+        summary: /churn|risco|inativo|perdido|recompra|vip/.test(lowerPrompt)
+          ? 'A resposta está na frequência de compra. Cliente que reduziu intervalo e ticket deve entrar em ação antes de virar perdido; VIP não precisa de desconto genérico, precisa de oferta compatível com histórico.'
+          : 'A simulação melhora quando a carteira em risco recebe ação de recompra segmentada por LTV, em vez de campanha ampla.',
+        action: 'Acionar clientes em risco com oferta compatível ao histórico e preservar atendimento VIP.',
+      },
+      fleet: {
+        summary: /km|quilometragem|veículo|veiculo|troca|manutenção|manutencao/.test(lowerPrompt)
+          ? 'A IA está antecipando demanda por quilometragem e dias desde a última troca. A curva sobe porque a venda é puxada antes do cliente atrasar manutenção.'
+          : 'Para frota, o melhor sinal é ciclo de manutenção. Quando ele é antecipado, a recompra fica previsível e o estoque pode ser reservado.',
+        action: 'Abrir fila de contato para veículos próximos do ciclo de manutenção e reservar SKU compatível.',
+      },
+      finance: {
+        summary: mode === 'cash'
+          ? 'O caixa melhora no curto prazo, mas não é “dinheiro grátis”: depende de baixa real dos títulos, custo de antecipação e vencimentos próximos.'
+          : /inadimpl|juros|multa|desconto|vencimento/.test(lowerPrompt)
+            ? 'A IA está olhando o líquido, não só o valor bruto. Juros, multa e desconto mudam a ordem de prioridade das transações.'
+            : `A simulação financeira de ${title} desloca pressão de caixa e mostra ganho moderado no fim da série.`,
+        action: 'Separar títulos por vencimento, valor líquido, juros e desconto antes de aprovar antecipação.',
+      },
+      purchases: {
+        summary: /fornecedor|atras|lead|pedido|compra/.test(lowerPrompt)
+          ? 'O fornecedor mais barato não é necessariamente o melhor aqui. A IA está pesando atraso, lead time e risco de ruptura na venda futura.'
+          : 'A compra muda o gráfico quando resolve SKU crítico. Aprovar pedido sem olhar impacto no estoque só melhora o financeiro no papel.',
+        action: 'Priorizar pedido pelo SKU crítico, lead time e score do fornecedor, não apenas pelo valor da compra.',
+      },
+      employees: {
+        summary: /equipe|funcion|absente|meta|produtividade|escala/.test(lowerPrompt)
+          ? 'A simulação melhora quando a equipe sai de uma distribuição uniforme e passa a acompanhar gargalo real: meta, fila, absenteísmo e função.'
+          : 'O módulo de pessoas lê capacidade operacional. A curva muda quando redistribuição reduz o gargalo que trava venda, estoque ou atendimento.',
+        action: 'Cruzar produtividade, absenteísmo e meta por função antes de mover escala.',
+      },
+      logistics: {
+        summary: /rota|entrega|expedi|receb|atras|custo/.test(lowerPrompt)
+          ? 'A IA não está escolhendo rota por distância apenas. Ela cruza SLA, valor embarcado, custo por entrega e impacto no estoque da unidade destino.'
+          : 'A curva logística melhora quando recebimento e expedição seguem a venda esperada, não só a ordem de chegada.',
+        action: 'Reordenar rotas por SLA, valor embarcado e impacto de estoque no destino.',
+      },
+      geographic: {
+        summary: asksTransfer
+          ? `${transferText} O mapa favorece a cidade destino porque ela combina demanda maior com melhor potencial local.`
+          : 'A leitura geográfica mostra onde existe demanda reprimida. O gráfico muda quando a IA cruza cidade, mix, potencial e cobertura.',
+        action: 'Validar potencial por região, estoque disponível e custo de transferência antes de executar.',
+      },
+      marketing: {
+        summary: /campanha|roas|cac|roi|verba|lead|retenção|retencao/.test(lowerPrompt)
+          ? 'A IA desloca verba para a origem com maior conversão incremental. ROAS alto sozinho não basta se o público não recompra.'
+          : 'A projeção de marketing melhora quando campanha deixa de mirar volume e passa a mirar recompra, margem e origem de cliente.',
+        action: 'Redistribuir verba por origem, CAC, ROAS e ticket esperado, com controle diário de conversão.',
+      },
+      predictive: {
+        summary: /ruptura|recompra|atras|churn|variável|variavel/.test(lowerPrompt)
+          ? 'Neste cenário, a variável mais sensível é a que aparece antes no efeito cascata. Se ruptura sobe, recompra cai; se compra atrasa, ruptura antecipa; se cliente não recompra, churn cresce.'
+          : 'A IA projetou o indicador mais provável a partir das relações entre estoque, venda, cliente e compra. O gráfico muda porque a variável dominante foi ajustada.',
+        action: asksPriority ? 'Atacar primeiro a variável que dispara o efeito cascata, não a que aparece por último no painel.' : 'Tratar a causa mais sensível antes de abrir novas ações paralelas.',
+      },
+      prescriptive: {
+        summary: asksPriority
+          ? 'A melhor ação é a que combina impacto alto, execução rápida e baixa dependência externa. A IA evita recomendar algo grande que não pode ser executado hoje.'
+          : 'A prescrição recalcula o gráfico como se a ação escolhida fosse executada, priorizando impacto real em vez de apenas previsão.',
+        action: 'Transformar a recomendação em tarefa operacional com responsável, prazo e métrica de retorno.',
+      },
+      regulatory: {
+        summary: /fiscal|nota|nfe|nf-e|tribut|compliance|rejei|baixa/.test(lowerPrompt)
+          ? 'A IA prioriza a pendência que bloqueia faturamento ou aumenta risco fiscal. Nem toda rejeição tem o mesmo impacto operacional.'
+          : 'A inteligência regulatória reduz risco quando pendências críticas saem da fila antes de virarem atraso de faturamento.',
+        action: 'Priorizar eventos por impacto fiscal, prazo legal e dependência de nota ou baixa.',
+      },
+      strategic: {
+        summary: /ebitda|expans|capital|invest|estratég|estrateg/.test(lowerPrompt)
+          ? 'A decisão estratégica só melhora o gráfico quando preserva caixa, margem e capacidade operacional ao mesmo tempo. Crescer sem cobertura de estoque vira pressão, não expansão.'
+          : 'A visão estratégica mostra o efeito combinado da decisão em EBITDA, estoque, pessoas e caixa.',
+        action: 'Comparar cenário com capacidade operacional e aprovar apenas se margem e caixa permanecerem saudáveis.',
+      },
+    }
+
+    return moduleResponses[cardId] ?? {
+      summary: `Analisei "${promptContext}" usando o contexto de ${title}. A simulação altera a trajetória principal sem inserir blocos extras no card.`,
+      action: 'Comparar o novo comportamento do gráfico com os indicadores laterais antes de executar.',
+    }
+  }
+
+  const buildFocusedScenario = (card: DashboardCardConfig, prompt: string): FocusedScenario => {
+    const titleConfig = getDashboardCardTitleConfig(card.id)
+    const module = titleConfig.module
+    const lowerPrompt = prompt.toLowerCase()
+    const isTransferScenario = /mover|transfer|cidade|unidade|remanejar|realocar/.test(lowerPrompt)
+    const isCashScenario = /caixa|receb[ií]vel|pagar|receber|financeiro/.test(lowerPrompt)
+    const isStockScenario = /estoque|ruptura|sku|produto|repor|validade/.test(lowerPrompt)
+    const isMarginScenario = /margem|pre[cç]o|desconto|lucro/.test(lowerPrompt)
+    const mode: FocusedScenario['mode'] = isTransferScenario
+      ? 'transfer'
+      : isStockScenario
+        ? 'stock'
+        : isCashScenario
+          ? 'cash'
+          : isMarginScenario
+            ? 'margin'
+            : 'forecast'
+    const lift = isTransferScenario
+      ? 1.16
+      : isStockScenario
+        ? 1.11
+        : isCashScenario
+          ? 1.08
+          : isMarginScenario
+            ? 1.06
+            : 1.09
+    const impactLabel = isTransferScenario
+      ? 'Ganho por remanejamento'
+      : isStockScenario
+        ? 'Risco reduzido'
+        : isCashScenario
+          ? 'Caixa projetado'
+          : isMarginScenario
+            ? 'Margem estimada'
+            : 'Variação prevista'
+    const projectedChartData = projectChartPoints(getScenarioChartSource(card, module), lift)
+    const moduleAnswer = getModuleScenarioResponse(card.id, prompt, mode, titleConfig.title)
+
+    return {
+      id: `${card.id}-${Date.now()}`,
+      moduleId: card.id,
+      prompt,
+      summary: moduleAnswer.summary,
+      action: moduleAnswer.action,
+      confidence: isTransferScenario ? 'Alta para simulação operacional' : 'Média em mock local',
+      mode,
+      lift,
+      metrics: [
+        { label: impactLabel, value: `+${((lift - 1) * 100).toFixed(1).replace('.', ',')}%`, tone: isTransferScenario || isStockScenario ? 'success' : 'info' },
+        { label: 'Horizonte', value: 'Próximos pontos', tone: 'brand' },
+        { label: 'Contexto usado', value: module ? module.shortTitle : titleConfig.title, tone: 'default' },
+        { label: 'Confiança', value: isTransferScenario ? 'Alta' : 'Média', tone: isTransferScenario ? 'success' : 'warning' },
+      ],
+      chartData: projectedChartData,
+    }
+  }
+
+  const buildFocusedAssistantReply = (scenario: FocusedScenario) => {
+    const chartHint = scenario.chartData?.length
+      ? 'Recalculei o gráfico do card com esse cenário. A linha tracejada fica como referência do comportamento anterior.'
+      : 'Recalculei os indicadores do card com esse cenário.'
+
+    if (scenario.mode === 'transfer') {
+      return `${scenario.summary}\n\nEu não faria essa transferência automaticamente. Primeiro eu conferiria saldo por lote, validade, custo logístico e se a unidade destino realmente mantém giro acima da origem.\n\n${chartHint}`
+    }
+
+    if (scenario.mode === 'cash') {
+      return `${scenario.summary}\n\nO próximo passo seria separar os títulos por vencimento e valor líquido. Se a antecipação consumir margem demais, o ganho de caixa pode mascarar perda financeira.\n\n${chartHint}`
+    }
+
+    if (scenario.mode === 'stock') {
+      return `${scenario.summary}\n\nEu atacaria primeiro os SKUs que combinam classe A, baixa cobertura e venda recorrente. Produto parado ou perto do vencimento entra em outra fila, porque o objetivo ali é recuperar valor antes de perder margem.\n\n${chartHint}`
+    }
+
+    if (scenario.mode === 'margin') {
+      return `${scenario.summary}\n\nAntes de mexer em preço, eu compararia preço de compra, preço de venda, margem mínima e giro. Se o giro já está bom, desconto pode piorar o resultado mesmo aumentando volume.\n\n${chartHint}`
+    }
+
+    return `${scenario.summary}\n\nEu começaria por essa ação: ${scenario.action}\n\n${chartHint}`
+  }
+
+  const runFocusedAiPrompt = (card: DashboardCardConfig, prompt: string) => {
+    const nextPrompt = prompt.trim()
+    if (!nextPrompt || focusedAiThinking[card.id]) return
+
+    const userMessage: FocusedAiMessage = { id: `focused-user-${Date.now()}`, role: 'user', text: nextPrompt }
+
+    setFocusedAiMessages((current) => ({
+      ...current,
+      [card.id]: [...(current[card.id] ?? []), userMessage],
+    }))
+    setFocusedAiDraft('')
+    setFocusedPanelTab('chat')
+    setFocusedAiThinking((current) => ({ ...current, [card.id]: true }))
+
+    const timer = window.setTimeout(() => {
+      const scenario = buildFocusedScenario(card, nextPrompt)
+      const assistantMessage: FocusedAiMessage = {
+        id: `focused-ai-${Date.now()}`,
+        role: 'assistant',
+        text: buildFocusedAssistantReply(scenario),
+      }
+
+      setFocusedScenarios((current) => ({ ...current, [card.id]: scenario }))
+      setFocusedAiMessages((current) => ({
+        ...current,
+        [card.id]: [...(current[card.id] ?? []), assistantMessage],
+      }))
+      setFocusedAiThinking((current) => ({ ...current, [card.id]: false }))
+    }, 850)
+
+    focusedAiTimers.current.push(timer)
+  }
+
+  const renderFocusedAiChat = (card: DashboardCardConfig, module?: IntelligenceModule) => {
+    const messages = focusedAiMessages[card.id] ?? []
+    const suggestions = getFocusedChatSuggestions(card, module)
+    const contextLines = getFocusedContextLines(card, module)
+    const isFocusedThinking = Boolean(focusedAiThinking[card.id])
+
+    return (
+      <div className="flex min-h-[520px] flex-col gap-4">
+        <div className="rounded-xl border border-border/35 bg-background/55 p-3">
+          <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Contexto enviado para a IA</div>
+          <div className="space-y-1">
+            {contextLines.map((line) => (
+              <p key={line} className="text-xs leading-relaxed text-muted-foreground">{line}</p>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-2">
+          {suggestions.map((suggestion) => (
+            <Button
+              key={suggestion}
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-auto justify-start rounded-lg px-3 py-2 text-left text-xs leading-relaxed"
+              onClick={() => runFocusedAiPrompt(card, suggestion)}
+              disabled={isFocusedThinking}
+            >
+              {suggestion}
+            </Button>
+          ))}
+        </div>
+
+        <ScrollArea className="min-h-[180px] flex-1 rounded-xl border border-border/25 bg-background/25 p-3">
+          <div className="space-y-3">
+          {messages.length === 0 ? (
+            <div className="rounded-xl border border-[#D6B75A]/20 bg-[#D6B75A]/5 p-4 text-sm leading-relaxed text-muted-foreground">
+              Pergunte sobre causa, previsão ou cenário. Quando a pergunta gerar uma simulação, o gráfico do card focado recebe uma linha de predição.
+            </div>
+          ) : (
+            messages.map((message) => (
+              <div
+                key={message.id}
+                className={cn(
+                  'rounded-xl border p-3 text-sm leading-relaxed',
+                  message.role === 'user'
+                    ? 'ml-8 border-[#D6B75A]/25 bg-[#D6B75A]/10 text-foreground'
+                    : 'mr-8 whitespace-pre-line border-border/35 bg-background/60 text-muted-foreground'
+                )}
+              >
+                {message.text}
+              </div>
+            ))
+          )}
+          {isFocusedThinking && (
+            <div className="mr-8 rounded-xl border border-border/35 bg-background/60 p-3 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <BrainCircuit className="h-4 w-4 text-[#D6B75A]" />
+                <span>Lub AI analisando contexto, gráfico e dados relacionados</span>
+                <span className="flex gap-1">
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#D6B75A] [animation-delay:-0.2s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#D6B75A] [animation-delay:-0.1s]" />
+                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#D6B75A]" />
+                </span>
+              </div>
+            </div>
+          )}
+          </div>
+        </ScrollArea>
+
+        <div className="relative shrink-0">
+          <Textarea
+            value={focusedAiDraft}
+            onChange={(event) => setFocusedAiDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault()
+                runFocusedAiPrompt(card, focusedAiDraft)
+              }
+            }}
+            rows={1}
+            className="!h-10 !min-h-10 max-h-10 resize-none overflow-hidden bg-background/80 py-2 pl-3 pr-11 text-sm leading-5"
+            aria-label="Perguntar para IA sobre o card em foco"
+            disabled={isFocusedThinking}
+          />
+          <Button
+            type="button"
+            size="icon"
+            className="absolute bottom-1.5 right-1.5 h-7 w-7"
+            onClick={() => runFocusedAiPrompt(card, focusedAiDraft)}
+            disabled={isFocusedThinking || !focusedAiDraft.trim()}
+            aria-label="Enviar pergunta contextual"
+          >
+            <SendHorizontal className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
+  const renderFocusedIntelligencePanel = (card: DashboardCardConfig) => {
+    const titleConfig = getDashboardCardTitleConfig(card.id)
+    const signals = getFocusedSignals(card.id, titleConfig.module)
+    const levels = getFocusedDecisionLevels(card.id, titleConfig.module)
+    const periodName = PERIODS.find((period) => period.id === periodId)?.name ?? periodId
+    const scenario = focusedScenarios[card.id]
+
+    return (
+      <Card className="h-full min-h-[360px] overflow-hidden border-border/40 bg-card/85 shadow-sm">
+        <ScrollArea className="h-full">
+          <div className="space-y-5 p-5">
+            <Tabs value={focusedPanelTab} onValueChange={(value) => setFocusedPanelTab(value as FocusedPanelTab)} className="w-full">
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <Badge variant="outline" className="border-[#D6B75A]/25 bg-[#D6B75A]/10 text-[#D6B75A]">
+                    Leitura ampliada
+                  </Badge>
+                  <div>
+                    <h3 className="text-lg font-semibold">Leitura do card</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      {companyShort} · {periodName}
+                    </p>
+                  </div>
+                </div>
+
+                <TabsList className="grid h-10 w-full grid-cols-2 rounded-lg bg-background/70 p-1">
+                  <TabsTrigger value="panel" className="rounded-md">Painel</TabsTrigger>
+                  <TabsTrigger value="chat" className="rounded-md">Chat</TabsTrigger>
+                </TabsList>
+              </div>
+
+              <TabsContent value="panel" className="mt-5 space-y-5">
+                <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
+                  {signals.map((signal) => (
+                    <div key={`${card.id}-${signal.label}`} className={cn('rounded-lg border p-3', toneSurfaceClass(signal.tone))}>
+                      <div className="text-[11px] font-semibold uppercase text-muted-foreground">{signal.label}</div>
+                      <div className={cn('mt-1 text-lg font-semibold', toneTextClass(signal.tone))}>{signal.value}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <Separator />
+
+                <div>
+                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#D6B75A]">
+                    <BrainCircuit className="h-4 w-4" />
+                    Índice, predição e decisão
+                  </div>
+                  {renderDecisionLevels(levels, false, true)}
+                </div>
+
+                <div className="rounded-xl border border-[#60A5FA]/20 bg-[#60A5FA]/5 p-4">
+                  <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#60A5FA]">
+                    <Sparkles className="h-4 w-4" />
+                    Ação recomendada
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {scenario?.action ?? 'Abra este foco durante uma reunião operacional para tomar decisão sobre o módulo sem perder o contexto do ERP completo.'}
+                  </p>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="chat" className="mt-5">
+                {renderFocusedAiChat(card, titleConfig.module)}
+              </TabsContent>
+            </Tabs>
+          </div>
+        </ScrollArea>
+      </Card>
+    )
+  }
+
+  const renderFocusedCard = () => {
+    if (!focusedCard) return null
+
+    const titleConfig = getDashboardCardTitleConfig(focusedCard.id)
+    const TitleIcon = titleConfig.icon
+
+    return (
+      <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(360px,42vh)] gap-4 xl:grid-cols-[minmax(0,1fr)_390px] xl:grid-rows-1 2xl:grid-cols-[minmax(0,1fr)_420px]">
+        <ScrollArea className="h-full min-w-0 rounded-xl pr-1">
+          <Card className="min-h-full overflow-hidden border-border/40 bg-card/85 shadow-sm">
+            <div className="flex flex-col gap-3 border-b border-border/40 p-4 md:flex-row md:items-center md:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#D6B75A]/10 text-[#D6B75A]">
+                  <TitleIcon className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold uppercase text-muted-foreground">Modo foco</div>
+                  <h2 className="truncate text-lg font-semibold">{titleConfig.title}</h2>
+                </div>
+              </div>
+
+              <TooltipProvider delayDuration={150}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      className="h-9 w-9"
+                      onClick={() => setFocusedCardId(null)}
+                      aria-label="Voltar ao dashboard"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">Voltar ao dashboard</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+
+            <div className="p-4 md:p-5">
+              {renderDashboardCardContent(focusedCard, true)}
+            </div>
+          </Card>
+        </ScrollArea>
+
+        <aside className="min-h-0">{renderFocusedIntelligencePanel(focusedCard)}</aside>
+      </div>
+    )
+  }
 
   const renderAnalyticsToolbar = () => (
     <Card className="border-border/40 bg-card/85 p-4 shadow-sm backdrop-blur-xl">
@@ -669,17 +1495,7 @@ export default function Analytics() {
   )
 
   const renderDashboardCard = (card: DashboardCardConfig) => {
-    const module = INTELLIGENCE_MODULES.find((item) => item.id === card.id)
-    const titles: Partial<Record<DashboardCardId, { title: string; icon: typeof Activity }>> = {
-      kpis: { title: 'Indicadores executivos', icon: TrendingUp },
-      decision: { title: 'Motor de decisão', icon: BrainCircuit },
-      operations: { title: 'Centro operacional', icon: Activity },
-      corporate: { title: isGrupo ? 'Visão corporativa e ranking' : `Departamentos e ranking — ${companyShort}`, icon: Building2 },
-      timeline: { title: 'Eventos e recomendações', icon: Clock },
-    }
-    const titleConfig = module
-      ? { title: module.title, icon: getIconComponent(module.icon) }
-      : titles[card.id] || { title: card.id, icon: Activity }
+    const titleConfig = getDashboardCardTitleConfig(card.id)
     const TitleIcon = titleConfig.icon
 
     return (
@@ -722,56 +1538,74 @@ export default function Analytics() {
               </div>
             </div>
 
-            {canEditDashboard && isEditingLayout && (
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex rounded-md border border-border/50 bg-background/70 p-1">
-                  {(['compact', 'standard', 'wide'] as DashboardCardSize[]).map((size) => (
+            <div className="flex flex-wrap items-center gap-2">
+              <TooltipProvider delayDuration={150}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
                     <Button
-                      key={size}
                       type="button"
-                      variant={card.size === size ? 'secondary' : 'ghost'}
-                      size="sm"
-                      onClick={() => resizeCard(card.id, { size })}
-                      className="h-7 px-2 text-[11px]"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8"
+                      onClick={() => {
+                        setFocusedCardId(card.id)
+                        setFocusedPanelTab('panel')
+                      }}
+                      aria-label={`Destacar ${titleConfig.title}`}
                     >
-                      {size === 'compact' ? 'P' : size === 'standard' ? 'M' : 'G'}
+                      <Maximize2 className="h-4 w-4" />
                     </Button>
-                  ))}
-                </div>
-                <Button
-                  type="button"
-                  variant={card.height === 'tall' ? 'secondary' : 'outline'}
-                  size="sm"
-                  onClick={() => resizeCard(card.id, { height: card.height === 'tall' ? 'normal' : 'tall' })}
-                  className="h-8 gap-1.5 text-xs"
-                >
-                  {card.height === 'tall' ? <Rows3 className="h-4 w-4" /> : <Columns3 className="h-4 w-4" />}
-                  {card.height === 'tall' ? 'Altura normal' : 'Altura dupla'}
-                </Button>
-                <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => moveCard(card.id, 'up')} aria-label="Mover card para cima">
-                  <ArrowUp className="h-4 w-4" />
-                </Button>
-                <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => moveCard(card.id, 'down')} aria-label="Mover card para baixo">
-                  <ArrowDown className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">Destacar</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+
+              {canEditDashboard && isEditingLayout && (
+                <>
+                  <div className="flex rounded-md border border-border/50 bg-background/70 p-1">
+                    {(['compact', 'standard', 'wide'] as DashboardCardSize[]).map((size) => (
+                      <Button
+                        key={size}
+                        type="button"
+                        variant={card.size === size ? 'secondary' : 'ghost'}
+                        size="sm"
+                        onClick={() => resizeCard(card.id, { size })}
+                        className="h-7 px-2 text-[11px]"
+                      >
+                        {size === 'compact' ? 'P' : size === 'standard' ? 'M' : 'G'}
+                      </Button>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    variant={card.height === 'tall' ? 'secondary' : 'outline'}
+                    size="sm"
+                    onClick={() => resizeCard(card.id, { height: card.height === 'tall' ? 'normal' : 'tall' })}
+                    className="h-8 gap-1.5 text-xs"
+                  >
+                    {card.height === 'tall' ? <Rows3 className="h-4 w-4" /> : <Columns3 className="h-4 w-4" />}
+                    {card.height === 'tall' ? 'Altura normal' : 'Altura dupla'}
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => moveCard(card.id, 'up')} aria-label="Mover card para cima">
+                    <ArrowUp className="h-4 w-4" />
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8" onClick={() => moveCard(card.id, 'down')} aria-label="Mover card para baixo">
+                    <ArrowDown className="h-4 w-4" />
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="p-4 md:p-5">
-            {card.id === 'kpis' && renderKpis()}
-            {card.id === 'decision' && renderDecisionEngine()}
-            {module && renderIntelligenceModule(module)}
-            {card.id === 'operations' && renderOperations()}
-            {card.id === 'corporate' && renderCorporateAndRanking()}
-            {card.id === 'timeline' && renderTimelineAndInsights()}
+            {renderDashboardCardContent(card)}
           </div>
         </Card>
       </section>
     )
   }
 
-  const renderKpis = () => (
+  const renderKpis = (scenario?: FocusedScenario) => (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
       {data.kpis.map((k: any, i: number) => {
         const isAlert = k.label === 'Alertas' || k.label === 'Contas a Pagar'
@@ -779,11 +1613,14 @@ export default function Analytics() {
         const trendColor = isAlert
           ? (isPositiveTrend ? toneTextClass('danger') : k.trend < 0 ? toneTextClass('success') : 'text-muted-foreground')
           : (isPositiveTrend ? toneTextClass('success') : k.trend < 0 ? toneTextClass('danger') : 'text-muted-foreground')
-        const displayVal = k.prefix === 'R$ ' ? fmtCompact(k.value) : fmtNumber(k.value)
+        const projectedValue = scenario
+          ? Math.round(k.value * ((isAlert || k.label === 'Contas a Pagar') ? Math.max(0.72, 2 - scenario.lift) : scenario.lift))
+          : k.value
+        const displayVal = k.prefix === 'R$ ' ? fmtCompact(projectedValue) : fmtNumber(projectedValue)
         const trendStr = isPositiveTrend ? '+' + fmtPercent(k.trend) : fmtPercent(k.trend)
 
         return (
-          <div key={`${k.label}-${i}`} className="rounded-lg border border-border/35 bg-background/55 p-3.5">
+          <div key={`${k.label}-${i}`} className={cn('min-h-[92px] rounded-lg border border-border/35 bg-background/55 p-3.5 transition-colors', scenario && 'border-[#60A5FA]/20 bg-[#60A5FA]/5')}>
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="truncate text-xs font-medium text-muted-foreground">{k.label}</span>
               <div className={cn('flex shrink-0 items-center gap-1 text-xs font-semibold', trendColor)}>
@@ -791,14 +1628,26 @@ export default function Analytics() {
                 {trendStr}
               </div>
             </div>
-            <div className="text-xl font-bold tracking-tight">{displayVal}</div>
+            <div className="truncate text-xl font-bold tracking-tight">{displayVal}</div>
           </div>
         )
       })}
     </div>
   )
 
-  const renderDecisionEngine = () => (
+  const renderDecisionEngine = (scenario?: FocusedScenario) => {
+    const decisionChartConfig = scenario
+      ? ({
+          ...chartConfig,
+          baseline: {
+            label: 'Antes',
+            color: ANALYTICS_COLORS.outflow,
+          },
+        } satisfies ChartConfig)
+      : chartConfig
+    const decisionChartSeries = scenario?.chartData ?? chartSeries
+
+    return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
       <div className="xl:col-span-3">
         <div className="mb-4 flex items-center justify-between">
@@ -845,22 +1694,40 @@ export default function Analytics() {
         </div>
 
         <div className="h-[280px] w-full">
-          <ChartContainer config={chartConfig} className="h-full w-full">
+          <ChartContainer config={decisionChartConfig} className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartSeries} margin={{ top: 5, right: 10, left: 10, bottom: 0 }}>
-                <XAxis
-                  dataKey="name"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
-                />
-                <ChartTooltip
-                  content={<ChartTooltipContent formatter={(value) => isCurrency ? fmtCurrency(value as number) : fmtNumber(value as number)} />}
-                  cursor={{ fill: 'hsl(var(--muted)/0.5)' }}
-                />
-                <Bar dataKey="value" fill="var(--color-value)" radius={[4, 4, 0, 0]} />
-              </BarChart>
+              {scenario ? (
+                <ComposedChart data={decisionChartSeries} margin={{ top: 5, right: 10, left: 10, bottom: 0 }}>
+                  <XAxis
+                    dataKey="name"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  />
+                  <ChartTooltip
+                    content={<ChartTooltipContent formatter={(value) => isCurrency ? fmtCurrency(value as number) : fmtNumber(value as number)} />}
+                    cursor={{ fill: 'hsl(var(--muted)/0.5)' }}
+                  />
+                  <Bar dataKey="value" fill="var(--color-value)" radius={[4, 4, 0, 0]} />
+                  <Line type="monotone" dataKey="baseline" stroke={ANALYTICS_COLORS.outflow} strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
+                </ComposedChart>
+              ) : (
+                <BarChart data={decisionChartSeries} margin={{ top: 5, right: 10, left: 10, bottom: 0 }}>
+                  <XAxis
+                    dataKey="name"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  />
+                  <ChartTooltip
+                    content={<ChartTooltipContent formatter={(value) => isCurrency ? fmtCurrency(value as number) : fmtNumber(value as number)} />}
+                    cursor={{ fill: 'hsl(var(--muted)/0.5)' }}
+                  />
+                  <Bar dataKey="value" fill="var(--color-value)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              )}
             </ResponsiveContainer>
           </ChartContainer>
         </div>
@@ -887,20 +1754,23 @@ export default function Analytics() {
       </div>
     </div>
   )
+  }
 
-  const renderDecisionLevels = (levels: Array<[string, string]>) => (
-    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+  const renderDecisionLevels = (levels: Array<[string, string]>, isFocused = false, compact = false) => (
+    <div className={cn('grid grid-cols-1 gap-2', isFocused ? 'lg:grid-cols-3' : !compact && 'sm:grid-cols-2')}>
       {levels.map(([label, text]) => (
-        <div key={label} className="rounded-lg border border-border/35 bg-background/55 p-3">
+        <div key={label} className={cn('rounded-lg border border-border/35 bg-background/55 p-3', isFocused && 'p-4')}>
           <div className="text-[11px] font-semibold uppercase text-muted-foreground">{label}</div>
-          <p className="mt-1 text-xs leading-relaxed">{text}</p>
+          <p className={cn('mt-1 leading-relaxed', isFocused ? 'text-sm' : 'text-xs')}>{text}</p>
         </div>
       ))}
     </div>
   )
 
-  const renderModuleChart = (module: IntelligenceModule) => {
-    if (module.chart === 'none') return null
+  const renderModuleChart = (module: IntelligenceModule, isFocused = false, scenario?: FocusedScenario) => {
+    const hasProjection = Boolean(scenario?.chartData?.length)
+    const hasNativeChart = module.chart !== 'none' && module.chartData.length > 0
+    const fallbackChartData = getModuleMetricChartData(module)
 
     const commonAxis = {
       tickLine: false,
@@ -908,22 +1778,39 @@ export default function Analytics() {
       tick: { fill: 'hsl(var(--muted-foreground))', fontSize: 11 },
     }
     const moduleColor = MODULE_CHART_COLORS[module.id] ?? ANALYTICS_COLORS.info
-    const moduleChartConfig = chartConfigFor(moduleColor)
+    const moduleChartConfig = {
+      ...chartConfigFor(moduleColor),
+      baseline: {
+        label: 'Antes',
+        color: ANALYTICS_COLORS.outflow,
+      },
+    } satisfies ChartConfig
+    const chartData = hasProjection ? scenario?.chartData ?? fallbackChartData : hasNativeChart ? module.chartData : fallbackChartData
+    const chartType = hasNativeChart ? module.chart : 'bar'
 
     return (
-      <div className="h-[150px]">
+      <div className={cn(isFocused ? 'h-[320px]' : 'h-[150px]')}>
         <ChartContainer config={moduleChartConfig} className="h-full w-full">
           <ResponsiveContainer width="100%" height="100%">
-            {module.chart === 'bar' ? (
-              <BarChart data={module.chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            {hasProjection && chartType === 'bar' ? (
+              <ComposedChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.35} />
+                <XAxis dataKey="name" {...commonAxis} />
+                <YAxis hide />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Bar dataKey="value" fill={moduleColor} radius={[4, 4, 0, 0]} />
+                <Line type="monotone" dataKey="baseline" stroke={ANALYTICS_COLORS.outflow} strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
+              </ComposedChart>
+            ) : chartType === 'bar' ? (
+              <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.35} />
                 <XAxis dataKey="name" {...commonAxis} />
                 <YAxis hide />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Bar dataKey="value" fill="var(--color-value)" radius={[4, 4, 0, 0]} />
               </BarChart>
-            ) : module.chart === 'area' ? (
-              <AreaChart data={module.chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            ) : chartType === 'area' ? (
+              <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id={`module-${module.id}`} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={moduleColor} stopOpacity={0.35} />
@@ -935,14 +1822,16 @@ export default function Analytics() {
                 <YAxis hide />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Area type="monotone" dataKey="value" stroke={moduleColor} fill={`url(#module-${module.id})`} strokeWidth={2} />
+                {hasProjection && <Line type="monotone" dataKey="baseline" stroke={ANALYTICS_COLORS.outflow} strokeWidth={1.5} strokeDasharray="4 4" dot={false} />}
               </AreaChart>
             ) : (
-              <LineChart data={module.chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.35} />
                 <XAxis dataKey="name" {...commonAxis} />
                 <YAxis hide />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Line type="monotone" dataKey="value" stroke={moduleColor} strokeWidth={2} dot={false} />
+                {hasProjection && <Line type="monotone" dataKey="baseline" stroke={ANALYTICS_COLORS.outflow} strokeWidth={1.5} strokeDasharray="4 4" dot={false} />}
               </LineChart>
             )}
           </ResponsiveContainer>
@@ -951,25 +1840,31 @@ export default function Analytics() {
     )
   }
 
-  const renderIntelligenceModule = (module: IntelligenceModule) => (
+  const renderIntelligenceModule = (module: IntelligenceModule, isFocused = false, scenario?: FocusedScenario) => (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
-        {module.metrics.map((metric) => (
-          <div key={`${module.id}-${metric.label}`} className="rounded-lg border border-border/35 bg-background/55 p-3">
-            <div className="text-xs text-muted-foreground">{metric.label}</div>
+      <div className={cn('grid gap-3', isFocused ? 'grid-cols-2 xl:grid-cols-4' : 'grid-cols-2')}>
+        {module.metrics.map((metric) => {
+          const metricTone = scenario ? scenarioToneForMetric(metric.tone, scenario) : metric.tone
+          const metricValue = scenario ? formatScenarioMetricValue(metric.label, metric.value, scenario) : metric.value
+
+          return (
+          <div key={`${module.id}-${metric.label}`} className={cn('min-h-[76px] rounded-lg border border-border/35 bg-background/55 p-3 transition-colors', isFocused && 'min-h-[96px] p-4', scenario && 'border-[#60A5FA]/20 bg-[#60A5FA]/5')}>
+            <div className="truncate text-xs text-muted-foreground">{metric.label}</div>
             <div
               className={cn(
-                'mt-1 text-lg font-semibold',
-                toneTextClass(metric.tone)
+                'mt-1 font-semibold',
+                isFocused ? 'text-2xl' : 'text-lg',
+                toneTextClass(metricTone)
               )}
             >
-              {metric.value}
+              <span className="block truncate">{metricValue}</span>
             </div>
           </div>
-        ))}
+          )
+        })}
       </div>
-      {renderModuleChart(module)}
-      {renderDecisionLevels(module.decisionLevels)}
+      {renderModuleChart(module, isFocused, scenario)}
+      {renderDecisionLevels(module.decisionLevels, isFocused)}
     </div>
   )
 
@@ -1288,25 +2183,29 @@ export default function Analytics() {
     <div className={cn('flex w-full min-w-0 flex-col gap-4 overflow-hidden transition-all duration-200 ease-in-out', isFullscreen ? 'h-svh p-4' : 'h-[calc(100svh-8rem)] animate-in fade-in duration-500')}>
       <div className="shrink-0">{renderAnalyticsToolbar()}</div>
 
-      {isEditingLayout && (
+      {isEditingLayout && !focusedCard && (
         <div className="shrink-0 rounded-lg border border-[#D6B75A]/25 bg-[#D6B75A]/5 p-3 text-sm text-[#D6B75A]">
           Arraste cards para reorganizar, ajuste P/M/G e alterne altura normal/dupla. O layout fica salvo por usuário nesta fase via localStorage.
         </div>
       )}
 
-      <div
-        className={cn(
-          'grid min-h-0 flex-1 gap-4 transition-all duration-200 ease-in-out',
-          chatOpen ? 'xl:grid-cols-[minmax(0,1fr)_auto]' : 'xl:grid-cols-1'
-        )}
-      >
-        <ScrollArea className="h-full min-w-0 rounded-xl pr-1">
-          <div className="grid grid-cols-1 gap-4 pb-8 lg:grid-cols-12">
-            {dashboardCards.map(renderDashboardCard)}
-          </div>
-        </ScrollArea>
-        {renderAiChat(isFullscreen)}
-      </div>
+      {focusedCard ? (
+        renderFocusedCard()
+      ) : (
+        <div
+          className={cn(
+            'grid min-h-0 flex-1 gap-4 transition-all duration-200 ease-in-out',
+            chatOpen ? 'xl:grid-cols-[minmax(0,1fr)_auto]' : 'xl:grid-cols-1'
+          )}
+        >
+          <ScrollArea className="h-full min-w-0 rounded-xl pr-1">
+            <div className="grid grid-cols-1 gap-4 pb-8 lg:grid-cols-12">
+              {dashboardCards.map(renderDashboardCard)}
+            </div>
+          </ScrollArea>
+          {renderAiChat(isFullscreen)}
+        </div>
+      )}
 
     </div>
   )

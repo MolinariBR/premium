@@ -14,11 +14,13 @@ function MetricCard({
   color: string
 }) {
   return (
-    <Card className="border-border/40 bg-card/80">
+    <Card className="h-full border-border/40 bg-card/80">
       <CardContent className="p-4">
-        <Icon className={`h-5 w-5 ${color}`} />
-        <p className="mt-3 truncate text-lg font-semibold">{value}</p>
-        <p className="text-xs text-muted-foreground">{label}</p>
+        <div className="min-h-[82px]">
+          <Icon className={`h-5 w-5 ${color}`} />
+          <p className="mt-3 truncate text-lg font-semibold">{value}</p>
+          <p className="truncate text-xs text-muted-foreground">{label}</p>
+        </div>
       </CardContent>
     </Card>
   )

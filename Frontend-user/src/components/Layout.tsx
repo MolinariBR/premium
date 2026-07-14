@@ -13,11 +13,11 @@ function Layout({ children }: { children: ReactNode }) {
 
       <Sidebar />
 
-      <SidebarInset className="relative bg-transparent h-full overflow-hidden">
-        <header className="shrink-0 px-4 sm:px-6">
+      <SidebarInset className="relative h-full min-w-0 overflow-hidden bg-transparent">
+        <header className="shrink-0 px-3 sm:px-5 lg:px-6">
           <TopBar />
         </header>
-        <div className="flex-1 overflow-y-auto px-4 pb-8 sm:px-6 min-h-0">
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-8 sm:px-5 lg:px-6">
           {children}
         </div>
       </SidebarInset>

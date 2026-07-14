@@ -227,6 +227,33 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
 }
 
+function getFixtureCenter(fixture: WarehouseFixture) {
+  return {
+    x: fixture.x + fixture.w / 2,
+    y: fixture.y + fixture.h / 2,
+  }
+}
+
+function closestAisle(x: number) {
+  return [16, 47, 78].reduce((closest, aisle) => (Math.abs(aisle - x) < Math.abs(closest - x) ? aisle : closest), 16)
+}
+
+function buildWarehouseRoute(start: UserMapLocation, fixture: WarehouseFixture) {
+  const target = getFixtureCenter(fixture)
+  const startAisle = closestAisle(start.x)
+  const targetAisle = closestAisle(target.x)
+  const mainAisleY = 52
+
+  return [
+    `M ${start.x} ${start.y}`,
+    `L ${startAisle} ${start.y}`,
+    `L ${startAisle} ${mainAisleY}`,
+    `L ${targetAisle} ${mainAisleY}`,
+    `L ${targetAisle} ${target.y}`,
+    `L ${target.x} ${target.y}`,
+  ].join(' ')
+}
+
 function getFixturePositions(fixtures: WarehouseFixture[], fixture: WarehouseFixture, positionsList: StockPosition[]) {
   const zoneFixtures = fixtures.filter((item) => item.zoneId === fixture.zoneId && item.kind === fixture.kind)
   const fixtureIndex = Math.max(0, zoneFixtures.findIndex((item) => item.id === fixture.id))
@@ -248,7 +275,7 @@ function PositionBadge({ position, onSelect }: { position: StockPosition; onSele
           type="button"
           onClick={() => onSelect(position)}
           className={cn(
-            'group min-h-[86px] rounded-md border p-2 text-left transition-colors hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'group min-h-[86px] rounded-xl border p-2 text-left transition-colors hover:bg-background/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             meta.color,
           )}
         >
@@ -280,7 +307,7 @@ function PositionBadge({ position, onSelect }: { position: StockPosition; onSele
 
 function EmptyZoneSlot() {
   return (
-    <div className="min-h-[86px] rounded-md border border-dashed border-border/40 bg-background/20 p-2">
+    <div className="min-h-[86px] rounded-xl border border-dashed border-border/40 bg-background/20 p-2">
       <div className="h-2 w-16 rounded bg-muted/40" />
       <div className="mt-3 h-2 w-full rounded bg-muted/20" />
       <div className="mt-2 h-2 w-2/3 rounded bg-muted/20" />
@@ -330,10 +357,10 @@ function FixtureBlock({
         }
       }}
       className={cn(
-        'absolute overflow-hidden rounded-md border text-left shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        isRack ? 'border-border/60 bg-card/90 hover:bg-card' : 'border-primary/30 bg-primary/10 hover:bg-primary/15',
+        'absolute z-20 overflow-hidden rounded-lg border text-left shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        isRack ? 'border-border/60 bg-card/90 shadow-black/10 hover:bg-card' : 'border-primary/30 bg-primary/10 shadow-primary/10 hover:bg-primary/15',
         selected && 'ring-2 ring-primary',
-        highlighted && 'ring-2 ring-emerald-400',
+        highlighted && 'ring-2 ring-emerald-400 shadow-emerald-500/20',
         editMode && 'cursor-move',
       )}
       style={{
@@ -379,7 +406,7 @@ function FixtureBlock({
                   }
                 }}
                 className={cn(
-                  'min-h-2 rounded-sm border border-border/30',
+                  'min-h-2 rounded-sm border border-border/30 shadow-inner',
                   meta ? meta.dot : 'bg-background/60',
                   position && 'cursor-pointer',
                 )}
@@ -419,7 +446,7 @@ function FixtureEditor({
 
   return (
     <Card className="border-border/40 bg-card/80">
-      <CardHeader>
+      <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Edit3 className="h-4 w-4" />
           Editar estrutura
@@ -465,7 +492,7 @@ function FixtureEditor({
           <Button
             type="button"
             variant="outline"
-            className="gap-2 rounded-md"
+            className="h-9 gap-2 rounded-lg"
             onClick={() => update({ orientation: fixture.orientation === 'horizontal' ? 'vertical' : 'horizontal' })}
           >
             <RotateCw className="h-4 w-4" />
@@ -474,7 +501,7 @@ function FixtureEditor({
           <Button
             type="button"
             variant="outline"
-            className="gap-2 rounded-md"
+            className="h-9 gap-2 rounded-lg"
             onClick={() => update({ w: fixture.h, h: fixture.w, orientation: fixture.orientation === 'horizontal' ? 'vertical' : 'horizontal' })}
           >
             <Maximize2 className="h-4 w-4" />
@@ -549,6 +576,9 @@ function Estoque() {
   const selectedPositionFixtureId = selectedPosition
     ? fixtures.find((fixture) => getFixturePositions(fixtures, fixture, filteredPositions).some((position) => position.id === selectedPosition.id))?.id
     : undefined
+  const selectedPositionFixture = selectedPositionFixtureId ? fixtures.find((fixture) => fixture.id === selectedPositionFixtureId) : undefined
+  const warehouseRoutePath = selectedPositionFixture ? buildWarehouseRoute(userLocation, selectedPositionFixture) : undefined
+  const warehouseRouteTarget = selectedPositionFixture ? getFixtureCenter(selectedPositionFixture) : undefined
 
   const updateFixture = (fixture: WarehouseFixture) => {
     setFixtures((current) => current.map((item) => item.id === fixture.id ? fixture : item))
@@ -620,8 +650,8 @@ function Estoque() {
   return (
     <Layout>
       <TooltipProvider>
-        <div className="w-full min-w-0 space-y-6 animate-in fade-in duration-500">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="w-full min-w-0 space-y-5 animate-in fade-in duration-500">
+          <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
             <div className="min-w-0">
               <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
                 <Warehouse className="h-4 w-4" />
@@ -633,9 +663,9 @@ function Estoque() {
               </p>
             </div>
 
-            <div className="grid gap-2 sm:grid-cols-[220px_190px_260px]">
+            <div className="grid gap-2 md:grid-cols-[220px_190px_minmax(260px,1fr)] xl:min-w-[680px]">
               <Select value={selectedUnit} onValueChange={setSelectedUnit}>
-                <SelectTrigger className="bg-background/70">
+                <SelectTrigger className="h-10 bg-background/70">
                   <SelectValue placeholder="Unidade" />
                 </SelectTrigger>
                 <SelectContent>
@@ -647,7 +677,7 @@ function Estoque() {
               </Select>
 
               <Select value={selectedStatus} onValueChange={(value) => setSelectedStatus(value as StockStatus | 'todos')}>
-                <SelectTrigger className="bg-background/70">
+                <SelectTrigger className="h-10 bg-background/70">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -663,13 +693,13 @@ function Estoque() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Buscar SKU, produto, lote..."
-                  className="bg-background/70 pl-9"
+                  className="h-10 bg-background/70 pl-9"
                 />
               </div>
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
             {[
               { label: 'Endereços filtrados', value: totals.positions, icon: MapPin, tone: 'text-primary' },
               { label: 'Quantidade total', value: totals.quantity.toLocaleString('pt-BR'), icon: Boxes, tone: 'text-cyan-300' },
@@ -679,8 +709,8 @@ function Estoque() {
               { label: 'Bloqueados', value: totals.blocked, icon: ShieldAlert, tone: 'text-rose-300' },
               { label: 'Fora do estoque', value: totals.outside, icon: ArrowRightLeft, tone: 'text-violet-300' },
             ].map(({ label, value, icon: Icon, tone }) => (
-              <Card key={label} className="border-border/40 bg-card/80">
-                <CardContent className="p-4">
+              <Card key={label} className="h-full border-border/40 bg-card/80">
+                <CardContent className="h-full p-4">
                   <Icon className={cn('h-5 w-5', tone)} />
                   <div className="mt-3 truncate text-lg font-semibold">{value}</div>
                   <div className="text-xs text-muted-foreground">{label}</div>
@@ -689,8 +719,8 @@ function Estoque() {
             ))}
           </div>
 
-          <Tabs defaultValue="planta" className="space-y-5">
-            <TabsList className="mx-auto flex h-auto w-fit max-w-full justify-center gap-1 overflow-x-auto rounded-lg bg-card/70 p-1">
+          <Tabs defaultValue="planta" className="space-y-4">
+            <TabsList className="flex h-auto w-full max-w-full justify-start gap-1 overflow-x-auto rounded-lg bg-card/70 p-1 md:mx-auto md:w-fit md:justify-center">
               <TabsTrigger value="planta" className="gap-2 rounded-md px-3 text-xs">
                 <Warehouse className="h-3.5 w-3.5" />
                 Planta física
@@ -710,7 +740,7 @@ function Estoque() {
             </TabsList>
 
             <TabsContent value="planta" className="mt-0">
-              <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_360px]">
                 <Card className="overflow-hidden border-border/40 bg-card/80">
                   <CardHeader className="border-b border-border/40 pb-3">
                     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
@@ -724,13 +754,13 @@ function Estoque() {
                         <Button
                           type="button"
                           variant={editMode ? 'default' : 'outline'}
-                          className="gap-2 rounded-lg"
+                          className="h-10 gap-2 rounded-lg"
                           onClick={() => setEditMode((current) => !current)}
                         >
                           <Edit3 className="h-4 w-4" />
                           {editMode ? 'Editando' : 'Editar planta'}
                         </Button>
-                        <Button type="button" variant="outline" className="gap-2 rounded-lg" onClick={addRack}>
+                        <Button type="button" variant="outline" className="h-10 gap-2 rounded-lg" onClick={addRack}>
                           <Plus className="h-4 w-4" />
                           Novo rack
                         </Button>
@@ -739,29 +769,61 @@ function Estoque() {
                   </CardHeader>
                   <CardContent className="p-0">
                     <ScrollArea className="w-full">
-                      <div className="min-w-[1180px] p-4">
+                      <div className="min-w-[1080px] p-4">
                         <div
                           ref={mapRef}
                           onPointerMove={moveDraggedFixture}
                           onPointerUp={stopDragging}
                           onPointerLeave={stopDragging}
-                          className="relative h-[700px] overflow-hidden rounded-xl border border-border/40 bg-background/35"
+                          className="relative isolate h-[680px] overflow-hidden rounded-xl border border-border/40 bg-background/35"
                           style={{
                             backgroundImage:
                               'linear-gradient(hsl(var(--border) / 0.35) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--border) / 0.35) 1px, transparent 1px)',
                             backgroundSize: '28px 28px',
                           }}
                         >
-                          <div className="absolute left-[16%] top-0 h-full w-px bg-primary/20" />
-                          <div className="absolute left-[47%] top-0 h-full w-px bg-primary/20" />
-                          <div className="absolute left-[78%] top-0 h-full w-px bg-primary/20" />
-                          <div className="absolute left-0 top-[52%] h-px w-full bg-primary/20" />
-                          <div className="absolute left-4 top-4 rounded-md border border-border/40 bg-card/90 px-3 py-2 text-xs text-muted-foreground">
+                          <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_20%_10%,hsl(var(--primary)/0.10),transparent_28%),radial-gradient(circle_at_85%_82%,hsl(var(--primary)/0.08),transparent_30%)]" />
+                          <div className="pointer-events-none absolute inset-y-0 left-[16%] z-0 w-[2.8%] -translate-x-1/2 rounded-full bg-primary/10 ring-1 ring-primary/15" />
+                          <div className="pointer-events-none absolute inset-y-0 left-[47%] z-0 w-[2.8%] -translate-x-1/2 rounded-full bg-primary/10 ring-1 ring-primary/15" />
+                          <div className="pointer-events-none absolute inset-y-0 left-[78%] z-0 w-[2.8%] -translate-x-1/2 rounded-full bg-primary/10 ring-1 ring-primary/15" />
+                          <div className="pointer-events-none absolute left-0 top-[52%] z-0 h-[4%] w-full -translate-y-1/2 rounded-full bg-primary/10 ring-1 ring-primary/15" />
+
+                          <div className="pointer-events-none absolute left-[16%] top-3 z-10 -translate-x-1/2 rounded-md border border-primary/20 bg-card/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-primary">
+                            Rua A
+                          </div>
+                          <div className="pointer-events-none absolute left-[47%] top-3 z-10 -translate-x-1/2 rounded-md border border-primary/20 bg-card/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-primary">
+                            Rua B
+                          </div>
+                          <div className="pointer-events-none absolute left-[78%] top-3 z-10 -translate-x-1/2 rounded-md border border-primary/20 bg-card/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-primary">
+                            Rua C
+                          </div>
+                          <div className="pointer-events-none absolute right-4 top-[52%] z-10 -translate-y-1/2 rounded-md border border-primary/20 bg-card/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide text-primary">
+                            Corredor principal
+                          </div>
+
+                          <div className="absolute left-4 top-4 z-20 rounded-md border border-border/40 bg-card/90 px-3 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur">
                             Entrada / recebimento
                           </div>
-                          <div className="absolute bottom-4 right-4 rounded-md border border-border/40 bg-card/90 px-3 py-2 text-xs text-muted-foreground">
+                          <div className="absolute bottom-4 right-4 z-20 rounded-md border border-border/40 bg-card/90 px-3 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur">
                             Saída / expedição
                           </div>
+
+                          {warehouseRoutePath && warehouseRouteTarget && (
+                            <svg className="pointer-events-none absolute inset-0 z-10 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                              <path
+                                d={warehouseRoutePath}
+                                fill="none"
+                                stroke="hsl(var(--primary))"
+                                strokeDasharray="1.8 1.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth="0.75"
+                                vectorEffect="non-scaling-stroke"
+                              />
+                              <circle cx={userLocation.x} cy={userLocation.y} r="0.9" fill="hsl(var(--primary))" />
+                              <circle cx={warehouseRouteTarget.x} cy={warehouseRouteTarget.y} r="1.1" fill="rgb(52 211 153)" />
+                            </svg>
+                          )}
 
                           <button
                             type="button"
@@ -816,6 +878,12 @@ function Estoque() {
                               }}
                             />
                           ))}
+
+                          <div className="absolute bottom-4 left-4 z-30 flex flex-wrap gap-2 rounded-xl border border-border/40 bg-card/90 p-2 text-[11px] text-muted-foreground shadow-sm backdrop-blur">
+                            <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-primary/20 ring-1 ring-primary/20" /> Rua/corredor</span>
+                            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-400" /> Destino</span>
+                            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-sky-300" /> Usuário</span>
+                          </div>
                         </div>
                       </div>
                       <ScrollBar orientation="horizontal" />
@@ -823,7 +891,7 @@ function Estoque() {
                   </CardContent>
                 </Card>
 
-                <div className="space-y-5">
+                <div className="space-y-4 xl:sticky xl:top-4 xl:self-start">
                   <FixtureEditor fixture={selectedFixture} onChange={updateFixture} />
 
                   <Card className="border-border/40 bg-card/80">
@@ -836,21 +904,21 @@ function Estoque() {
                     <CardContent className="space-y-3">
                       {selectedFixture ? (
                         <>
-                          <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                          <div className="rounded-xl border border-border/40 bg-background/55 p-3">
                             <div className="text-xs text-muted-foreground">Setor</div>
                             <div className="mt-1 text-sm font-semibold">{selectedFixtureZone?.name || selectedFixture.zoneId}</div>
                           </div>
                           <div className="grid grid-cols-2 gap-2">
-                            <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                            <div className="rounded-xl border border-border/40 bg-background/55 p-3">
                               <div className="text-xs text-muted-foreground">Tipo</div>
                               <div className="mt-1 text-sm font-semibold">{selectedFixture.kind}</div>
                             </div>
-                            <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                            <div className="rounded-xl border border-border/40 bg-background/55 p-3">
                               <div className="text-xs text-muted-foreground">Orientação</div>
                               <div className="mt-1 text-sm font-semibold">{selectedFixture.orientation}</div>
                             </div>
                           </div>
-                          <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                          <div className="rounded-xl border border-border/40 bg-background/55 p-3">
                             <div className="mb-2 flex items-center justify-between text-sm">
                               <span className="text-muted-foreground">Endereços ocupados</span>
                               <span className="font-semibold">
@@ -887,7 +955,7 @@ function Estoque() {
                             key={position.id}
                             onClick={() => setSelectedPosition(position)}
                             className={cn(
-                              'w-full rounded-lg border p-3 text-left transition-colors hover:bg-background',
+                              'w-full rounded-xl border p-3 text-left transition-colors hover:bg-background',
                               selectedPosition?.id === position.id ? 'border-primary bg-primary/10' : 'border-border/40 bg-background/55',
                             )}
                           >
@@ -907,7 +975,7 @@ function Estoque() {
                           </button>
                         )
                       }) : (
-                        <div className="rounded-lg border border-dashed border-border/50 bg-background/30 p-4 text-sm text-muted-foreground">
+                        <div className="rounded-xl border border-dashed border-border/50 bg-background/30 p-4 text-sm text-muted-foreground">
                           Este rack não possui mercadorias no filtro atual.
                         </div>
                       )}
@@ -925,7 +993,7 @@ function Estoque() {
                       <p>
                         Nesta fase, a planta é editável apenas no frontend. Com backend, essa estrutura deve virar cadastro de layout físico por unidade.
                       </p>
-                      <div className="rounded-lg border border-border/40 bg-background/55 p-3">
+                      <div className="rounded-xl border border-border/40 bg-background/55 p-3">
                         Unidade → Setor → Rack/Área → Nível → Coluna → Posição
                       </div>
                     </CardContent>
@@ -935,7 +1003,7 @@ function Estoque() {
             </TabsContent>
 
             <TabsContent value="mapa" className="mt-0">
-              <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+              <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
                 <Card className="overflow-hidden border-border/40 bg-card/80">
                   <CardHeader className="border-b border-border/40 pb-3">
                     <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -955,8 +1023,8 @@ function Estoque() {
                   </CardHeader>
                   <CardContent className="p-0">
                     <ScrollArea className="w-full">
-                      <div className="min-w-[1120px] p-4">
-                        <div className="grid h-[720px] grid-cols-11 grid-rows-7 gap-3 rounded-xl border border-border/40 bg-background/35 p-3">
+                      <div className="min-w-[1080px] p-4">
+                        <div className="grid h-[700px] grid-cols-11 grid-rows-7 gap-3 rounded-xl border border-border/40 bg-background/35 p-3">
                           {zones.map((zone) => {
                             const zonePositions = filteredPositions.filter((position) => position.zoneId === zone.id)
 
@@ -964,7 +1032,7 @@ function Estoque() {
                               <section
                                 key={zone.id}
                                 className={cn(
-                                  'min-h-0 rounded-lg border p-3',
+                                  'min-h-0 rounded-xl border p-3',
                                   zone.kind === 'inside'
                                     ? 'border-border/50 bg-card/70'
                                     : 'border-primary/30 bg-primary/5',
@@ -997,13 +1065,13 @@ function Estoque() {
                   </CardContent>
                 </Card>
 
-                <div className="space-y-5">
+                <div className="space-y-4 xl:sticky xl:top-4 xl:self-start">
                   <Card className="border-border/40 bg-card/80">
                     <CardHeader>
                       <CardTitle className="text-base">Resumo do mapa</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
-                      <div className="rounded-lg border border-border/40 bg-background/55 p-4">
+                      <div className="rounded-xl border border-border/40 bg-background/55 p-4">
                         <div className="mb-2 flex items-center justify-between">
                           <span className="text-sm text-muted-foreground">Ocupação filtrada</span>
                           <span className="text-sm font-semibold">{totals.occupancy}%</span>
@@ -1020,7 +1088,7 @@ function Estoque() {
                               type="button"
                               key={position.id}
                               onClick={() => setSelectedPosition(position)}
-                              className="rounded-lg border border-border/40 bg-background/55 p-3 text-left transition-colors hover:bg-background"
+                              className="rounded-xl border border-border/40 bg-background/55 p-3 text-left transition-colors hover:bg-background"
                             >
                               <div className="flex items-center justify-between gap-3">
                                 <div className="min-w-0">
@@ -1042,7 +1110,7 @@ function Estoque() {
                     </CardHeader>
                     <CardContent className="space-y-3">
                       {zones.filter((zone) => zone.kind === 'outside').map((zone) => (
-                        <div key={zone.id} className="flex items-center justify-between rounded-lg border border-primary/20 bg-primary/5 px-3 py-2">
+                        <div key={zone.id} className="flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5">
                           <div>
                             <div className="text-sm font-medium">{zone.name}</div>
                             <div className="text-xs text-muted-foreground">{zone.description}</div>
@@ -1063,7 +1131,7 @@ function Estoque() {
                 <CardHeader>
                   <CardTitle className="text-base">Endereços encontrados</CardTitle>
                 </CardHeader>
-                <CardContent className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <CardContent className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
                   {filteredPositions.map((position) => {
                     const meta = statusMeta[position.status]
 
@@ -1072,7 +1140,7 @@ function Estoque() {
                         type="button"
                         key={position.id}
                         onClick={() => setSelectedPosition(position)}
-                        className="rounded-lg border border-border/40 bg-background/55 p-4 text-left transition-colors hover:bg-background"
+                        className="rounded-xl border border-border/40 bg-background/55 p-4 text-left transition-colors hover:bg-background"
                       >
                         <div className="mb-3 flex items-start justify-between gap-3">
                           <div className="min-w-0">
@@ -1082,15 +1150,15 @@ function Estoque() {
                           <Badge variant="outline" className={cn('rounded-md border', meta.color)}>{meta.label}</Badge>
                         </div>
                         <div className="grid grid-cols-3 gap-2 text-xs">
-                          <div className="rounded-md bg-card/80 p-2">
+                          <div className="rounded-lg bg-card/80 p-2">
                             <div className="text-muted-foreground">Qtd.</div>
                             <div className="mt-1 font-semibold">{position.quantity}</div>
                           </div>
-                          <div className="rounded-md bg-card/80 p-2">
+                          <div className="rounded-lg bg-card/80 p-2">
                             <div className="text-muted-foreground">Mín.</div>
                             <div className="mt-1 font-semibold">{position.minStock}</div>
                           </div>
-                          <div className="rounded-md bg-card/80 p-2">
+                          <div className="rounded-lg bg-card/80 p-2">
                             <div className="text-muted-foreground">Reserva</div>
                             <div className="mt-1 font-semibold">{position.reserved}</div>
                           </div>
@@ -1103,16 +1171,16 @@ function Estoque() {
             </TabsContent>
 
             <TabsContent value="alertas" className="mt-0">
-              <div className="grid gap-4 lg:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
                 {criticalPositions.map((position) => {
                   const meta = statusMeta[position.status]
                   const StatusIcon = meta.icon
 
                   return (
-                    <Card key={position.id} className="border-border/40 bg-card/80">
-                      <CardContent className="p-5">
+                    <Card key={position.id} className="h-full border-border/40 bg-card/80">
+                      <CardContent className="flex h-full flex-col p-5">
                         <div className="mb-4 flex items-start justify-between gap-3">
-                        <StatusIcon className={cn('h-5 w-5', meta.iconColor)} />
+                          <StatusIcon className={cn('h-5 w-5', meta.iconColor)} />
                           <Badge variant="outline" className={cn('rounded-md border', meta.color)}>{meta.label}</Badge>
                         </div>
                         <div className="text-base font-semibold">{position.product}</div>
@@ -1136,7 +1204,7 @@ function Estoque() {
                             <div className="font-semibold">{position.owner}</div>
                           </div>
                         </div>
-                        <Button variant="outline" className="mt-4 w-full rounded-lg" onClick={() => setSelectedPosition(position)}>
+                        <Button variant="outline" className="mt-auto w-full rounded-lg" onClick={() => setSelectedPosition(position)}>
                           Abrir endereço
                         </Button>
                       </CardContent>
@@ -1148,17 +1216,19 @@ function Estoque() {
           </Tabs>
 
           <Sheet open={Boolean(selectedPosition)} onOpenChange={(open) => !open && setSelectedPosition(null)}>
-            <SheetContent className="w-full overflow-y-auto border-border bg-background sm:max-w-xl">
+            <SheetContent className="w-full overflow-y-auto border-border bg-background p-0 sm:max-w-2xl">
               {selectedPosition && (
                 <>
-                  <SheetHeader>
-                    <SheetTitle>{selectedPosition.product}</SheetTitle>
-                    <SheetDescription>
-                      {selectedPosition.address} • {selectedPosition.sku} • {selectedUnitName}
-                    </SheetDescription>
-                  </SheetHeader>
+                  <div className="border-b border-border/40 p-5">
+                    <SheetHeader>
+                      <SheetTitle>{selectedPosition.product}</SheetTitle>
+                      <SheetDescription>
+                        {selectedPosition.address} • {selectedPosition.sku} • {selectedUnitName}
+                      </SheetDescription>
+                    </SheetHeader>
+                  </div>
 
-                  <div className="mt-6 space-y-5">
+                  <div className="space-y-5 p-5">
                     <div className="rounded-xl border border-border/40 bg-card/80 p-4">
                       <div className="mb-4 flex items-start justify-between gap-3">
                         <div>
@@ -1176,15 +1246,15 @@ function Estoque() {
                         </div>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-3">
-                        <div className="rounded-lg bg-background/55 p-3">
+                        <div className="rounded-xl bg-background/55 p-3">
                           <div className="text-xs text-muted-foreground">Quantidade</div>
                           <div className="mt-1 text-xl font-semibold">{selectedPosition.quantity}</div>
                         </div>
-                        <div className="rounded-lg bg-background/55 p-3">
+                        <div className="rounded-xl bg-background/55 p-3">
                           <div className="text-xs text-muted-foreground">Mínimo</div>
                           <div className="mt-1 text-xl font-semibold">{selectedPosition.minStock}</div>
                         </div>
-                        <div className="rounded-lg bg-background/55 p-3">
+                        <div className="rounded-xl bg-background/55 p-3">
                           <div className="text-xs text-muted-foreground">Reservado</div>
                           <div className="mt-1 text-xl font-semibold">{selectedPosition.reserved}</div>
                         </div>
@@ -1207,7 +1277,7 @@ function Estoque() {
                         ['Capacidade', `${selectedPosition.capacity} un`],
                         ['Responsável', selectedPosition.owner],
                       ].map(([label, value]) => (
-                        <div key={label} className="rounded-lg border border-border/40 bg-card/70 p-3">
+                        <div key={label} className="rounded-xl border border-border/40 bg-card/70 p-3">
                           <div className="text-xs text-muted-foreground">{label}</div>
                           <div className="mt-1 text-sm font-semibold">{value}</div>
                         </div>

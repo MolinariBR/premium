@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useHead } from '@unhead/react'
 import {
-  ArrowLeft,
   ArrowRight,
   Boxes,
   CheckCircle2,
@@ -19,8 +18,7 @@ import {
 
 import Layout from '@/components/Layout'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area'
 import {
@@ -94,6 +92,7 @@ const initialOrders: LogisticsOrder[] = [
 ]
 
 const tabs = [{ id: 'todos', label: 'Todos' }, ...flowTypes.map(({ id, label }) => ({ id, label }))]
+const kanbanGridClass = 'grid-cols-[repeat(6,minmax(250px,1fr))]'
 
 function getFlow(flowId: FlowId) {
   return flowTypes.find((flow) => flow.id === flowId) || flowTypes[0]
@@ -113,12 +112,24 @@ function clampStatus(index: number) {
   return Math.max(0, Math.min(columns.length - 1, index))
 }
 
+function getPointerColumnIndex(event: React.PointerEvent<HTMLElement>) {
+  const target = document.elementFromPoint(event.clientX, event.clientY)
+  const column = target?.closest<HTMLElement>('[data-kanban-column]')
+  const rawIndex = column?.dataset.kanbanColumn
+  const nextIndex = rawIndex ? Number(rawIndex) : Number.NaN
+
+  return Number.isFinite(nextIndex) ? clampStatus(nextIndex) : undefined
+}
+
 function Logistica() {
   useHead({ title: 'Logística - Frontend Grupo Empresarial' })
 
   const [orders, setOrders] = useState(initialOrders)
   const [activeFlow, setActiveFlow] = useState('todos')
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
+  const [draggingOrderId, setDraggingOrderId] = useState<string | null>(null)
+  const [dragOverColumn, setDragOverColumn] = useState<number | null>(null)
+  const longPressTimer = useRef<number | null>(null)
 
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
@@ -138,50 +149,87 @@ function Logistica() {
     }
   }, [orders])
 
-  const moveOrder = (orderId: string, direction: -1 | 1) => {
+  const moveOrderToColumn = (orderId: string, statusIndex: number) => {
     setOrders((current) => current.map((order) => (
       order.id === orderId
-        ? { ...order, statusIndex: clampStatus(order.statusIndex + direction) }
+        ? { ...order, statusIndex: clampStatus(statusIndex) }
         : order
     )))
   }
 
+  const clearLongPressTimer = () => {
+    if (longPressTimer.current) {
+      window.clearTimeout(longPressTimer.current)
+      longPressTimer.current = null
+    }
+  }
+
+  const startCardPress = (orderId: string) => {
+    clearLongPressTimer()
+    longPressTimer.current = window.setTimeout(() => {
+      setDraggingOrderId(orderId)
+    }, 240)
+  }
+
+  const finishCardGesture = (event: React.PointerEvent<HTMLElement>) => {
+    clearLongPressTimer()
+
+    if (!draggingOrderId) return
+    const nextIndex = getPointerColumnIndex(event)
+    if (nextIndex !== undefined) moveOrderToColumn(draggingOrderId, nextIndex)
+    setDraggingOrderId(null)
+    setDragOverColumn(null)
+  }
+
   return (
     <Layout>
-      <div className="w-full min-w-0 space-y-6 animate-in fade-in duration-500">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Card className="border-border/40 bg-card/80">
-            <div className="p-4">
+      <div className="w-full min-w-0 space-y-5 animate-in fade-in duration-500">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
+          <div className="min-w-0">
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+              <Truck className="h-4 w-4" />
+              Kanban operacional
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight">Logística</h1>
+            <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
+              Acompanhe retirada, despacho, transferência e execução de serviços por etapa.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Card className="h-full border-border/40 bg-card/80">
+            <CardContent className="h-full p-4">
               <ClipboardList className="h-5 w-5 text-primary" />
               <p className="mt-3 truncate text-lg font-semibold">{totals.active}</p>
               <p className="text-xs text-muted-foreground">Ativos</p>
-            </div>
+            </CardContent>
           </Card>
-          <Card className="border-border/40 bg-card/80">
-            <div className="p-4">
+          <Card className="h-full border-border/40 bg-card/80">
+            <CardContent className="h-full p-4">
               <PackageSearch className="h-5 w-5 text-cyan-400" />
               <p className="mt-3 truncate text-lg font-semibold">{totals.separation}</p>
               <p className="text-xs text-muted-foreground">Separação</p>
-            </div>
+            </CardContent>
           </Card>
-          <Card className="border-border/40 bg-card/80">
-            <div className="p-4">
+          <Card className="h-full border-border/40 bg-card/80">
+            <CardContent className="h-full p-4">
               <PackageCheck className="h-5 w-5 text-emerald-400" />
               <p className="mt-3 truncate text-lg font-semibold">{totals.ready}</p>
               <p className="text-xs text-muted-foreground">Prontos</p>
-            </div>
+            </CardContent>
           </Card>
-          <Card className="border-border/40 bg-card/80">
-            <div className="p-4">
+          <Card className="h-full border-border/40 bg-card/80">
+            <CardContent className="h-full p-4">
               <Clock3 className="h-5 w-5 text-red-300" />
               <p className="mt-3 truncate text-lg font-semibold">{totals.critical}</p>
               <p className="text-xs text-muted-foreground">Críticos</p>
-            </div>
+            </CardContent>
           </Card>
         </div>
 
         <Tabs value={activeFlow} onValueChange={setActiveFlow} className="w-full">
-          <TabsList className="mx-auto flex h-auto w-fit max-w-full justify-center gap-1 overflow-x-auto rounded-lg bg-card/70 p-1">
+          <TabsList className="flex h-auto w-full max-w-full justify-start gap-1 overflow-x-auto rounded-lg bg-card/70 p-1 md:mx-auto md:w-fit md:justify-center">
             {tabs.map((tab) => (
               <TabsTrigger key={tab.id} value={tab.id} className="shrink-0 rounded-md px-3 text-xs">
                 {tab.label}
@@ -190,15 +238,35 @@ function Logistica() {
           </TabsList>
         </Tabs>
 
-        <ScrollArea className="w-full pb-4">
-          <div className="grid min-w-[1180px] grid-cols-6 gap-3">
+        <ScrollArea className="w-full rounded-2xl border border-border/30 bg-card/30 p-3">
+          <div
+            className={`grid min-w-[1540px] gap-4 ${kanbanGridClass}`}
+            onPointerMove={(event) => {
+              if (!draggingOrderId) return
+              setDragOverColumn(getPointerColumnIndex(event) ?? null)
+            }}
+            onPointerUp={finishCardGesture}
+            onPointerCancel={() => {
+              clearLongPressTimer()
+              setDraggingOrderId(null)
+              setDragOverColumn(null)
+            }}
+          >
             {columns.map((column, columnIndex) => {
               const ColumnIcon = column.icon
               const columnOrders = filteredOrders.filter((order) => order.statusIndex === columnIndex)
 
               return (
-                <div key={column.id} className="flex min-h-[560px] flex-col rounded-lg border border-border/40 bg-card/45">
-                  <div className="flex items-center justify-between border-b border-border/40 p-3">
+                <div
+                  key={column.id}
+                  data-kanban-column={columnIndex}
+                  className={`flex min-h-[640px] flex-col rounded-2xl border bg-card/55 transition-colors ${
+                    draggingOrderId && dragOverColumn === columnIndex
+                      ? 'border-primary/60 bg-primary/10'
+                      : 'border-border/40'
+                  }`}
+                >
+                  <div className="flex min-h-[74px] items-start justify-between gap-3 border-b border-border/40 p-4">
                     <div className="flex min-w-0 items-center gap-2">
                       <ColumnIcon className="h-4 w-4 text-muted-foreground" />
                       <span className="truncate text-sm font-semibold">{column.label}</span>
@@ -206,90 +274,88 @@ function Logistica() {
                     <Badge variant="secondary" className="rounded-md px-2">{columnOrders.length}</Badge>
                   </div>
 
-                  <div className="flex flex-1 flex-col gap-2 p-2">
+                  <div className="flex flex-1 flex-col gap-3 p-3">
                     {columnOrders.map((order) => {
                       const flow = getFlow(order.flowId)
                       const FlowIcon = flow.icon
                       const progress = Math.round(((order.statusIndex + 1) / columns.length) * 100)
 
                       return (
-                        <Card key={order.id} className="rounded-lg border-border/50 bg-background/80 p-3 shadow-sm transition-colors hover:bg-background">
-                          <button
-                            type="button"
-                            className="block w-full text-left"
-                            onClick={() => setSelectedOrderId(order.id)}
-                          >
-                            <div className="mb-3 flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-semibold">{order.id}</span>
-                                  <Badge variant="outline" className={`rounded-md border px-2 ${getPriorityClass(order.priority)}`}>
-                                    {order.priority}
-                                  </Badge>
-                                </div>
-                                <p className="mt-1 truncate text-xs text-muted-foreground">{order.customer}</p>
+                        <Card
+                          key={order.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`${order.id}, ${order.customer}. Pressione e arraste para mover. Dê dois cliques para abrir detalhes.`}
+                          className={`min-h-[218px] touch-none select-none rounded-xl border-border/50 bg-background/80 p-4 text-left shadow-sm transition-all hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            draggingOrderId === order.id ? 'scale-[0.98] border-primary/60 bg-primary/10 opacity-80 shadow-lg shadow-primary/10' : ''
+                          }`}
+                          onDoubleClick={() => setSelectedOrderId(order.id)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') setSelectedOrderId(order.id)
+                          }}
+                          onPointerDown={() => startCardPress(order.id)}
+                          onPointerMove={(event) => {
+                            if (!draggingOrderId) return
+                            setDragOverColumn(getPointerColumnIndex(event) ?? null)
+                          }}
+                          onPointerUp={finishCardGesture}
+                          onPointerLeave={() => {
+                            if (!draggingOrderId) clearLongPressTimer()
+                          }}
+                          onPointerCancel={() => {
+                            clearLongPressTimer()
+                            setDraggingOrderId(null)
+                            setDragOverColumn(null)
+                          }}
+                        >
+                          <div className="mb-3 flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-sm font-semibold leading-5">{order.id}</span>
+                                <Badge variant="outline" className={`rounded-md border px-2 ${getPriorityClass(order.priority)}`}>
+                                  {order.priority}
+                                </Badge>
                               </div>
-                              <FlowIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                              <p className="mt-1 truncate text-xs text-muted-foreground">{order.customer}</p>
                             </div>
+                            <FlowIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          </div>
 
-                            <p className="line-clamp-2 min-h-[40px] text-sm leading-5">{order.summary}</p>
+                          <p className="line-clamp-2 min-h-[42px] text-sm leading-5">{order.summary}</p>
 
-                            <div className="mt-3 flex flex-wrap gap-1.5">
-                              <Badge variant="outline" className={`rounded-md border ${flow.color}`}>
-                                {flow.short}
-                              </Badge>
-                              <Badge variant="secondary" className="rounded-md">
-                                {statusLabels[order.flowId][order.statusIndex]}
-                              </Badge>
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            <Badge variant="outline" className={`rounded-md border ${flow.color}`}>
+                              {flow.short}
+                            </Badge>
+                            <Badge variant="secondary" className="rounded-md">
+                              {statusLabels[order.flowId][order.statusIndex]}
+                            </Badge>
+                          </div>
+
+                          <div className="mt-3 space-y-2">
+                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                              <span>{order.items} itens</span>
+                              <span>{formatCurrency(order.amount)}</span>
                             </div>
+                            <Progress value={progress} className="h-1.5 bg-secondary" indicatorClassName="bg-primary" />
+                          </div>
 
-                            <div className="mt-3 space-y-2">
-                              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                                <span>{order.items} itens</span>
-                                <span>{formatCurrency(order.amount)}</span>
-                              </div>
-                              <Progress value={progress} className="h-1.5 bg-secondary" indicatorClassName="bg-primary" />
-                            </div>
-
-                            <div className="mt-3 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                              <span className="inline-flex min-w-0 items-center gap-1">
-                                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                                <span className="truncate">{getUnitName(order.unitId)}</span>
-                              </span>
-                              <span className="inline-flex items-center gap-1">
-                                <Clock3 className="h-3.5 w-3.5" />
-                                {order.age}
-                              </span>
-                            </div>
-                          </button>
-
-                          <div className="mt-3 flex gap-2 border-t border-border/40 pt-3">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 flex-1 rounded-md px-2"
-                              disabled={order.statusIndex === 0}
-                              onClick={() => moveOrder(order.id, -1)}
-                            >
-                              <ArrowLeft className="h-3.5 w-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              className="h-8 flex-1 rounded-md px-2"
-                              disabled={order.statusIndex === columns.length - 1}
-                              onClick={() => moveOrder(order.id, 1)}
-                            >
-                              <ArrowRight className="h-3.5 w-3.5" />
-                            </Button>
+                          <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+                            <span className="inline-flex min-w-0 items-center gap-1">
+                              <MapPin className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">{getUnitName(order.unitId)}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <Clock3 className="h-3.5 w-3.5" />
+                              {order.age}
+                            </span>
                           </div>
                         </Card>
                       )
                     })}
 
                     {columnOrders.length === 0 && (
-                      <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/50 p-4 text-center text-xs text-muted-foreground">
+                      <div className="flex flex-1 items-center justify-center rounded-xl border border-dashed border-border/50 bg-background/20 p-4 text-center text-xs text-muted-foreground">
                         Nenhum pedido nesta etapa.
                       </div>
                     )}
@@ -303,42 +369,44 @@ function Logistica() {
       </div>
 
       <Sheet open={Boolean(selectedOrder)} onOpenChange={(open) => !open && setSelectedOrderId(null)}>
-        <SheetContent className="w-full overflow-y-auto border-border bg-background sm:max-w-xl">
+        <SheetContent className="w-full overflow-y-auto border-border bg-background p-0 sm:max-w-3xl">
           {selectedOrder && (
             <>
-              <SheetHeader>
-                <SheetTitle className="flex items-center gap-2">
-                  {selectedOrder.id}
-                  <Badge variant="outline" className={`rounded-md border px-2 ${getPriorityClass(selectedOrder.priority)}`}>
-                    {selectedOrder.priority}
-                  </Badge>
-                </SheetTitle>
-                <SheetDescription>
-                  {getFlow(selectedOrder.flowId).label} em {getUnitName(selectedOrder.unitId)}
-                </SheetDescription>
-              </SheetHeader>
+              <div className="border-b border-border/40 p-5">
+                <SheetHeader>
+                  <SheetTitle className="flex flex-wrap items-center gap-2">
+                    {selectedOrder.id}
+                    <Badge variant="outline" className={`rounded-md border px-2 ${getPriorityClass(selectedOrder.priority)}`}>
+                      {selectedOrder.priority}
+                    </Badge>
+                  </SheetTitle>
+                  <SheetDescription>
+                    {getFlow(selectedOrder.flowId).label} em {getUnitName(selectedOrder.unitId)}
+                  </SheetDescription>
+                </SheetHeader>
+              </div>
 
-              <div className="mt-6 space-y-6">
+              <div className="space-y-5 p-5">
                 <div>
                   <div className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Resumo</div>
-                  <div className="rounded-lg border border-border/40 bg-card/70 p-4">
+                  <div className="rounded-xl border border-border/40 bg-card/70 p-4">
                     <div className="text-sm font-medium">{selectedOrder.customer}</div>
                     <p className="mt-2 text-sm text-muted-foreground">{selectedOrder.summary}</p>
                     {selectedOrder.destination && (
                       <p className="mt-2 text-sm text-muted-foreground">Destino: {selectedOrder.destination}</p>
                     )}
-                    <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
-                      <div>
+                    <div className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
+                      <div className="rounded-lg bg-background/55 p-2.5">
                         <div className="text-xs text-muted-foreground">Itens</div>
                         <div className="font-semibold">{selectedOrder.items}</div>
                       </div>
-                      <div>
+                      <div className="rounded-lg bg-background/55 p-2.5">
                         <div className="text-xs text-muted-foreground">Valor</div>
                         <div className="font-semibold">{formatCurrency(selectedOrder.amount)}</div>
                       </div>
-                      <div>
+                      <div className="rounded-lg bg-background/55 p-2.5">
                         <div className="text-xs text-muted-foreground">Responsável</div>
-                        <div className="font-semibold">{selectedOrder.owner}</div>
+                        <div className="truncate font-semibold">{selectedOrder.owner}</div>
                       </div>
                     </div>
                   </div>
@@ -353,7 +421,7 @@ function Logistica() {
                       const label = statusLabels[selectedOrder.flowId][index]
 
                       return (
-                        <div key={column.id} className="flex gap-3">
+                        <div key={column.id} className="flex gap-3 rounded-xl border border-border/30 bg-card/60 p-3">
                           <div className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs ${
                             done
                               ? 'border-emerald-400 bg-emerald-400 text-background'
@@ -371,28 +439,6 @@ function Logistica() {
                       )
                     })}
                   </div>
-                </div>
-
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="flex-1 rounded-lg"
-                    disabled={selectedOrder.statusIndex === 0}
-                    onClick={() => moveOrder(selectedOrder.id, -1)}
-                  >
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Voltar
-                  </Button>
-                  <Button
-                    type="button"
-                    className="flex-1 rounded-lg"
-                    disabled={selectedOrder.statusIndex === columns.length - 1}
-                    onClick={() => moveOrder(selectedOrder.id, 1)}
-                  >
-                    Avançar
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
                 </div>
               </div>
             </>

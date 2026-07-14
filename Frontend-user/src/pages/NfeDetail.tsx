@@ -8,11 +8,12 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { getInvoice, formatCurrency, formatChave } from '@/data/invoices'
+import { getInvoice, formatCurrency, formatChave, type InvoiceData } from '@/data/invoices'
 import {
   FileText, Share2, Printer, FileDown, Building2, User, Package,
   Banknote, Percent, Truck, CreditCard, Clock, Paperclip, Search,
   Receipt, Landmark, Info, ShieldCheck, Fingerprint, Copy, Download, Eye,
+  ArrowLeft,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -20,6 +21,7 @@ const statusColors: Record<string, string> = {
   Autorizada: 'bg-emerald-500/15 text-emerald-300',
   Cancelada: 'bg-rose-500/15 text-rose-300',
   Pendente: 'bg-amber-500/15 text-amber-300',
+  Rejeitada: 'bg-red-500/15 text-red-300',
   Denegada: 'bg-rose-500/15 text-rose-300',
 }
 
@@ -30,11 +32,19 @@ const timelineDotColors: Record<string, string> = {
   danger: 'border-rose-500 bg-rose-500/20',
 }
 
-function NfeDetail() {
-  const invoice = getInvoice()
+function NfeDetail({
+  invoice: selectedInvoice,
+  embedded = false,
+  onBack,
+}: {
+  invoice?: InvoiceData
+  embedded?: boolean
+  onBack?: () => void
+}) {
+  const invoice = selectedInvoice ?? getInvoice()
   const [query, setQuery] = useState('')
 
-  useHead({ title: `NFe ${invoice.numero} - Frontend Grupo Empresarial` })
+  useHead({ title: `NFe ${invoice.numero} - Premium Lub` })
 
   const handleCopyChave = async () => {
     try {
@@ -56,9 +66,15 @@ function NfeDetail() {
       item.descricao.toLowerCase().includes(query.toLowerCase()),
   )
 
-  return (
-    <Layout>
+  const content = (
       <div className="w-full min-w-0 space-y-5">
+        {onBack && (
+          <Button variant="outline" size="sm" className="gap-2" onClick={onBack}>
+            <ArrowLeft className="h-4 w-4" />
+            Voltar para notas
+          </Button>
+        )}
+
         <Card className="border-border/40 bg-card/80 p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-start gap-4">
@@ -668,8 +684,11 @@ function NfeDetail() {
           </TabsContent>
         </Tabs>
       </div>
-    </Layout>
   )
+
+  if (embedded) return content
+
+  return <Layout>{content}</Layout>
 }
 
 export default NfeDetail
