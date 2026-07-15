@@ -2,13 +2,20 @@ import { useCart } from '@/context/CartContext'
 import { formatBRL } from '@/lib/format'
 import { AnimatePresence, motion } from 'framer-motion'
 import {Minus, Plus, ShoppingBag, Trash2, X} from 'lucide-react'
-import toast from 'react-hot-toast'
 
 export default function CartDrawer() {
   const { items, isOpen, closeCart, updateQuantity, removeItem, subtotal, clearCart } = useCart()
 
   const handleCheckout = () => {
-    toast.success('Pedido enviado! Em breve entraremos em contato.')
+    const lines = items.map(
+      i => `• ${i.quantity}x ${i.name} (${i.brand}) - ${formatBRL(i.price * i.quantity)}`,
+    )
+    const message =
+      `Olá Premium Lub! Gostaria de finalizar o pedido:\n\n` +
+      lines.join('\n') +
+      `\n\n*Total:* ${formatBRL(subtotal)}`
+    const url = `https://wa.me/5599988557318?text=${encodeURIComponent(message)}`
+    window.open(url, '_blank', 'noopener,noreferrer')
     clearCart()
     closeCart()
   }

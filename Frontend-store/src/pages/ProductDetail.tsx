@@ -3,12 +3,14 @@ import { useCart } from '@/context/CartContext'
 import { formatBRL } from '@/lib/format'
 import { CheckCircle, ChevronLeft, Minus, Package, Plus, ShoppingCart, Star, Truck } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
 import toast from 'react-hot-toast'
 import ProductCard from '@/components/ProductCard'
 
 function ProductDetail() {
   const { id } = useParams<{ id: string }>()
   const { addItem, items } = useCart()
+  const [qty, setQty] = useState(1)
   const product = products.find(p => p.id === id)
 
   if (!product) {
@@ -29,14 +31,15 @@ function ProductDetail() {
   ).slice(0, 4)
 
   const handleAdd = () => {
-    addItem(product)
-    toast.success(`${product.name} adicionado ao carrinho!`)
+    for (let i = 0; i < qty; i++) addItem(product)
+    toast.success(`${qty > 1 ? `${qty}x ` : ''}${product.name} adicionado ao carrinho!`)
+    setQty(1)
   }
 
   return (
     <div>
       <div className="bg-[#0a0a0a] border-b border-white/[0.06]">
-        <div className="mx-auto max-w-7xl px-4 py-4">
+        <div className="mx-auto max-w-7xl px-5 py-4">
           <Link to="/produtos" className="inline-flex items-center gap-1 text-sm text-white/40 hover:text-[#f5c518] transition">
             <ChevronLeft size={16} />
             Voltar para produtos
@@ -45,19 +48,33 @@ function ProductDetail() {
       </div>
 
       <section className="bg-[#0b0b0c]">
-        <div className="mx-auto max-w-7xl px-4 py-10">
+        <div className="mx-auto max-w-7xl px-5 py-10">
           <div className="grid md:grid-cols-2 gap-10">
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-white/[0.03] border border-white/[0.06]">
-              {product.badge && (
-                <span className="absolute top-4 left-4 z-10 rounded-full bg-[#f5c518] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] shadow-sm">
-                  {product.badge}
-                </span>
-              )}
-              <img
-                src={product.image}
-                alt={product.name}
-                className="h-full w-full object-cover"
-              />
+            <div className="flex flex-col gap-3">
+              <div className="relative aspect-square rounded-2xl overflow-hidden bg-white/[0.03] border border-white/[0.06]">
+                {product.badge && (
+                  <span className="absolute top-4 left-4 z-10 rounded-full bg-[#f5c518] px-3 py-1.5 text-xs font-bold text-[#0a0a0a] shadow-sm">
+                    {product.badge}
+                  </span>
+                )}
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="grid grid-cols-4 gap-3">
+                {[0, 1, 2, 3].map(i => (
+                  <button
+                    key={i}
+                    type="button"
+                    className="aspect-square rounded-xl overflow-hidden bg-white/[0.03] border border-white/[0.06] hover:border-[#f5c518]/40 transition"
+                    aria-label={`Ver imagem ${i + 1}`}
+                  >
+                    <img src={product.image} alt="" className="h-full w-full object-cover" />
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="flex flex-col">
@@ -69,7 +86,7 @@ function ProductDetail() {
                   <Star size={15} className="fill-amber-400 text-amber-400" />
                   <span className="text-sm font-semibold text-white">{product.rating.toFixed(1)}</span>
                 </div>
-                <span className="text-sm text-white/40">({product.reviews} avaliações)</span>
+                <span className="text-sm text-white/50">({product.reviews} avaliações)</span>
               </div>
 
               <div className="mt-6 flex items-baseline gap-3">
@@ -78,7 +95,7 @@ function ProductDetail() {
                 )}
                 <span className="text-3xl font-extrabold text-white">{formatBRL(product.price)}</span>
               </div>
-              <p className="text-xs text-white/40 mt-1">à vista no Pix / Boleto</p>
+              <p className="text-xs text-white/50 mt-1">à vista no Pix / Boleto</p>
 
               <div className="mt-4 flex items-center gap-2 text-sm">
                 {product.inStock ? (
@@ -94,12 +111,32 @@ function ProductDetail() {
                 )}
               </div>
 
-              <div className="mt-6 flex items-center gap-2 text-xs text-slate-400">
+              <div className="mt-6 flex items-center gap-2 text-xs text-white/45">
                 <Truck size={14} />
                 Entrega para Imperatriz-MA e região
               </div>
 
               <div className="mt-6 flex gap-3">
+                <div className="flex items-center rounded-full border border-white/[0.1] bg-white/[0.05]">
+                  <button
+                    type="button"
+                    onClick={() => setQty(q => Math.max(1, q - 1))}
+                    disabled={qty <= 1}
+                    className="flex h-11 w-11 items-center justify-center text-white/60 hover:text-[#f5c518] transition disabled:opacity-40 disabled:cursor-not-allowed"
+                    aria-label="Diminuir quantidade"
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <span className="w-10 text-center text-sm font-semibold text-white">{qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQty(q => q + 1)}
+                    className="flex h-11 w-11 items-center justify-center text-white/60 hover:text-[#f5c518] transition"
+                    aria-label="Aumentar quantidade"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
                 <button
                   type="button"
                   disabled={!product.inStock}
@@ -109,16 +146,16 @@ function ProductDetail() {
                   <ShoppingCart size={18} />
                   Adicionar ao Carrinho
                 </button>
-                {cartItem && (
-                  <div className="flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/[0.1] px-4">
-                    <span className="text-sm text-white/40">{cartItem.quantity} no carrinho</span>
-                  </div>
-                )}
               </div>
+              {cartItem && (
+                <p className="mt-3 text-sm text-white/50">
+                  {cartItem.quantity} unidade(s) no carrinho
+                </p>
+              )}
 
               <div className="mt-8">
                 <h3 className="text-sm font-semibold text-white mb-2">Descrição</h3>
-                <p className="text-sm text-white/40 leading-relaxed">{product.description}</p>
+                <p className="text-sm text-white/50 leading-relaxed">{product.description}</p>
               </div>
 
               {product.specs.length > 0 && (
@@ -127,7 +164,7 @@ function ProductDetail() {
                   <div className="grid grid-cols-2 gap-3">
                     {product.specs.map((spec, i) => (
                       <div key={i} className="rounded-lg bg-white/[0.05] border border-white/[0.1] px-4 py-3">
-                        <span className="text-xs text-white/40">{spec.label}</span>
+                        <span className="text-xs text-white/50">{spec.label}</span>
                         <p className="text-sm font-medium text-white mt-0.5">{spec.value}</p>
                       </div>
                     ))}
@@ -141,7 +178,7 @@ function ProductDetail() {
 
       {relatedProducts.length > 0 && (
         <section className="bg-[#0a0a0a]">
-          <div className="mx-auto max-w-7xl px-4 py-16">
+          <div className="mx-auto max-w-7xl px-5 py-16">
             <h2 className="font-display text-xl font-bold text-white mb-8">Produtos Relacionados</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {relatedProducts.map(p => (

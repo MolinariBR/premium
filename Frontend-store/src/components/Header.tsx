@@ -1,7 +1,10 @@
 import { useCart } from '@/context/CartContext'
+import { categories } from '@/data/products'
 import {Heart, Menu, Search, ShoppingCart, X} from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import Logo from './Logo'
 
 export default function Header() {
@@ -17,11 +20,15 @@ export default function Header() {
     setMobileOpen(false)
   }
 
+  const handleFavorites = () => {
+    toast('Em breve: sua lista de favoritos.', { icon: '❤️' })
+  }
+
   return (
     <header className="sticky top-0 z-40 w-full">
       {/* Main bar */}
       <div className="bg-[#0a0a0a]/95 backdrop-blur border-b border-white/[0.06]">
-        <div className="mx-auto max-w-7xl px-4 flex items-center gap-4 h-16">
+        <div className="mx-auto max-w-7xl px-5 flex items-center gap-4 h-16">
           <button
             type="button"
             className="lg:hidden text-white"
@@ -54,6 +61,7 @@ export default function Header() {
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
+              onClick={handleFavorites}
               aria-label="Favoritos"
               className="relative flex items-center justify-center w-11 h-11 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-white/80 transition hover:text-[#f5c518]"
             >
@@ -76,9 +84,35 @@ export default function Header() {
         </div>
       </div>
 
+      {/* Category nav (desktop) */}
+      <nav className="hidden lg:block border-b border-white/[0.06] bg-[#0a0a0a]/80">
+        <div className="mx-auto max-w-7xl px-5">
+          <ul className="flex items-center gap-1">
+            {categories.map(cat => (
+              <li key={cat.slug}>
+                <Link
+                  to={`/categoria/${cat.slug}`}
+                  className="inline-flex items-center px-3 py-2.5 text-sm font-medium text-white/60 hover:text-white hover:bg-white/[0.05] rounded-lg transition-colors"
+                >
+                  {cat.name}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                to="/produtos"
+                className="inline-flex items-center px-3 py-2.5 text-sm font-semibold text-[#f5c518] hover:bg-[#f5c518]/10 rounded-lg transition-colors"
+              >
+                Ver todos
+              </Link>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="lg:hidden bg-[#0a0a0a] border-b border-white/[0.06] px-4 py-4 space-y-3">
+        <div className="lg:hidden bg-[#0a0a0a] border-b border-white/[0.06] px-5 py-4 space-y-3">
           <form onSubmit={handleSearch} className="relative">
             <input
               value={query}
@@ -90,6 +124,18 @@ export default function Header() {
               <Search size={15} />
             </button>
           </form>
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            {categories.map(cat => (
+              <Link
+                key={cat.slug}
+                to={`/categoria/${cat.slug}`}
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg bg-white/[0.05] px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/[0.1] hover:text-white transition"
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
     </header>

@@ -5,6 +5,7 @@ import { ArrowRight, ChevronRight, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 const heroProducts = products.filter(p => p.badge === 'Mais Vendido')
+const bestsellers = heroProducts.length > 0 ? heroProducts : products.slice(0, 3)
 const featuredProducts = products.slice(0, 6)
 const carouselImages = products.slice(0, 5)
 
@@ -40,7 +41,7 @@ function Home() {
 
         <div className="pointer-events-none absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-[#f5c518]/[0.12] blur-[120px]" />
 
-        <div className="relative mx-auto flex min-h-[88svh] max-w-7xl flex-col justify-center px-4 py-24 md:py-28">
+        <div className="relative mx-auto flex min-h-[88svh] max-w-7xl flex-col justify-center px-5 py-24 md:py-28">
           {/* Copy sobreposta (eixo esquerdo) */}
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#f5c518]/20 bg-[#f5c518]/10 px-4 py-1.5 text-xs font-medium text-[#f5c518] mb-6">
@@ -106,8 +107,8 @@ function Home() {
       </section>
 
       <section className="bg-[#0a0a0a]">
-        <div className="mx-auto max-w-7xl px-4 py-16">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div className="mx-auto max-w-7xl px-5 py-16">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             {categories.map(cat => (
               <Link
                 key={cat.slug}
@@ -118,7 +119,7 @@ function Home() {
                   <img src={cat.image} alt={cat.name} className="w-10 h-10 object-contain" />
                 </div>
                 <h3 className="mt-3 text-sm font-bold text-white">{cat.name}</h3>
-                <p className="mt-1 text-xs text-white/40 line-clamp-2">{cat.description}</p>
+                <p className="mt-1 text-xs text-white/50 line-clamp-2">{cat.description}</p>
               </Link>
             ))}
           </div>
@@ -126,11 +127,11 @@ function Home() {
       </section>
 
       <section className="bg-[#0b0b0c]">
-        <div className="mx-auto max-w-7xl px-4 py-16">
+        <div className="mx-auto max-w-7xl px-5 py-16">
           <div className="flex items-end justify-between mb-10">
             <div>
               <h2 className="font-display text-2xl md:text-3xl font-bold text-white">Produtos em Destaque</h2>
-              <p className="text-sm text-white/40 mt-1">Os mais vendidos da semana</p>
+              <p className="text-sm text-white/50 mt-1">Os mais vendidos da semana</p>
             </div>
             <Link to="/produtos" className="hidden sm:inline-flex items-center gap-1 text-sm font-medium text-[#f5c518] hover:text-[#ffd633] transition">
               Ver todos <ChevronRight size={16} />
@@ -145,9 +146,9 @@ function Home() {
       </section>
 
       <section className="bg-[#0a0a0a]">
-        <div className="mx-auto max-w-7xl px-4 py-16">
+        <div className="mx-auto max-w-7xl px-5 py-16">
           <div className="grid md:grid-cols-3 gap-6">
-            {heroProducts.map(product => (
+            {bestsellers.map(product => (
               <Link
                 key={product.id}
                 to={`/produto/${product.id}`}
