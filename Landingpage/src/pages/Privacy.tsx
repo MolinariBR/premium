@@ -301,7 +301,7 @@ const sections: Section[] = [
           Os dados serão mantidos apenas pelo período necessário ao
           cumprimento das respectivas finalidades ou das obrigações legais.
         </p>
-        <div className="overflow-hidden rounded-2xl border border-white/[0.08]">
+        <div className="overflow-hidden rounded-card border border-white/[0.08]">
           <div className="grid grid-cols-[1fr_auto] gap-4 border-b border-white/[0.08] bg-white/[0.04] px-5 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-white/55">
             <span>Categoria</span>
             <span>Prazo estimado</span>
@@ -468,14 +468,14 @@ function ContactLine({
     return (
       <a
         href={href}
-        className="rounded-xl outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
+        className="rounded-icon outline-none transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
       >
         {content}
       </a>
     );
   }
 
-  return <div className="rounded-xl">{content}</div>;
+  return <div className="rounded-icon">{content}</div>;
 }
 
 function Privacy() {

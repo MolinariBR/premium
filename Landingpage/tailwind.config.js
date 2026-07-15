@@ -5,7 +5,18 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      borderRadius: {
+        icon: "12px",
+        card: "16px",
+        panel: "28px",
+      },
+      height: {
+        btn: "44px",
+        "btn-sm": "40px",
+        "btn-lg": "48px",
+      },
+    },
   },
   plugins: [],
 }

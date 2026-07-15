@@ -63,7 +63,7 @@ function Navbar() {
           href="#topo"
           aria-label="Premium Lub"
           onClick={closeMenu}
-          className="rounded-xl outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
+          className="rounded-icon outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
         >
           <Logo />
         </a>
@@ -100,14 +100,14 @@ function Navbar() {
         <div className="hidden items-center gap-3 lg:flex">
           <a
             href="#produtos"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.035] px-4 text-sm font-bold text-white/78 outline-none transition-colors hover:border-white/25 hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
+            className="inline-flex h-btn-sm items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.035] px-4 text-sm font-bold text-white/78 outline-none transition-colors hover:border-white/25 hover:bg-white/[0.07] hover:text-white focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
           >
             <ShoppingBag className="h-4 w-4" />
             Loja
           </a>
           <a
             href="#contato"
-            className="inline-flex h-10 items-center justify-center rounded-full bg-[#f5c518] px-5 text-sm font-bold text-[#0a0a0a] outline-none transition-colors hover:bg-[#ffd633] focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
+            className="inline-flex h-btn items-center justify-center rounded-full bg-[#f5c518] px-5 text-sm font-bold text-[#0a0a0a] outline-none transition-colors hover:bg-[#ffd633] focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
           >
             Revenda
           </a>
@@ -143,7 +143,7 @@ function Navbar() {
                       href={link.href}
                       onClick={closeMenu}
                       aria-current={isActive ? "page" : undefined}
-                      className={`rounded-2xl px-4 py-3 text-base font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a] ${
+                      className={`rounded-card px-4 py-3 text-base font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a] ${
                         isActive ? "bg-white/[0.09] text-white" : "text-white/72 hover:bg-white/[0.05] hover:text-white"
                       }`}
                     >

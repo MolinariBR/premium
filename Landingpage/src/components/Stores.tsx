@@ -13,7 +13,7 @@ function Stores() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="lojas" className="relative overflow-hidden bg-[#0a0a0a] py-20 lg:py-28">
+    <section id="lojas" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#0a0a0a] py-20 lg:py-28">
       <div className="mx-auto w-full max-w-7xl px-5 lg:px-8">
         <motion.div
           variants={staggerContainer}
@@ -22,7 +22,7 @@ function Stores() {
           viewport={storesViewport}
           className="max-w-3xl"
         >
-          <motion.span variants={fadeUp} className="text-sm font-semibold uppercase tracking-[0.22em] text-white/42">
+          <motion.span variants={fadeUp} className="text-sm font-semibold uppercase tracking-[0.22em] text-white/55">
             Rede regional
           </motion.span>
         </motion.div>
@@ -51,7 +51,7 @@ function Stores() {
             initial="hidden"
             whileInView="visible"
             viewport={storesViewport}
-            className="flex max-h-[42rem] flex-col rounded-[1.75rem] bg-[#111113] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_28px_80px_rgba(0,0,0,0.22)]"
+            className="flex max-h-[28rem] min-h-[22rem] flex-col rounded-panel bg-[#111113] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_28px_80px_rgba(0,0,0,0.22)] lg:max-h-[42rem]"
           >
             <div className="grid gap-2 overflow-y-auto p-1">
               {lojas.map((loja, index) => {
@@ -63,7 +63,7 @@ function Stores() {
                     variants={fadeUp}
                     type="button"
                     onClick={() => setActive(index)}
-                    className={`group relative flex min-h-16 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111113] ${
+                    className={`group relative flex min-h-16 w-full items-center gap-3 rounded-card px-4 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111113] ${
                       isActive ? "bg-white/[0.075]" : "hover:bg-white/[0.04]"
                     }`}
                   >
@@ -73,12 +73,12 @@ function Stores() {
                         className="absolute bottom-3 left-0 top-3 w-1 rounded-full bg-[#f5c518]"
                       />
                     )}
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors ${isActive ? "bg-white text-[#0a0a0a]" : "bg-white/[0.06] text-white/58 group-hover:text-white"}`}>
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-icon transition-colors ${isActive ? "bg-white text-[#0a0a0a]" : "bg-white/[0.06] text-white/58 group-hover:text-white"}`}>
                       <Store className="h-5 w-5" />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate font-display text-sm font-bold text-white">{loja.nomeFantasia}</span>
-                      <span className="mt-0.5 block text-xs text-white/42">
+                      <span className="mt-0.5 block text-xs text-white/55">
                         {loja.cidade} - {loja.estado} · {loja.tipo}
                       </span>
                     </span>
@@ -93,7 +93,7 @@ function Stores() {
             initial="hidden"
             whileInView="visible"
             viewport={storesViewport}
-            className="relative min-h-[42rem] overflow-hidden rounded-[1.75rem] bg-[#111113] shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_28px_80px_rgba(0,0,0,0.22)]"
+            className="relative min-h-[22rem] overflow-hidden rounded-panel bg-[#111113] shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_28px_80px_rgba(0,0,0,0.22)] lg:min-h-[42rem]"
           >
             <StoreMap activeIndex={active} onSelect={setActive} />
 
@@ -104,10 +104,10 @@ function Stores() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={quickTransition}
-                className="pointer-events-none absolute bottom-5 left-5 right-5 z-[500] rounded-2xl bg-[#0a0a0a]/82 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl"
+                className="pointer-events-none absolute bottom-5 left-5 right-5 z-[500] rounded-card bg-[#0a0a0a]/82 p-4 shadow-2xl shadow-black/30 backdrop-blur-xl"
               >
                 <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-[#0a0a0a]">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-icon bg-white text-[#0a0a0a]">
                     <MapPin className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">

@@ -12,7 +12,7 @@ const aboutViewport = { once: true, amount: 0.28 };
 function About() {
   const shouldReduceMotion = useReducedMotion();
   const [carouselIndex, setCarouselIndex] = useState(0);
-  const valoresPerView = 2;
+  const valoresPerView = 3;
   const valorPages = Math.ceil(valores.length / valoresPerView);
 
   useEffect(() => {
@@ -33,11 +33,11 @@ function About() {
             whileInView="visible"
             viewport={aboutViewport}
           >
-            <div className="relative overflow-hidden rounded-[1.75rem] bg-white/[0.035] shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_28px_80px_rgba(0,0,0,0.24)]">
+            <div className="relative overflow-hidden rounded-panel bg-white/[0.035] shadow-[inset_0_1px_0_rgba(255,255,255,0.05),0_28px_80px_rgba(0,0,0,0.24)]">
               <img
                 src={ABOUT_IMG}
                 alt="Equipe Premium Lub realizando serviço automotivo"
-                className="aspect-[4/4.35] w-full object-cover"
+                className="aspect-[4/3] w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/88 via-[#0a0a0a]/18 to-transparent" />
 
@@ -46,16 +46,16 @@ function About() {
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={aboutViewport}
                 transition={{ ...defaultTransition, delay: 0.12 }}
-                className="absolute bottom-5 left-5 max-w-[18rem] rounded-2xl bg-[#111113]/86 p-5 shadow-2xl shadow-black/35 backdrop-blur-xl"
+                className="absolute bottom-5 left-5 max-w-[18rem] rounded-card bg-[#111113]/86 p-5 shadow-2xl shadow-black/35 backdrop-blur-xl"
               >
                 <div className="flex items-center gap-4">
                   <div>
                     <div className="font-display text-5xl font-extrabold leading-none text-white">18+</div>
-                    <div className="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-white/46">
+                    <div className="mt-1 text-xs font-medium uppercase tracking-[0.18em] text-white/55">
                       anos de história
                     </div>
                   </div>
-                  <div className="grid h-11 w-11 place-items-center rounded-xl bg-white/[0.08]">
+                  <div className="grid h-11 w-11 place-items-center rounded-icon bg-white/[0.08]">
                     <img
                       src="/assets/Icone/icone.png"
                       alt="Premium Lub"
@@ -83,15 +83,15 @@ function About() {
                   transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 >
                   {Array.from({ length: valorPages }).map((_, page) => (
-                    <div key={page} className="grid w-full shrink-0 gap-3 sm:grid-cols-2">
+                    <div key={page} className="grid w-full shrink-0 gap-3 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
                       {valores
                         .slice(page * valoresPerView, page * valoresPerView + valoresPerView)
                         .map((value) => (
                           <div
                             key={value}
-                            className="flex min-h-12 items-center gap-3 rounded-2xl bg-white/[0.035] px-4 py-3 text-base text-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]"
+                            className="flex min-h-12 items-center gap-3 rounded-card bg-white/[0.035] px-4 py-3 text-base text-white/72 shadow-[inset_0_1px_0_rgba(255,255,255,0.035)]"
                           >
-                            <Check className="h-4 w-4 shrink-0 text-white/48" />
+                            <Check className="h-4 w-4 shrink-0 text-white/55" />
                             <span>{value}</span>
                           </div>
                         ))}
@@ -119,8 +119,8 @@ function About() {
             </motion.p>
 
             <motion.div variants={fadeUp} className="mt-8 grid auto-rows-fr gap-4 sm:grid-cols-2">
-              <div className="flex h-full flex-col rounded-2xl bg-white/[0.04] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
-                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.07] text-white/78">
+              <div className="flex h-full flex-col rounded-card bg-white/[0.04] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-icon bg-white/[0.07] text-white/78">
                   <Target className="h-5 w-5" />
                 </div>
                 <h3 className="font-display text-xl font-bold text-white">Missão</h3>
@@ -128,8 +128,8 @@ function About() {
                   Oferecer soluções que movem pessoas e negócios com qualidade, confiança e atendimento próximo.
                 </p>
               </div>
-              <div className="flex h-full flex-col rounded-2xl bg-white/[0.04] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
-                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.07] text-white/78">
+              <div className="flex h-full flex-col rounded-card bg-white/[0.04] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+                <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-icon bg-white/[0.07] text-white/78">
                   <Eye className="h-5 w-5" />
                 </div>
                 <h3 className="font-display text-xl font-bold text-white">Visão</h3>

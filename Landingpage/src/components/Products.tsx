@@ -17,7 +17,7 @@ function Products() {
             viewport={productsViewport}
             className="lg:h-fit"
           >
-            <motion.span variants={fadeUp} className="text-sm font-semibold uppercase tracking-[0.22em] text-white/42">
+            <motion.span variants={fadeUp} className="text-sm font-semibold uppercase tracking-[0.22em] text-white/55">
               Portfólio
             </motion.span>
             <motion.h2 variants={fadeUp} className="mt-4 max-w-xl font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
@@ -27,9 +27,9 @@ function Products() {
               Um mix pensado para abastecer balcão, oficina, frotas e revendas com marcas fortes e categorias complementares.
             </motion.p>
 
-            <motion.div variants={fadeUp} className="mt-8 rounded-2xl bg-white/[0.04] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
+            <motion.div variants={fadeUp} className="mt-8 rounded-card bg-white/[0.04] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]">
               <div className="flex items-start gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/[0.08] text-white/82">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-icon bg-white/[0.08] text-white/82">
                   <Boxes className="h-5 w-5" />
                 </span>
                 <div>
@@ -57,10 +57,10 @@ function Products() {
                   key={product.title}
                   variants={fadeUp}
                   whileHover={cardHover}
-                  className="group flex min-h-[13.5rem] flex-col rounded-2xl bg-[#151517] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_18px_50px_rgba(0,0,0,0.16)] transition-colors hover:bg-[#18181a]"
+                  className="group flex min-h-[13.5rem] flex-col rounded-card bg-[#151517] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_18px_50px_rgba(0,0,0,0.16)] transition-colors hover:bg-[#18181a]"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-white/[0.07] text-white/78 transition-colors group-hover:bg-white/[0.1] group-hover:text-white">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-icon bg-white/[0.07] text-white/78 transition-colors group-hover:bg-white/[0.1] group-hover:text-white">
                       <Icon className="h-6 w-6" />
                     </span>
                     <span className="mt-1 h-2 w-2 rounded-full bg-white/20 transition-colors group-hover:bg-[#f5c518]" />

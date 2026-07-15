@@ -18,7 +18,7 @@ function ScaleSection() {
           className="grid items-center gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16"
         >
           <div>
-            <motion.span variants={fadeUp} className="text-sm font-semibold uppercase tracking-[0.22em] text-white/42">
+            <motion.span variants={fadeUp} className="text-sm font-semibold uppercase tracking-[0.22em] text-white/55">
               Escala operacional
             </motion.span>
             <motion.h2 variants={fadeUp} className="mt-4 max-w-2xl font-display text-4xl font-extrabold leading-tight text-white sm:text-5xl">
@@ -29,12 +29,12 @@ function ScaleSection() {
             </motion.p>
           </div>
 
-          <motion.div variants={staggerContainer} className="grid gap-3 sm:grid-cols-2">
+          <motion.div variants={staggerContainer} className="grid auto-rows-fr gap-3 sm:grid-cols-2">
             {stats.map((stat) => (
               <motion.div
                 key={stat.label}
                 variants={fadeUp}
-                className="rounded-2xl bg-white/[0.045] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:p-6"
+                className="rounded-card bg-white/[0.045] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] lg:p-6"
               >
                 <div className="font-display text-4xl font-extrabold leading-none text-white">{stat.value}</div>
                 <div className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/45">{stat.label}</div>
@@ -58,10 +58,10 @@ function ScaleSection() {
                 key={pillar.title}
                 variants={fadeUp}
                 whileHover={cardHover}
-                className="rounded-2xl bg-[#151517] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_18px_50px_rgba(0,0,0,0.18)]"
+                className="rounded-card bg-[#151517] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_18px_50px_rgba(0,0,0,0.18)]"
               >
                 <div className="flex items-start justify-between gap-4">
-                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/[0.06] text-white/78">
+                  <span className="grid h-11 w-11 place-items-center rounded-icon bg-white/[0.06] text-white/78">
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="rounded-full bg-white/[0.06] px-3 py-1 text-xs font-bold text-white/52">
@@ -80,7 +80,7 @@ function ScaleSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={scaleViewport}
           transition={{ ...defaultTransition, delay: 0.08 }}
-          className="mt-8 flex flex-col justify-between gap-3 rounded-2xl bg-white/[0.035] px-5 py-4 text-sm text-white/58 sm:flex-row sm:items-center"
+          className="mt-8 flex flex-col justify-between gap-3 rounded-card bg-white/[0.035] px-5 py-4 text-sm text-white/58 sm:flex-row sm:items-center"
         >
           <span>Todas as frentes operam conectadas: unidade, estoque, produto e atendimento.</span>
           <a href="#lojas" className="font-semibold text-white transition-colors hover:text-[#f5c518]">

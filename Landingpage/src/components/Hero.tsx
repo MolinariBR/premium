@@ -53,7 +53,7 @@ function AnimatedKpi({ value, label }: { value: string; label: string }) {
       <div className="font-display text-3xl font-extrabold leading-none text-white sm:text-4xl">
         {displayValue}
       </div>
-      <div className="mt-1 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.18em] text-white/48">
+      <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55 sm:text-[11px]">
         {label}
       </div>
     </div>
@@ -94,7 +94,7 @@ function Hero() {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
 
 
-      <div className="relative mx-auto grid min-h-[100svh] max-w-7xl items-center gap-8 px-5 pb-10 pt-28 lg:grid-cols-[minmax(0,1.08fr)_430px] lg:px-8">
+      <div className="relative mx-auto grid min-h-[100svh] max-w-7xl items-center gap-8 px-5 pb-10 pt-28 md:grid-cols-[minmax(0,1.05fr)_minmax(300px,380px)] lg:grid-cols-[minmax(0,1.08fr)_minmax(340px,420px)] lg:px-8">
         <motion.div
           style={{ y: copyY }}
           variants={staggerContainer}
@@ -131,7 +131,7 @@ function Hero() {
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.98 }}
               href="#lojas"
-              className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#f5c518] px-7 py-3.5 font-bold text-[#0a0a0a] amber-glow transition-colors hover:bg-[#ffd633]"
+              className="group inline-flex h-btn items-center justify-center gap-2 rounded-full bg-[#f5c518] px-7 font-bold text-[#0a0a0a] amber-glow transition-colors hover:bg-[#ffd633]"
             >
               <MapPin className="h-5 w-5" />
               Ver unidades
@@ -141,7 +141,7 @@ function Hero() {
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.98 }}
               href="#contato"
-              className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.05] px-7 py-3.5 font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/[0.08]"
+              className="group inline-flex h-btn items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.05] px-7 font-semibold text-white backdrop-blur-sm transition-colors hover:border-white/25 hover:bg-white/[0.08]"
             >
               <Store className="h-5 w-5" />
               Quero ser revenda
@@ -150,7 +150,7 @@ function Hero() {
 
           <motion.div
             variants={fadeUp}
-            className="mt-9 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-5 border-y border-white/[0.08] py-5 sm:grid-cols-4"
+            className="mt-9 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-6 border-y border-white/[0.08] py-5 sm:grid-cols-4"
           >
             {stats.map((item, index) => (
               <div key={item.label} className="relative">
@@ -166,17 +166,17 @@ function Hero() {
           initial={{ opacity: 0, x: 34 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ ...defaultTransition, delay: 0.28 }}
-          className="hidden lg:block"
+          className="hidden md:block"
         >
-          <div className="relative overflow-hidden rounded-[1.75rem] border border-white/[0.08] bg-[#0a0a0a]/52 p-4 shadow-2xl backdrop-blur-xl">
+          <div className="relative overflow-hidden rounded-panel border border-white/[0.08] bg-[#0a0a0a]/52 p-4 shadow-2xl backdrop-blur-xl">
             <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-            <div className="rounded-[1.35rem] bg-white/[0.06] p-4">
+            <div className="rounded-panel bg-white/[0.06] p-4">
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/46">Premium Lub</p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/55">Premium Lub</p>
                   <h2 className="mt-1 font-display text-2xl font-extrabold text-white">Operação integrada</h2>
                 </div>
-                <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-[#0a0a0a]">
+                <div className="grid h-11 w-11 place-items-center rounded-card bg-white text-[#0a0a0a]">
                   <TrendingUp className="h-6 w-6" />
                 </div>
               </div>
@@ -189,20 +189,20 @@ function Hero() {
               {heroSignals.map((signal) => {
                 const Icon = signal.icon;
                 return (
-                  <div key={signal.label} className="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.035] p-3">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.06] text-white/82">
+                  <div key={signal.label} className="flex items-center gap-3 rounded-card border border-white/[0.07] bg-white/[0.035] p-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-icon bg-white/[0.06] text-white/82">
                       <Icon className="h-5 w-5" />
                     </span>
                     <span>
                       <span className="block font-semibold text-white">{signal.label}</span>
-                      <span className="text-sm text-white/45">{signal.value}</span>
+                      <span className="text-sm text-white/55">{signal.value}</span>
                     </span>
                   </div>
                 );
               })}
             </div>
-            <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-3 rounded-2xl bg-white/[0.035] p-3 text-white/65">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.08] text-white">
+            <div className="mt-4 grid grid-cols-[auto_1fr] items-center gap-3 rounded-card bg-white/[0.035] p-3 text-white/65">
+              <span className="grid h-10 w-10 place-items-center rounded-icon bg-white/[0.08] text-white">
                 <Gauge className="h-5 w-5" />
               </span>
               <span className="text-sm leading-snug">Estrutura física, catálogo e serviço para a rotina automotiva regional.</span>

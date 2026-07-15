@@ -11,7 +11,7 @@ function Logo({ className = "h-11 w-11", showText = true }: LogoProps) {
         alt="Premium Lub"
         width={44}
         height={44}
-        className={`shrink-0 rounded-xl object-contain ${className}`}
+        className={`shrink-0 rounded-icon object-contain ${className}`}
       />
       {showText && (
         <div className="leading-none">
