@@ -1,0 +1,400 @@
+{
+  "dashboard": {
+    "id": "premium-lub-executive",
+    "title": "Analytics Engine",
+    "subtitle": "Indicadores configuráveis para leitura executiva, operacional e preditiva do ERP Premium Lub.",
+    "period": "Julho de 2026",
+    "lastUpdated": "2026-07-15T18:42:00-03:00",
+    "widgets": [
+      {
+        "id": "kpi-revenue",
+        "title": "Receita",
+        "type": "kpi",
+        "metricId": "revenue",
+        "layout": { "i": "kpi-revenue", "x": 0, "y": 0, "w": 3, "h": 2, "minW": 2, "minH": 2 }
+      },
+      {
+        "id": "kpi-profit",
+        "title": "Lucro",
+        "type": "kpi",
+        "metricId": "profit",
+        "layout": { "i": "kpi-profit", "x": 3, "y": 0, "w": 3, "h": 2, "minW": 2, "minH": 2 }
+      },
+      {
+        "id": "kpi-orders",
+        "title": "Pedidos",
+        "type": "kpi",
+        "metricId": "orders",
+        "layout": { "i": "kpi-orders", "x": 6, "y": 0, "w": 3, "h": 2, "minW": 2, "minH": 2 }
+      },
+      {
+        "id": "kpi-ticket",
+        "title": "Ticket Médio",
+        "type": "kpi",
+        "metricId": "average-ticket",
+        "layout": { "i": "kpi-ticket", "x": 9, "y": 0, "w": 3, "h": 2, "minW": 2, "minH": 2 }
+      },
+      {
+        "id": "chart-revenue-monthly",
+        "title": "Receita Mensal",
+        "type": "line",
+        "metricId": "monthly-revenue",
+        "description": "Receita, lucro e meta por mês.",
+        "layout": { "i": "chart-revenue-monthly", "x": 0, "y": 2, "w": 7, "h": 5, "minW": 4, "minH": 4 }
+      },
+      {
+        "id": "chart-orders-monthly",
+        "title": "Pedidos por Mês",
+        "type": "bar",
+        "metricId": "monthly-orders",
+        "description": "Volume de pedidos finalizados no período.",
+        "layout": { "i": "chart-orders-monthly", "x": 7, "y": 2, "w": 5, "h": 5, "minW": 4, "minH": 4 }
+      },
+      {
+        "id": "chart-top-products",
+        "title": "Top Produtos",
+        "type": "bar",
+        "metricId": "top-products",
+        "description": "Produtos com maior faturamento.",
+        "layout": { "i": "chart-top-products", "x": 0, "y": 7, "w": 6, "h": 5, "minW": 4, "minH": 4 },
+        "config": { "horizontal": true }
+      },
+      {
+        "id": "chart-categories",
+        "title": "Categorias",
+        "type": "pie",
+        "metricId": "categories",
+        "description": "Participação por categoria.",
+        "layout": { "i": "chart-categories", "x": 6, "y": 7, "w": 3, "h": 5, "minW": 3, "minH": 4 }
+      },
+      {
+        "id": "table-top-clients",
+        "title": "Top Clientes",
+        "type": "table",
+        "metricId": "top-clients",
+        "description": "Clientes com maior impacto no período.",
+        "layout": { "i": "table-top-clients", "x": 9, "y": 7, "w": 3, "h": 5, "minW": 3, "minH": 4 }
+      },
+      {
+        "id": "table-top-sellers",
+        "title": "Top Vendedores",
+        "type": "table",
+        "metricId": "top-sellers",
+        "description": "Performance por vendedor.",
+        "layout": { "i": "table-top-sellers", "x": 0, "y": 12, "w": 4, "h": 4, "minW": 3, "minH": 4 }
+      },
+      {
+        "id": "table-last-orders",
+        "title": "Últimos Pedidos",
+        "type": "table",
+        "metricId": "last-orders",
+        "description": "Pedidos recentes finalizados no ERP.",
+        "layout": { "i": "table-last-orders", "x": 4, "y": 12, "w": 4, "h": 4, "minW": 3, "minH": 4 }
+      },
+      {
+        "id": "table-alerts",
+        "title": "Alertas",
+        "type": "table",
+        "metricId": "alerts",
+        "description": "Pontos que exigem atenção operacional.",
+        "layout": { "i": "table-alerts", "x": 8, "y": 12, "w": 4, "h": 4, "minW": 3, "minH": 4 }
+      },
+      {
+        "id": "gauge-operation-health",
+        "title": "Saúde Operacional",
+        "type": "gauge",
+        "metricId": "operation-health",
+        "description": "Índice consolidado de disponibilidade, SLA e criticidade.",
+        "layout": { "i": "gauge-operation-health", "x": 0, "y": 16, "w": 3, "h": 4, "minW": 3, "minH": 4 }
+      },
+      {
+        "id": "heatmap-sales-units",
+        "title": "Heatmap Unidade x Categoria",
+        "type": "heatmap",
+        "metricId": "sales-heatmap",
+        "description": "Intensidade de venda por unidade e categoria.",
+        "layout": { "i": "heatmap-sales-units", "x": 3, "y": 16, "w": 9, "h": 4, "minW": 4, "minH": 4 }
+      },
+      {
+        "id": "table-notifications",
+        "title": "Notificações",
+        "type": "table",
+        "metricId": "notifications",
+        "description": "Eventos recentes do sistema.",
+        "layout": { "i": "table-notifications", "x": 0, "y": 20, "w": 12, "h": 4, "minW": 6, "minH": 4 }
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "id": "revenue",
+      "title": "Receita",
+      "description": "Receita bruta consolidada do grupo.",
+      "format": "currency",
+      "value": 6128400,
+      "trend": 12.4,
+      "comparison": "vs. mês anterior",
+      "insight": "Imperatriz e Santa Inês sustentam o crescimento do período.",
+      "recommendation": "Priorizar reposição nas unidades que combinam alta venda com estoque baixo.",
+      "forecast": "Mantido o ritmo atual, a receita fecha 7% acima da meta mensal."
+    },
+    {
+      "id": "profit",
+      "title": "Lucro",
+      "description": "Lucro líquido consolidado.",
+      "format": "currency",
+      "value": 1897200,
+      "trend": 8.1,
+      "comparison": "vs. mês anterior",
+      "insight": "Margem resiliente mesmo com aumento de custo em diesel.",
+      "recommendation": "Revisar elasticidade em SKUs de alta saída antes de novas promoções.",
+      "forecast": "A margem tende a permanecer acima de 30% se o mix atual for mantido."
+    },
+    {
+      "id": "orders",
+      "title": "Pedidos",
+      "description": "Pedidos finalizados no período.",
+      "format": "number",
+      "value": 4386,
+      "trend": 6.8,
+      "comparison": "vs. mês anterior",
+      "insight": "Alta em pedidos pequenos elevou giro e pressão logística.",
+      "recommendation": "Agrupar expedição de pedidos recorrentes para reduzir custo por entrega.",
+      "forecast": "O volume deve superar 4.700 pedidos se a cadência semanal continuar."
+    },
+    {
+      "id": "average-ticket",
+      "title": "Ticket Médio",
+      "description": "Valor médio por pedido.",
+      "format": "currency",
+      "value": 1397,
+      "trend": 3.2,
+      "comparison": "vs. mês anterior",
+      "insight": "Combos de lubrificantes com filtros puxaram o ticket.",
+      "recommendation": "Manter oferta combinada em filtros para clientes de frota.",
+      "forecast": "Ticket tende a subir para R$ 1.450 com recomposição de combos."
+    },
+    {
+      "id": "monthly-revenue",
+      "title": "Receita Mensal",
+      "description": "Receita bruta consolidada por mês.",
+      "format": "currency",
+      "series": [
+        { "key": "value", "name": "Receita", "format": "currency", "color": "#8b5cf6" },
+        { "key": "profit", "name": "Lucro", "format": "currency", "color": "#10b981" },
+        { "key": "goal", "name": "Meta", "format": "currency", "color": "#f59e0b" }
+      ],
+      "data": [
+        { "label": "Jan", "value": 4820000, "profit": 1460000, "goal": 4700000 },
+        { "label": "Fev", "value": 5018000, "profit": 1512000, "goal": 4920000 },
+        { "label": "Mar", "value": 5264000, "profit": 1608000, "goal": 5100000 },
+        { "label": "Abr", "value": 5482000, "profit": 1675000, "goal": 5320000 },
+        { "label": "Mai", "value": 5719000, "profit": 1754000, "goal": 5560000 },
+        { "label": "Jun", "value": 5936000, "profit": 1813000, "goal": 5800000 },
+        { "label": "Jul", "value": 6128400, "profit": 1897200, "goal": 5960000 }
+      ],
+      "insight": "Receita e lucro sobem juntos desde março, sem perda de margem relevante.",
+      "recommendation": "Comparar mix das unidades líderes antes de ampliar estoque de baixa margem.",
+      "forecast": "Agosto deve ficar entre R$ 6,2 mi e R$ 6,4 mi se não houver ruptura nos lubrificantes classe A."
+    },
+    {
+      "id": "monthly-orders",
+      "title": "Pedidos por Mês",
+      "description": "Pedidos finalizados por mês.",
+      "format": "number",
+      "series": [
+        { "key": "value", "name": "Pedidos", "format": "number", "color": "#06b6d4" }
+      ],
+      "data": [
+        { "label": "Jan", "value": 3280 },
+        { "label": "Fev", "value": 3472 },
+        { "label": "Mar", "value": 3618 },
+        { "label": "Abr", "value": 3824 },
+        { "label": "Mai", "value": 4019 },
+        { "label": "Jun", "value": 4238 },
+        { "label": "Jul", "value": 4386 }
+      ],
+      "insight": "Pedidos crescem de forma consistente, mas com ticket ainda dependente de combos.",
+      "recommendation": "Acompanhar fila logística nos dias de pico para não perder SLA.",
+      "forecast": "A cadência atual indica crescimento de 5% a 8% no próximo ciclo."
+    },
+    {
+      "id": "top-products",
+      "title": "Top Produtos",
+      "description": "Faturamento por produto.",
+      "format": "currency",
+      "series": [
+        { "key": "value", "name": "Faturamento", "format": "currency", "color": "#06b6d4" }
+      ],
+      "data": [
+        { "label": "Óleo 5W30 Sintético", "value": 842000 },
+        { "label": "Óleo 15W40 Diesel 20L", "value": 736000 },
+        { "label": "Filtro Tecfil PSL", "value": 418000 },
+        { "label": "Aditivo Radiador", "value": 284000 },
+        { "label": "Fluido de Freio DOT 4", "value": 196000 }
+      ],
+      "insight": "Dois lubrificantes concentram a maior parte do faturamento de produto.",
+      "recommendation": "Garantir cobertura dos dois líderes e usar filtros como venda complementar.",
+      "forecast": "Óleo 15W40 pode ultrapassar R$ 800 mil se a demanda de frotas se mantiver."
+    },
+    {
+      "id": "categories",
+      "title": "Categorias",
+      "description": "Participação por categoria.",
+      "format": "percent",
+      "data": [
+        { "label": "Lubrificantes", "value": 54 },
+        { "label": "Filtros", "value": 18 },
+        { "label": "Pneus", "value": 14 },
+        { "label": "Serviços", "value": 9 },
+        { "label": "Aditivos", "value": 5 }
+      ],
+      "insight": "Lubrificantes seguem dominantes, mas filtros têm bom papel de margem.",
+      "recommendation": "Não usar promoção agressiva em filtros sem cruzar margem por vendedor.",
+      "forecast": "Pneus podem ganhar participação se o canal atacado receber reforço comercial."
+    },
+    {
+      "id": "top-clients",
+      "title": "Top Clientes",
+      "description": "Clientes com maior faturamento no período.",
+      "format": "currency",
+      "columns": [
+        { "key": "name", "label": "Cliente" },
+        { "key": "city", "label": "Cidade" },
+        { "key": "value", "label": "Valor", "format": "currency", "align": "right" }
+      ],
+      "rows": [
+        { "name": "Transportes Norte", "city": "Imperatriz", "value": 318400 },
+        { "name": "Agro Balsas", "city": "Balsas", "value": 274900 },
+        { "name": "Frota Santa Inês", "city": "Santa Inês", "value": 229300 },
+        { "name": "Auto Peças Pará", "city": "Ananindeua", "value": 204800 }
+      ],
+      "insight": "Clientes de frota concentram recompra e maior previsibilidade.",
+      "recommendation": "Criar alerta de recompra para clientes de alto LTV antes do vencimento médio."
+    },
+    {
+      "id": "top-sellers",
+      "title": "Top Vendedores",
+      "description": "Performance comercial por vendedor.",
+      "format": "currency",
+      "columns": [
+        { "key": "name", "label": "Vendedor" },
+        { "key": "unit", "label": "Unidade" },
+        { "key": "value", "label": "Valor", "format": "currency", "align": "right" }
+      ],
+      "rows": [
+        { "name": "João Silva", "unit": "Imperatriz", "value": 292800 },
+        { "name": "Camila Rocha", "unit": "Santa Inês", "value": 264500 },
+        { "name": "Rafael Duarte", "unit": "São Luís", "value": 221900 },
+        { "name": "Ana Beatriz", "unit": "Ananindeua", "value": 198600 }
+      ],
+      "insight": "Top vendedores combinam venda consultiva e mix de produtos complementares.",
+      "recommendation": "Replicar roteiro de oferta dos líderes para vendedores abaixo da meta."
+    },
+    {
+      "id": "last-orders",
+      "title": "Últimos Pedidos",
+      "description": "Pedidos recentes finalizados no ERP.",
+      "format": "currency",
+      "columns": [
+        { "key": "time", "label": "Horário" },
+        { "key": "customer", "label": "Cliente" },
+        { "key": "value", "label": "Valor", "format": "currency", "align": "right" }
+      ],
+      "rows": [
+        { "time": "18:42", "customer": "Transportes Norte", "value": 18920 },
+        { "time": "18:17", "customer": "Agro Balsas", "value": 12640 },
+        { "time": "17:59", "customer": "Frota Santa Inês", "value": 22480 },
+        { "time": "17:21", "customer": "Auto Peças Pará", "value": 8410 }
+      ],
+      "insight": "Pedidos de fim de tarde seguem puxados por clientes recorrentes."
+    },
+    {
+      "id": "alerts",
+      "title": "Alertas",
+      "description": "Pontos que exigem atenção operacional.",
+      "format": "number",
+      "columns": [
+        { "key": "area", "label": "Área" },
+        { "key": "event", "label": "Alerta" },
+        { "key": "priority", "label": "Prioridade" }
+      ],
+      "rows": [
+        { "area": "Estoque", "event": "Ruptura prevista em Óleo 0W20", "priority": "Alta" },
+        { "area": "Financeiro", "event": "Conciliação pendente em PIX", "priority": "Média" },
+        { "area": "Logística", "event": "Transferência parada há 2h", "priority": "Média" },
+        { "area": "Fiscal", "event": "NF-e rejeitada aguardando correção", "priority": "Alta" }
+      ],
+      "insight": "Alertas mais críticos estão ligados a estoque e fiscal."
+    },
+    {
+      "id": "operation-health",
+      "title": "Saúde Operacional",
+      "description": "Índice consolidado de operação considerando disponibilidade, SLA, rupturas e pendências fiscais.",
+      "format": "percent",
+      "defaultWidget": "gauge",
+      "value": 87,
+      "target": 95,
+      "trend": 4.6,
+      "comparison": "vs. semana anterior",
+      "insight": "A operação está saudável, mas ainda abaixo da zona ideal por causa de rupturas e rejeições fiscais.",
+      "forecast": "O índice tende a chegar a 91% se as pendências fiscais forem resolvidas até amanhã.",
+      "anomaly": "Dois alertas fiscais aparecem fora do padrão normal para quarta-feira.",
+      "correlation": "Quando rupturas sobem, o SLA logístico cai em média 6 pontos no mesmo dia.",
+      "seasonality": "O fim de semana costuma reduzir pressão fiscal, mas aumenta acúmulo de separação na segunda-feira.",
+      "recommendation": "Priorizar NF-e rejeitada e ruptura de Óleo 0W20 antes de redistribuir equipe.",
+      "confidence": 86
+    },
+    {
+      "id": "sales-heatmap",
+      "title": "Heatmap Unidade x Categoria",
+      "description": "Intensidade de venda por unidade e categoria.",
+      "format": "currency",
+      "defaultWidget": "heatmap",
+      "data": [
+        { "group": "Imperatriz", "label": "Lubrificantes", "value": 842000 },
+        { "group": "Imperatriz", "label": "Filtros", "value": 218000 },
+        { "group": "Imperatriz", "label": "Pneus", "value": 164000 },
+        { "group": "Imperatriz", "label": "Serviços", "value": 92000 },
+        { "group": "Santa Inês", "label": "Lubrificantes", "value": 724000 },
+        { "group": "Santa Inês", "label": "Filtros", "value": 196000 },
+        { "group": "Santa Inês", "label": "Pneus", "value": 88000 },
+        { "group": "Santa Inês", "label": "Serviços", "value": 118000 },
+        { "group": "Ananindeua", "label": "Lubrificantes", "value": 618000 },
+        { "group": "Ananindeua", "label": "Filtros", "value": 142000 },
+        { "group": "Ananindeua", "label": "Pneus", "value": 204000 },
+        { "group": "Ananindeua", "label": "Serviços", "value": 76000 },
+        { "group": "Balsas", "label": "Lubrificantes", "value": 516000 },
+        { "group": "Balsas", "label": "Filtros", "value": 96000 },
+        { "group": "Balsas", "label": "Pneus", "value": 72000 },
+        { "group": "Balsas", "label": "Serviços", "value": 54000 }
+      ],
+      "insight": "Imperatriz concentra lubrificantes, enquanto Ananindeua tem maior força relativa em pneus.",
+      "forecast": "Se o giro de pneus em Ananindeua continuar, a categoria pode superar R$ 230 mil no próximo ciclo.",
+      "anomaly": "Balsas aparece com serviços abaixo do esperado para o volume de lubrificantes.",
+      "correlation": "Unidades com maior venda de filtros também elevam recompra de lubrificantes em até 11%.",
+      "seasonality": "Lubrificantes crescem no meio da semana; serviços ficam mais fortes no sábado.",
+      "recommendation": "Testar campanha de serviços em Balsas e oferta combinada de filtros em Imperatriz.",
+      "confidence": 82
+    },
+    {
+      "id": "notifications",
+      "title": "Notificações",
+      "description": "Eventos recentes do sistema.",
+      "format": "number",
+      "columns": [
+        { "key": "time", "label": "Horário" },
+        { "key": "source", "label": "Origem" },
+        { "key": "event", "label": "Evento" },
+        { "key": "impact", "label": "Impacto" }
+      ],
+      "rows": [
+        { "time": "18:42", "source": "Vendas", "event": "Pedido #5482 finalizado em Imperatriz", "impact": "R$ 18.920" },
+        { "time": "18:21", "source": "Estoque", "event": "Ruptura prevista em Óleo 0W20", "impact": "Alto" },
+        { "time": "17:58", "source": "Financeiro", "event": "Conciliação PIX concluída", "impact": "R$ 142.600" },
+        { "time": "17:33", "source": "Logística", "event": "Transferência para Santa Inês liberada", "impact": "24 itens" }
+      ],
+      "insight": "A operação está com eventos relevantes em todos os módulos principais."
+    }
+  ]
+}

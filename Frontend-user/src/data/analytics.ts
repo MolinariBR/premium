@@ -15,6 +15,7 @@ export type IntelligenceModuleId =
   | 'employees'
   | 'logistics'
   | 'geographic'
+  | 'territorial'
   | 'marketing'
   | 'predictive'
   | 'prescriptive'
@@ -141,6 +142,7 @@ export const DASHBOARD_CARD_IDS: DashboardCardId[] = [
   'employees',
   'logistics',
   'geographic',
+  'territorial',
   'marketing',
   'predictive',
   'prescriptive',
@@ -165,6 +167,7 @@ export const DEFAULT_DASHBOARD_CARDS: DashboardCardConfig[] = [
   { id: 'employees', size: 'standard', height: 'normal' },
   { id: 'logistics', size: 'standard', height: 'normal' },
   { id: 'geographic', size: 'standard', height: 'normal' },
+  { id: 'territorial', size: 'standard', height: 'normal' },
   { id: 'marketing', size: 'standard', height: 'normal' },
   { id: 'predictive', size: 'standard', height: 'normal' },
   { id: 'prescriptive', size: 'standard', height: 'normal' },
@@ -568,8 +571,16 @@ export const INTELLIGENCE_MODULES: IntelligenceModule[] = [
     shortTitle: 'Cliente',
     description: '',
     icon: 'users',
-    chart: 'none',
-    chartData: [],
+    chart: 'area',
+    chartData: [
+      { name: 'D-6', value: 74 },
+      { name: 'D-5', value: 76 },
+      { name: 'D-4', value: 73 },
+      { name: 'D-3', value: 78 },
+      { name: 'D-2', value: 82 },
+      { name: 'Ontem', value: 85 },
+      { name: 'Hoje', value: 81 },
+    ],
     metrics: [
       { label: 'VIP', value: '184', tone: 'success' },
       { label: 'Fiel', value: '612' },
@@ -710,6 +721,32 @@ export const INTELLIGENCE_MODULES: IntelligenceModule[] = [
     ],
   },
   {
+    id: 'territorial',
+    title: 'Radar Regional',
+    shortTitle: 'Regional',
+    description: '',
+    icon: 'map-pin',
+    chart: 'bar',
+    chartData: [
+      { name: 'Sul MA', value: 88 },
+      { name: 'Norte MA', value: 74 },
+      { name: 'PA', value: 58 },
+      { name: 'Centro', value: 82 },
+    ],
+    metrics: [
+      { label: 'Potencial', value: '+18%', tone: 'success' },
+      { label: 'ROAS regional', value: '4,8x', tone: 'success' },
+      { label: 'Cobertura', value: '72%', tone: 'warning' },
+      { label: 'Ação', value: 'Reforçar Sul MA', tone: 'info' },
+    ],
+    decisionLevels: [
+      ['Operacional', 'Sul do Maranhão combina maior potencial comercial com resposta forte de marketing.'],
+      ['Analítico', 'A oportunidade depende de cobertura de estoque antes de ampliar campanha.'],
+      ['Preditivo', 'Sem reforço de estoque, a conversão regional deve perder tração nos próximos dias.'],
+      ['Prescritivo', 'Aumentar verba regional apenas junto com transferência ou compra de SKUs classe A.'],
+    ],
+  },
+  {
     id: 'marketing',
     title: 'Inteligência de Marketing',
     shortTitle: 'Marketing',
@@ -757,8 +794,13 @@ export const INTELLIGENCE_MODULES: IntelligenceModule[] = [
     shortTitle: 'Prescritiva',
     description: '',
     icon: 'check-circle',
-    chart: 'none',
-    chartData: [],
+    chart: 'bar',
+    chartData: [
+      { name: 'Compra', value: 82 },
+      { name: 'Cobrança', value: 68 },
+      { name: 'Estoque', value: 74 },
+      { name: 'Margem', value: 57 },
+    ],
     metrics: [
       { label: 'Ações abertas', value: '9' },
       { label: 'Impacto estimado', value: 'R$ 184K' },

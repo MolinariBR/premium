@@ -534,6 +534,283 @@ export function saudeDepartamentos() {
   }))
 }
 
+const analyticsMetricCatalogData = [
+  {
+    id: "revenue",
+    titulo: "Receita",
+    modulo: "commercial",
+    tipo: "kpi",
+    formato: "currency",
+    valor: 6128400,
+    tendencia: 12.4,
+    insight: "Imperatriz e Santa Inês sustentam o crescimento do período.",
+    recomendacao: "Priorizar reposição nas unidades que combinam alta venda com estoque baixo.",
+    previsao: "Mantido o ritmo atual, a receita fecha 7% acima da meta mensal.",
+  },
+  {
+    id: "profit",
+    titulo: "Lucro",
+    modulo: "finance",
+    tipo: "kpi",
+    formato: "currency",
+    valor: 1897200,
+    tendencia: 8.1,
+    insight: "Margem resiliente mesmo com aumento de custo em diesel.",
+    recomendacao: "Revisar elasticidade em SKUs de alta saída antes de novas promoções.",
+    previsao: "A margem tende a permanecer acima de 30% se o mix atual for mantido.",
+  },
+  {
+    id: "orders",
+    titulo: "Pedidos",
+    modulo: "commercial",
+    tipo: "kpi",
+    formato: "number",
+    valor: 4386,
+    tendencia: 6.8,
+    insight: "Alta em pedidos pequenos elevou giro e pressão logística.",
+    recomendacao: "Agrupar expedição de pedidos recorrentes para reduzir custo por entrega.",
+    previsao: "O volume deve superar 4.700 pedidos se a cadência semanal continuar.",
+  },
+  {
+    id: "average-ticket",
+    titulo: "Ticket Médio",
+    modulo: "commercial",
+    tipo: "kpi",
+    formato: "currency",
+    valor: 1397,
+    tendencia: 3.2,
+    insight: "Combos de lubrificantes com filtros puxaram o ticket.",
+    recomendacao: "Manter oferta combinada em filtros para clientes de frota.",
+    previsao: "Ticket tende a subir para R$ 1.450 com recomposição de combos.",
+  },
+  {
+    id: "monthly-revenue",
+    titulo: "Receita Mensal",
+    modulo: "commercial",
+    tipo: "line",
+    formato: "currency",
+    series: [
+      { chave: "value", nome: "Receita" },
+      { chave: "profit", nome: "Lucro" },
+      { chave: "goal", nome: "Meta" },
+    ],
+    dados: [
+      { label: "Jan", value: 4820000, profit: 1460000, goal: 4700000 },
+      { label: "Fev", value: 5018000, profit: 1512000, goal: 4920000 },
+      { label: "Mar", value: 5264000, profit: 1608000, goal: 5100000 },
+      { label: "Abr", value: 5482000, profit: 1675000, goal: 5320000 },
+      { label: "Mai", value: 5719000, profit: 1754000, goal: 5560000 },
+      { label: "Jun", value: 5936000, profit: 1813000, goal: 5800000 },
+      { label: "Jul", value: 6128400, profit: 1897200, goal: 5960000 },
+    ],
+    insight: "Receita e lucro sobem juntos desde março, sem perda de margem relevante.",
+    recomendacao: "Comparar mix das unidades líderes antes de ampliar estoque de baixa margem.",
+    previsao: "Agosto deve ficar entre R$ 6,2 mi e R$ 6,4 mi se não houver ruptura nos lubrificantes classe A.",
+  },
+  {
+    id: "monthly-orders",
+    titulo: "Pedidos por Mês",
+    modulo: "commercial",
+    tipo: "bar",
+    formato: "number",
+    dados: [
+      { label: "Jan", value: 3280 },
+      { label: "Fev", value: 3472 },
+      { label: "Mar", value: 3618 },
+      { label: "Abr", value: 3824 },
+      { label: "Mai", value: 4019 },
+      { label: "Jun", value: 4238 },
+      { label: "Jul", value: 4386 },
+    ],
+    insight: "Pedidos crescem de forma consistente, mas com ticket ainda dependente de combos.",
+    recomendacao: "Acompanhar fila logística nos dias de pico para não perder SLA.",
+    previsao: "A cadência atual indica crescimento de 5% a 8% no próximo ciclo.",
+  },
+  {
+    id: "top-products",
+    titulo: "Top Produtos",
+    modulo: "products",
+    tipo: "bar",
+    formato: "currency",
+    dados: produtos
+      .map(produto => ({ label: produto.nome, value: Math.round(produto.precoMedio * produto.vendas30d), margem: produto.margem, estoque: produto.estoque }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5),
+    insight: "Dois lubrificantes concentram a maior parte do faturamento de produto.",
+    recomendacao: "Garantir cobertura dos líderes e usar filtros como venda complementar.",
+    previsao: "Óleo 15W40 pode ultrapassar R$ 800 mil se a demanda de frotas se mantiver.",
+  },
+  {
+    id: "categories",
+    titulo: "Categorias",
+    modulo: "products",
+    tipo: "pie",
+    formato: "percent",
+    dados: [
+      { label: "Lubrificantes", value: 54 },
+      { label: "Filtros", value: 18 },
+      { label: "Pneus", value: 14 },
+      { label: "Serviços", value: 9 },
+      { label: "Aditivos", value: 5 },
+    ],
+    insight: "Lubrificantes seguem dominantes, mas filtros têm bom papel de margem.",
+    recomendacao: "Não usar promoção agressiva em filtros sem cruzar margem por vendedor.",
+    previsao: "Pneus podem ganhar participação se o canal atacado receber reforço comercial.",
+  },
+  {
+    id: "top-clients",
+    titulo: "Top Clientes",
+    modulo: "customer",
+    tipo: "table",
+    formato: "currency",
+    linhas: vendas.clientes.map(cliente => ({ cliente: cliente.nome, segmento: cliente.segmento, valor: cliente.receita, recorrencia: cliente.recorrencia })),
+    insight: "Clientes de frota concentram recompra e maior previsibilidade.",
+    recomendacao: "Criar alerta de recompra para clientes de alto LTV antes do vencimento médio.",
+  },
+  {
+    id: "top-sellers",
+    titulo: "Top Vendedores",
+    modulo: "employees",
+    tipo: "table",
+    formato: "currency",
+    linhas: vendas.vendedores.map(vendedor => ({ vendedor: vendedor.nome, valor: vendedor.receita, pedidos: vendedor.pedidos, conversao: vendedor.conversao })),
+    insight: "Top vendedores combinam venda consultiva e mix de produtos complementares.",
+    recomendacao: "Replicar roteiro de oferta dos líderes para vendedores abaixo da meta.",
+  },
+  {
+    id: "alerts",
+    titulo: "Alertas",
+    modulo: "strategic",
+    tipo: "table",
+    formato: "number",
+    linhas: alertas.map(alerta => ({ area: alerta.area, alerta: alerta.mensagem, prioridade: alerta.tipo, acao: alerta.acao })),
+    insight: "Alertas mais críticos estão ligados a estoque e fiscal.",
+    recomendacao: "Resolver primeiro ruptura prevista e NF-e rejeitada para preservar faturamento.",
+  },
+  {
+    id: "operation-health",
+    titulo: "Saúde Operacional",
+    modulo: "strategic",
+    tipo: "gauge",
+    formato: "percent",
+    valor: 87,
+    alvo: 95,
+    tendencia: 4.6,
+    insight: "A operação está saudável, mas ainda abaixo da zona ideal por causa de rupturas e rejeições fiscais.",
+    anomalia: "Dois alertas fiscais aparecem fora do padrão normal para quarta-feira.",
+    correlacao: "Quando rupturas sobem, o SLA logístico cai em média 6 pontos no mesmo dia.",
+    sazonalidade: "O fim de semana reduz pressão fiscal, mas aumenta acúmulo de separação na segunda.",
+    recomendacao: "Priorizar NF-e rejeitada e ruptura de Óleo 0W20 antes de redistribuir equipe.",
+    previsao: "O índice tende a chegar a 91% se as pendências fiscais forem resolvidas até amanhã.",
+    confianca: 86,
+  },
+  {
+    id: "sales-heatmap",
+    titulo: "Heatmap Unidade x Categoria",
+    modulo: "geographic",
+    tipo: "heatmap",
+    formato: "currency",
+    dados: [
+      { group: "Imperatriz", label: "Lubrificantes", value: 842000 },
+      { group: "Imperatriz", label: "Filtros", value: 218000 },
+      { group: "Imperatriz", label: "Pneus", value: 164000 },
+      { group: "Santa Inês", label: "Lubrificantes", value: 724000 },
+      { group: "Santa Inês", label: "Filtros", value: 196000 },
+      { group: "Ananindeua", label: "Pneus", value: 204000 },
+      { group: "Balsas", label: "Serviços", value: 54000 },
+    ],
+    insight: "Imperatriz concentra lubrificantes, enquanto Ananindeua tem maior força relativa em pneus.",
+    anomalia: "Balsas aparece com serviços abaixo do esperado para o volume de lubrificantes.",
+    correlacao: "Unidades com maior venda de filtros também elevam recompra de lubrificantes em até 11%.",
+    recomendacao: "Testar campanha de serviços em Balsas e oferta combinada de filtros em Imperatriz.",
+    previsao: "Se o giro de pneus em Ananindeua continuar, a categoria pode superar R$ 230 mil no próximo ciclo.",
+    confianca: 82,
+  },
+]
+
+const metricById = id => analyticsMetricCatalogData.find(metric => metric.id === id)
+
+export function listarMetricasAnalytics(filtros = {}) {
+  return {
+    filtros,
+    total: analyticsMetricCatalogData.length,
+    metricas: analyticsMetricCatalogData.map(({ id, titulo, modulo, tipo, formato, insight, recomendacao, previsao }) => ({
+      id,
+      titulo,
+      modulo,
+      tipo,
+      formato,
+      insight,
+      recomendacao,
+      previsao,
+    })),
+  }
+}
+
+export function consultarMetricaAnalytics(metricId, filtros = {}) {
+  const metric = metricById(metricId)
+  return metric ? { filtros, metrica: metric } : { filtros, metrica: null, erro: `Métrica não encontrada: ${metricId}` }
+}
+
+export function consultarContextoWidget({ widgetId, metricId, filtros = {} }) {
+  const metric = metricById(metricId)
+  return {
+    widgetId,
+    filtros,
+    metrica: metric,
+    contexto: metric
+      ? `${metric.titulo} pertence ao módulo ${metric.modulo} e deve ser analisado como ${metric.tipo}.`
+      : `Widget ${widgetId || "sem id"} não tem métrica reconhecida.`,
+  }
+}
+
+export function compararMetricasAnalytics(metricIds = [], filtros = {}) {
+  const metricas = metricIds.map(metricById).filter(Boolean)
+  return {
+    filtros,
+    metricas,
+    leitura:
+      metricas.length > 1
+        ? `Comparação simulada entre ${metricas.map(metric => metric.titulo).join(", ")}. Priorize relações entre tendência, margem, volume e alerta operacional.`
+        : "Envie duas ou mais métricas para uma comparação contextual.",
+  }
+}
+
+export function preverMetricaAnalytics(metricId, filtros = {}, horizonte = "30 dias") {
+  const metric = metricById(metricId)
+  return {
+    filtros,
+    horizonte,
+    metrica: metric,
+    previsao: metric?.previsao || "Sem previsão específica para esta métrica.",
+    confianca: metric?.confianca ?? 78,
+    impactoEsperado: metric?.tipo === "kpi" ? "impacto direto no resultado consolidado" : "impacto indireto nos indicadores relacionados",
+  }
+}
+
+export function explicarAnomaliasAnalytics(metricId, filtros = {}) {
+  const metric = metricById(metricId)
+  return {
+    filtros,
+    metrica: metric,
+    anomalia: metric?.anomalia || "Não há anomalia explícita cadastrada para esta métrica.",
+    correlacao: metric?.correlacao || "Correlação principal deve ser avaliada com os widgets selecionados no dashboard.",
+    sazonalidade: metric?.sazonalidade || "Sem sazonalidade específica registrada para esta métrica.",
+  }
+}
+
+export function consultarDashboardContext({ dashboardId = "premium-lub-executive", widgetIds = [], metricIds = [], filtros = {} } = {}) {
+  const ids = [...new Set(metricIds.length ? metricIds : widgetIds)]
+  const metricas = ids.map(id => metricById(id.replace(/^(kpi|chart|table|gauge|heatmap)-/, ""))).filter(Boolean)
+
+  return {
+    dashboardId,
+    filtros,
+    metricas: metricas.length ? metricas : analyticsMetricCatalogData.slice(0, 6),
+    leitura: "Contexto consolidado para o Copiloto Analytics cruzar widgets, filtros e módulos sem depender de pergunta longa do usuário.",
+  }
+}
+
 export function analyticsIntelligence(modulo = "todos") {
   const modules = [
     {

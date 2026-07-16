@@ -7,6 +7,8 @@ import Chat from '@/pages/Chat'
 import Nfe from '@/pages/Nfe'
 import Login from '@/pages/Login'
 import Analytics from './pages/Analytics'
+import AnalyticsDashboardPage from '@/analytics/pages/AnalyticsDashboardPage'
+import MetricAnalysisPage from '@/analytics/pages/MetricAnalysisPage'
 import LubAI from './pages/LubAI'
 import Logistica from './pages/Logistica'
 import Estoque from './pages/Estoque'
@@ -46,6 +48,8 @@ export const routes: RouteObject[] = [
   { path: '/notificacoes', element: <Notificacoes /> },
   { path: '/suporte', element: <Suporte /> },
   { path: '/analytics', element: <Analytics /> },
+  { path: '/analytics-engine', element: <AnalyticsDashboardPage /> },
+  { path: '/analytics-engine/metric/:id', element: <MetricAnalysisPage /> },
   { path: '/inventario', element: <Inventario /> },
   { path: '/estoque', element: <Estoque /> },
   { path: '/logistica', element: <Logistica /> },

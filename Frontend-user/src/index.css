@@ -104,3 +104,29 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 }
+
+@layer components {
+  .analytics-grid .react-grid-item {
+    transition: transform 180ms ease, width 180ms ease, height 180ms ease;
+  }
+
+  .analytics-grid .react-grid-item.react-grid-placeholder {
+    border-radius: 1rem;
+    background: hsl(var(--primary) / 0.14);
+    border: 1px solid hsl(var(--primary) / 0.24);
+    opacity: 1;
+  }
+
+  .analytics-grid .react-resizable-handle {
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .analytics-grid.is-editing .react-resizable-handle {
+    opacity: 1;
+  }
+
+  .analytics-grid .react-resizable-handle::after {
+    border-color: hsl(var(--primary) / 0.68);
+  }
+}

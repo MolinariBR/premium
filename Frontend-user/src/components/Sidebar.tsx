@@ -27,6 +27,7 @@ const navSections = [
       { to: '/unidades', label: 'Unidades', icon: LayoutDashboard },
       { to: '/departamentos', label: 'Departamentos', icon: Building2 },
       { to: '/analytics', label: 'Analytics', icon: TrendingUp },
+      { to: '/analytics-engine', label: 'Analytics Engine', icon: BarChart3 },
     ],
   },
   {

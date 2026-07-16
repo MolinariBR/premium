@@ -4,19 +4,26 @@ import { z } from "zod"
 import {
   alertas,
   analyticsIntelligence,
+  compararMetricasAnalytics,
   clientesRfm,
+  consultarContextoWidget,
+  consultarDashboardContext,
+  consultarMetricaAnalytics,
   departamentos,
   empresa,
   estoqueResumo,
+  explicarAnomaliasAnalytics,
   financeiro,
   fiscal,
   frotaClientes,
   fornecedores,
   funcionarios,
   geografico,
+  listarMetricasAnalytics,
   logistica,
   marketing,
   orcamentos,
+  preverMetricaAnalytics,
   previsoes,
   produtos,
   recomendacoes,
@@ -78,6 +85,93 @@ server.registerTool(
     }),
   },
   async ({ modulo, periodo, unidade }) => text({ contexto: { periodo, unidade }, ...analyticsIntelligence(modulo) }),
+)
+
+server.registerTool(
+  "listar_metricas_analytics",
+  {
+    description: "Lista métricas disponíveis para dashboards e widgets do Analytics Engine, com módulo, tipo, insight, recomendação e previsão.",
+    inputSchema: z.object({
+      filtros: z.record(z.any()).optional().default({}),
+    }),
+  },
+  async ({ filtros }) => text(listarMetricasAnalytics(filtros)),
+)
+
+server.registerTool(
+  "consultar_metrica_analytics",
+  {
+    description: "Retorna dados, insight, recomendação e previsão de uma métrica específica do Analytics Engine.",
+    inputSchema: z.object({
+      metricId: z.string(),
+      filtros: z.record(z.any()).optional().default({}),
+    }),
+  },
+  async ({ metricId, filtros }) => text(consultarMetricaAnalytics(metricId, filtros)),
+)
+
+server.registerTool(
+  "consultar_contexto_widget",
+  {
+    description: "Retorna contexto de um widget do Analytics a partir do widgetId, metricId e filtros atuais da tela.",
+    inputSchema: z.object({
+      widgetId: z.string().optional(),
+      metricId: z.string(),
+      filtros: z.record(z.any()).optional().default({}),
+    }),
+  },
+  async ({ widgetId, metricId, filtros }) => text(consultarContextoWidget({ widgetId, metricId, filtros })),
+)
+
+server.registerTool(
+  "comparar_metricas",
+  {
+    description: "Compara duas ou mais métricas/widgets selecionados no Analytics Engine.",
+    inputSchema: z.object({
+      metricIds: z.array(z.string()).optional().default([]),
+      filtros: z.record(z.any()).optional().default({}),
+    }),
+  },
+  async ({ metricIds, filtros }) => text(compararMetricasAnalytics(metricIds, filtros)),
+)
+
+server.registerTool(
+  "prever_metrica",
+  {
+    description: "Gera previsão simulada para uma métrica/widget do Analytics Engine.",
+    inputSchema: z.object({
+      metricId: z.string(),
+      horizonte: z.string().optional().default("30 dias"),
+      filtros: z.record(z.any()).optional().default({}),
+    }),
+  },
+  async ({ metricId, horizonte, filtros }) => text(preverMetricaAnalytics(metricId, filtros, horizonte)),
+)
+
+server.registerTool(
+  "explicar_anomalias",
+  {
+    description: "Explica anomalias, correlações e sazonalidade de uma métrica/widget do Analytics Engine.",
+    inputSchema: z.object({
+      metricId: z.string(),
+      filtros: z.record(z.any()).optional().default({}),
+    }),
+  },
+  async ({ metricId, filtros }) => text(explicarAnomaliasAnalytics(metricId, filtros)),
+)
+
+server.registerTool(
+  "consultar_dashboard_context",
+  {
+    description: "Retorna contexto consolidado de dashboard, widgets, métricas e filtros para o Copiloto Analytics.",
+    inputSchema: z.object({
+      dashboardId: z.string().optional().default("premium-lub-executive"),
+      widgetIds: z.array(z.string()).optional().default([]),
+      metricIds: z.array(z.string()).optional().default([]),
+      filtros: z.record(z.any()).optional().default({}),
+    }),
+  },
+  async ({ dashboardId, widgetIds, metricIds, filtros }) => text(consultarDashboardContext({ dashboardId, widgetIds, metricIds, filtros })),
 )
 
 server.registerTool(

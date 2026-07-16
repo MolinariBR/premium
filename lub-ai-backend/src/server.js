@@ -16,6 +16,13 @@ const PORT = Number(readConfig('LUB_AI_BACKEND_PORT') || 3333)
 const GEMINI_MODEL = 'gemini-2.5-flash'
 const TOOL_SPECS = [
   ['consultar_analytics_intelligence', 'Módulos de Decision Intelligence do Analytics com níveis operacional, analítico, preditivo e prescritivo. Args opcionais: modulo, periodo, unidade.'],
+  ['listar_metricas_analytics', 'Catálogo de métricas/widgets do Analytics Engine. Args opcionais: filtros.'],
+  ['consultar_metrica_analytics', 'Dados e inteligência de uma métrica específica do Analytics Engine. Args: metricId, filtros.'],
+  ['consultar_contexto_widget', 'Contexto estruturado de widget ativo no Analytics Engine. Args: widgetId, metricId, filtros.'],
+  ['comparar_metricas', 'Comparação entre métricas/widgets selecionados. Args: metricIds, filtros.'],
+  ['prever_metrica', 'Previsão simulada para uma métrica/widget. Args: metricId, horizonte, filtros.'],
+  ['explicar_anomalias', 'Anomalias, correlações e sazonalidade de uma métrica/widget. Args: metricId, filtros.'],
+  ['consultar_dashboard_context', 'Contexto consolidado de dashboard, widgets, métricas e filtros do Copiloto Analytics. Args: dashboardId, widgetIds, metricIds, filtros.'],
   ['consultar_perfil_empresa', 'Perfil institucional, missão, visão, valores, atuação, produtos, serviços e unidades. Sem argumentos.'],
   ['consultar_unidades', 'Unidades, cidades, endereços, contatos, gerentes, funcionários e status. Args opcionais: cidade, uf.'],
   ['consultar_receita', 'Faturamento, receita líquida e tendência por unidade. Args opcionais: unidade.'],
@@ -302,26 +309,157 @@ function detectAnalyticsModule(question) {
   return 'todos'
 }
 
+const VALID_ANALYTICS_MODULES = new Set([
+  'todos',
+  'commercial',
+  'stock',
+  'products',
+  'services',
+  'customer',
+  'fleet',
+  'finance',
+  'purchases',
+  'employees',
+  'logistics',
+  'geographic',
+  'marketing',
+  'predictive',
+  'prescriptive',
+  'regulatory',
+  'strategic',
+])
+
+const METRIC_MODULES = {
+  revenue: 'commercial',
+  profit: 'finance',
+  orders: 'commercial',
+  'average-ticket': 'commercial',
+  'monthly-revenue': 'commercial',
+  'monthly-orders': 'commercial',
+  'top-products': 'products',
+  categories: 'products',
+  'top-clients': 'customer',
+  'top-sellers': 'employees',
+  'last-orders': 'commercial',
+  alerts: 'strategic',
+  'operation-health': 'strategic',
+  'sales-heatmap': 'geographic',
+  notifications: 'strategic',
+}
+
+function normalizeAnalyticsModuleName(moduleName, metricIds = [], question = '') {
+  const normalized = normalizeQuestion(moduleName || '')
+  if (VALID_ANALYTICS_MODULES.has(normalized)) return normalized
+
+  const metricModule = metricIds.map(metricId => METRIC_MODULES[metricId]).find(Boolean)
+  if (metricModule) return metricModule
+
+  return detectAnalyticsModule(question)
+}
+
+function extractCopilotWidgets(context = {}) {
+  const activeWidget = context.activeWidget?.widget && context.activeWidget?.metric ? [context.activeWidget] : []
+  const selectedWidgets = Array.isArray(context.selectedWidgets) ? context.selectedWidgets : []
+  const combined = [...activeWidget, ...selectedWidgets].filter(item => item?.widget && item?.metric)
+  const byMetric = new Map(combined.map(item => [item.metric.id, item]))
+  return [...byMetric.values()]
+}
+
+function normalizeAnalyticsContext(context = {}, question = '') {
+  const widgets = extractCopilotWidgets(context)
+  const metricIds = widgets.map(item => item.metric.id).filter(Boolean)
+  const widgetIds = widgets.map(item => item.widget.id).filter(Boolean)
+  const activeMetricId = context.activeWidget?.metric?.id || metricIds[0]
+  const activeWidgetId = context.activeWidget?.widget?.id || widgetIds[0]
+  const filters = context.filters && typeof context.filters === 'object' ? context.filters : {}
+  const period = context.period || context.periodName || context.periodId || filters.period || context.dashboard?.period || '30 dias'
+  const unit = context.companyId || filters.unit || context.company || 'grupo'
+
+  return {
+    ...context,
+    filters,
+    period,
+    companyId: unit,
+    module: normalizeAnalyticsModuleName(context.module, metricIds, question),
+    action: context.action || 'analyze',
+    dashboardId: context.dashboard?.id || context.dashboardId || 'premium-lub-executive',
+    activeMetricId,
+    activeWidgetId,
+    metricIds,
+    widgetIds,
+  }
+}
+
 function detectAnalyticsToolCalls(question, context = {}) {
   if (isCasualConversation(question)) return []
 
-  const modulo = context.module || detectAnalyticsModule(question)
+  const analyticsContext = normalizeAnalyticsContext(context, question)
+  const modulo = analyticsContext.module
   const calls = [
     {
       name: 'consultar_analytics_intelligence',
       arguments: {
         modulo,
-        periodo: context.period || '30 dias',
-        unidade: context.companyId || 'grupo',
+        periodo: analyticsContext.period,
+        unidade: analyticsContext.companyId,
       },
     },
   ]
 
   const q = normalizeQuestion(question)
   const add = (name, args = {}) => calls.push({ name, arguments: args })
+  const metricIds = analyticsContext.metricIds
+  const activeMetricId = analyticsContext.activeMetricId
+  const filtros = {
+    ...analyticsContext.filters,
+    periodo: analyticsContext.period,
+    unidade: analyticsContext.companyId,
+    escopo: analyticsContext.scope,
+  }
+
+  if (analyticsContext.scope || metricIds.length) {
+    add('consultar_dashboard_context', {
+      dashboardId: analyticsContext.dashboardId,
+      widgetIds: analyticsContext.widgetIds,
+      metricIds,
+      filtros,
+    })
+  }
+
+  if (activeMetricId) {
+    add('consultar_contexto_widget', {
+      widgetId: analyticsContext.activeWidgetId,
+      metricId: activeMetricId,
+      filtros,
+    })
+    add('consultar_metrica_analytics', { metricId: activeMetricId, filtros })
+  } else {
+    add('listar_metricas_analytics', { filtros })
+  }
+
+  if (metricIds.length > 1 || analyticsContext.action === 'compare' || q.includes('compar')) {
+    add('comparar_metricas', { metricIds, filtros })
+  }
+
+  if (activeMetricId && (analyticsContext.action === 'predict' || q.includes('preve') || q.includes('previs') || q.includes('projet'))) {
+    add('prever_metrica', { metricId: activeMetricId, horizonte: '30 dias', filtros })
+  }
+
+  if (
+    activeMetricId &&
+    (analyticsContext.action === 'explain' ||
+      q.includes('por que') ||
+      q.includes('porque') ||
+      q.includes('caiu') ||
+      q.includes('queda') ||
+      q.includes('anomalia') ||
+      q.includes('comportamento'))
+  ) {
+    add('explicar_anomalias', { metricId: activeMetricId, filtros })
+  }
 
   if (modulo === 'todos' || ['commercial'].includes(modulo) || q.includes('receita') || q.includes('faturament')) {
-    add('consultar_receita', { unidade: context.companyId || 'grupo' })
+    add('consultar_receita', { unidade: analyticsContext.companyId })
     add('consultar_vendas')
   }
   if (modulo === 'stock' || q.includes('estoque') || q.includes('ruptura')) add('consultar_estoque')
@@ -527,6 +665,9 @@ IMPORTANTE:
 - Este chat lateral NÃO renderiza OpenUI. Nunca responda com "root =", Card(), Markdown, tabelas markdown ou código.
 - Responda somente JSON válido, sem texto fora do JSON.
 - Use os dados MCP como fonte principal.
+- O contexto da tela já informa escopo, dashboard, widget ativo, widgets selecionados, filtros e ação solicitada. Não peça esses dados de novo se eles estiverem no contexto.
+- Se o escopo for widget, responda sobre o widget ativo. Se o escopo for seleção, relacione os widgets selecionados. Se o escopo for dashboard, resuma a tela.
+- Para previsão, diferencie claramente dado observado, projeção simulada e ação recomendada.
 - A LLM comunica e recomenda; não calcule imposto, CFOP, CST, NCM, SPED ou validação fiscal crítica. Quando o assunto for fiscal, explique que o motor determinístico deve validar.
 - Se o dado não existir no contexto, diga a limitação no campo "text".
 - Prefira respostas curtas: 2 a 5 frases no máximo.
@@ -659,6 +800,67 @@ function analyticsFallbackResponse({ question, toolCalls, toolResults, source = 
     }
   }
 
+  const widgetMetric = toolResults.consultar_contexto_widget?.metrica || toolResults.consultar_metrica_analytics?.metrica
+  const forecast = toolResults.prever_metrica
+  const anomalies = toolResults.explicar_anomalias
+  const comparison = toolResults.comparar_metricas
+
+  if (Array.isArray(comparison?.metricas) && comparison.metricas.length > 1) {
+    const names = comparison.metricas.map(metric => metric.titulo).join(', ')
+    return {
+      text: `Comparei ${names}. A leitura principal é observar se crescimento, margem e volume avançam juntos ou se um indicador está sustentando o resultado sozinho. ${comparison.leitura}`,
+      tone: 'info',
+      facts: comparison.metricas.slice(0, 4).map(metric => ({ label: metric.titulo, value: compactValue(metric.valor ?? metric.tendencia ?? metric.tipo) })),
+      actions: [{ label: 'Abrir relação entre os indicadores', intent: 'comparar_metricas' }],
+      usedTools: toolCalls.map(call => call.name),
+      source,
+    }
+  }
+
+  if (forecast?.metrica) {
+    return {
+      text: `${forecast.metrica.titulo}: ${forecast.previsao} A confiança simulada é de ${forecast.confianca}%, com ${forecast.impactoEsperado}.`,
+      tone: forecast.confianca >= 80 ? 'success' : 'warning',
+      facts: [
+        { label: 'Métrica', value: forecast.metrica.titulo },
+        { label: 'Horizonte', value: forecast.horizonte },
+        { label: 'Confiança', value: `${forecast.confianca}%` },
+      ],
+      actions: forecast.metrica.recomendacao ? [{ label: forecast.metrica.recomendacao, intent: 'aplicar_recomendacao' }] : [],
+      usedTools: toolCalls.map(call => call.name),
+      source,
+    }
+  }
+
+  if (anomalies?.metrica) {
+    return {
+      text: `${anomalies.metrica.titulo}: ${anomalies.anomalia} ${anomalies.correlacao}`,
+      tone: anomalies.anomalia?.includes('Não há') ? 'default' : 'warning',
+      facts: [
+        { label: 'Métrica', value: anomalies.metrica.titulo },
+        { label: 'Sazonalidade', value: anomalies.sazonalidade },
+      ],
+      actions: anomalies.metrica.recomendacao ? [{ label: anomalies.metrica.recomendacao, intent: 'investigar_anomalia' }] : [],
+      usedTools: toolCalls.map(call => call.name),
+      source,
+    }
+  }
+
+  if (widgetMetric) {
+    return {
+      text: `${widgetMetric.titulo}: ${widgetMetric.insight || 'métrica carregada no contexto do widget.'} ${widgetMetric.recomendacao ? `Ação sugerida: ${widgetMetric.recomendacao}` : ''}`,
+      tone: ['stock', 'regulatory', 'purchases'].includes(widgetMetric.modulo) ? 'warning' : 'info',
+      facts: [
+        { label: 'Módulo', value: widgetMetric.modulo },
+        { label: 'Tipo', value: widgetMetric.tipo },
+        ...(typeof widgetMetric.valor !== 'undefined' ? [{ label: 'Valor', value: compactValue(widgetMetric.valor) }] : []),
+      ],
+      actions: widgetMetric.recomendacao ? [{ label: widgetMetric.recomendacao, intent: 'acao_widget' }] : [],
+      usedTools: toolCalls.map(call => call.name),
+      source,
+    }
+  }
+
   const analytics = toolResults.consultar_analytics_intelligence?.modules?.[0]
   const text = analytics
     ? `${analytics.titulo}: ${analytics.operacional} ${analytics.analitico} ${analytics.preditivo} Ação recomendada: ${analytics.prescritivo}`
@@ -675,7 +877,8 @@ function analyticsFallbackResponse({ question, toolCalls, toolResults, source = 
 }
 
 async function runAnalyticsAi({ question, history, context }) {
-  const { toolCalls, toolResults } = await callAnalyticsMcpTools(question, context)
+  const analyticsContext = normalizeAnalyticsContext(context, question)
+  const { toolCalls, toolResults } = await callAnalyticsMcpTools(question, analyticsContext)
 
   try {
     const ai = getGeminiClient()
@@ -687,7 +890,7 @@ async function runAnalyticsAi({ question, history, context }) {
         responseMimeType: 'application/json',
       },
     })
-    const result = await model.generateContent(analyticsPrompt({ question, history, context, toolCalls, toolResults }))
+    const result = await model.generateContent(analyticsPrompt({ question, history, context: analyticsContext, toolCalls, toolResults }))
     const parsed = parseAnalyticsJsonResponse(result.response.text())
 
     if (!parsed) {
