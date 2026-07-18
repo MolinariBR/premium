@@ -24,6 +24,46 @@ export type SaleRecord = {
   notes: string[]
 }
 
+export type SalesCustomerContext = {
+  id: string
+  name: string
+  document: string
+  type: 'Atacado' | 'Varejo'
+  city: string
+  status: string
+  segment: string
+  contact: string
+  phone: string
+  email: string
+  priceTable: string
+  lastPurchase: string
+  lastPurchaseValue: number
+  averageTicket: number
+  creditLimit: number
+  availableCredit: number
+  flexBalance: number
+  overdueAmount: number
+  openInvoices: number
+  lastInvoice: string
+  preferredChannel: string
+  daysSinceLastPurchase: number
+  frequency: string
+  risk: string
+  vehicles: string[]
+  notes: string[]
+  purchaseHistory: {
+    id: string
+    date: string
+    channel: SaleRecord['channel']
+    total: number
+    margin: number
+    invoice?: string
+    status: SalesStatus
+    items: number
+    summary: string
+  }[]
+}
+
 export type TransactionRecord = {
   id: string
   unit: string
@@ -105,6 +145,141 @@ export const userStatusLabels: Record<UserStatus, string> = {
   bloqueado: 'Bloqueado',
   convidado: 'Convidado',
 }
+
+export const salesCustomerContexts: SalesCustomerContext[] = [
+  {
+    id: 'auto-mecanica-central',
+    name: 'Auto Mecânica Central LTDA',
+    document: '18.392.741/0001-23',
+    type: 'Atacado',
+    city: 'São Luís, MA',
+    status: 'Crédito ok',
+    segment: 'Oficina mecânica',
+    contact: 'Roberto Lima',
+    phone: '(98) 98842-1030',
+    email: 'compras@mecanicacentral.com.br',
+    priceTable: 'Tabela Atacado A',
+    lastPurchase: '05/06/2026',
+    lastPurchaseValue: 890,
+    averageTicket: 650,
+    creditLimit: 5000,
+    availableCredit: 3660,
+    flexBalance: 420,
+    overdueAmount: 0,
+    openInvoices: 2,
+    lastInvoice: 'NF-e 000123456',
+    preferredChannel: 'WhatsApp',
+    daysSinceLastPurchase: 39,
+    frequency: 'Compra a cada 30-40 dias',
+    risk: 'Oportunidade de reativação',
+    vehicles: ['Frota leve', 'Diesel utilitário'],
+    notes: ['Prefere pagamento por boleto.', 'Compra filtros junto com lubrificantes quando há campanha.'],
+    purchaseHistory: [
+      { id: 'VEN-2026-1042', date: '11/07/2026', channel: 'Balcão', total: 2982.6, margin: 28.4, invoice: 'NF-e 000123456', status: 'faturada', items: 5, summary: 'Lubrificantes, filtros diesel e bateria.' },
+      { id: 'VEN-2026-0971', date: '05/06/2026', channel: 'Atacado', total: 890, margin: 31.2, invoice: 'NF-e 000122818', status: 'faturada', items: 3, summary: 'Reposição de filtros e óleo 5W30.' },
+      { id: 'VEN-2026-0844', date: '28/04/2026', channel: 'Balcão', total: 1260, margin: 29.8, invoice: 'NF-e 000121904', status: 'faturada', items: 4, summary: 'Kit revisão frota leve.' },
+    ],
+  },
+  {
+    id: 'joao-paulo',
+    name: 'João Paulo Ferreira',
+    document: '021.345.678-90',
+    type: 'Varejo',
+    city: 'Ananindeua, PA',
+    status: 'VIP varejo',
+    segment: 'Cliente balcão',
+    contact: 'João Paulo',
+    phone: '(91) 99120-4481',
+    email: 'joao.paulo@email.com',
+    priceTable: 'Tabela Balcão',
+    lastPurchase: '12/07/2026',
+    lastPurchaseValue: 312,
+    averageTicket: 285,
+    creditLimit: 1200,
+    availableCredit: 1040,
+    flexBalance: 86,
+    overdueAmount: 0,
+    openInvoices: 0,
+    lastInvoice: 'Cupom 002918',
+    preferredChannel: 'WhatsApp',
+    daysSinceLastPurchase: 6,
+    frequency: 'Compra a cada 15-20 dias',
+    risk: 'Cliente fiel com boa recorrência',
+    vehicles: ['Honda Civic 2019'],
+    notes: ['Costuma aceitar kit com palhetas e aditivo.', 'Sensível a prazo curto de retirada.'],
+    purchaseHistory: [
+      { id: 'VEN-2026-1304', date: '12/07/2026', channel: 'Balcão', total: 312, margin: 34.5, invoice: 'Cupom 002918', status: 'faturada', items: 3, summary: 'Óleo, filtro e aditivo.' },
+      { id: 'VEN-2026-1218', date: '24/06/2026', channel: 'Oficina', total: 450, margin: 41.7, invoice: 'Cupom 002733', status: 'faturada', items: 2, summary: 'Troca de óleo completa.' },
+      { id: 'VEN-2026-1102', date: '04/06/2026', channel: 'Balcão', total: 190, margin: 30.2, invoice: 'Cupom 002401', status: 'faturada', items: 2, summary: 'Filtro e palheta.' },
+    ],
+  },
+  {
+    id: 'transportes-norte',
+    name: 'Transportes Norte Brasil S/A',
+    document: '07.928.154/0001-66',
+    type: 'Atacado',
+    city: 'Belém, PA',
+    status: 'Validar crédito',
+    segment: 'Frota pesada',
+    contact: 'Amanda Ribeiro',
+    phone: '(91) 98801-7744',
+    email: 'compras@transportesnorte.com.br',
+    priceTable: 'Tabela Frota',
+    lastPurchase: '22/05/2026',
+    lastPurchaseValue: 3840,
+    averageTicket: 2960,
+    creditLimit: 12000,
+    availableCredit: 2150,
+    flexBalance: 1180,
+    overdueAmount: 740,
+    openInvoices: 4,
+    lastInvoice: 'NF-e 000124018',
+    preferredChannel: 'E-mail',
+    daysSinceLastPurchase: 57,
+    frequency: 'Compra a cada 45-60 dias',
+    risk: 'Limite próximo do teto',
+    vehicles: ['Caminhões diesel', 'Linha pesada'],
+    notes: ['Validar financeiro antes de liberar boleto.', 'Alta aderência a lubrificantes por volume.'],
+    purchaseHistory: [
+      { id: 'VEN-2026-1248', date: '22/05/2026', channel: 'Atacado', total: 3840, margin: 25.6, invoice: 'NF-e 000124018', status: 'pendente_financeiro', items: 8, summary: 'Lubrificantes linha pesada.' },
+      { id: 'VEN-2026-1030', date: '09/04/2026', channel: 'Atacado', total: 6180, margin: 27.1, invoice: 'NF-e 000121332', status: 'faturada', items: 14, summary: 'Kit filtros diesel e graxa EP2.' },
+      { id: 'VEN-2026-0886', date: '20/02/2026', channel: 'Atacado', total: 4420, margin: 24.3, invoice: 'NF-e 000119808', status: 'faturada', items: 9, summary: 'Óleo diesel e fluido hidráulico.' },
+    ],
+  },
+  {
+    id: 'mariana-costa',
+    name: 'Mariana Costa',
+    document: '738.491.201-04',
+    type: 'Varejo',
+    city: 'Imperatriz, MA',
+    status: 'Sem pendências',
+    segment: 'Cliente varejo',
+    contact: 'Mariana Costa',
+    phone: '(99) 98402-5520',
+    email: 'mariana.costa@email.com',
+    priceTable: 'Tabela Balcão',
+    lastPurchase: '30/06/2026',
+    lastPurchaseValue: 178,
+    averageTicket: 210,
+    creditLimit: 800,
+    availableCredit: 800,
+    flexBalance: 32,
+    overdueAmount: 0,
+    openInvoices: 0,
+    lastInvoice: 'Cupom 002771',
+    preferredChannel: 'WhatsApp',
+    daysSinceLastPurchase: 18,
+    frequency: 'Compra eventual',
+    risk: 'Oportunidade para kit de manutenção',
+    vehicles: ['Fiat Argo 2021'],
+    notes: ['Compra quando recebe alerta de revisão.', 'Aceita recomendação de serviço quando há agenda livre.'],
+    purchaseHistory: [
+      { id: 'VEN-2026-1197', date: '30/06/2026', channel: 'Balcão', total: 178, margin: 32.4, invoice: 'Cupom 002771', status: 'faturada', items: 2, summary: 'Filtro de cabine e aditivo.' },
+      { id: 'VEN-2026-1019', date: '16/05/2026', channel: 'Oficina', total: 360, margin: 39.8, invoice: 'Cupom 002198', status: 'faturada', items: 2, summary: 'Troca de óleo e filtro.' },
+      { id: 'VEN-2026-0904', date: '11/03/2026', channel: 'Balcão', total: 92, margin: 28.1, invoice: 'Cupom 001744', status: 'faturada', items: 1, summary: 'Palheta dianteira.' },
+    ],
+  },
+]
 
 export const salesRecords: SaleRecord[] = [
   {
