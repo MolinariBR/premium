@@ -1,6 +1,5 @@
 docs/
 Docs/
-*.md
 
 node_modules/
 dist/
