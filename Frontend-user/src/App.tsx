@@ -17,6 +17,10 @@ import Precificacao from './pages/Precificacao'
 import ProdutosServicos from './pages/ProdutosServicos'
 import CadastrosAuxiliares from './pages/CadastrosAuxiliares'
 import Vendas from './pages/Vendas'
+import VendasBalcao from './pages/VendasBalcao'
+import VendasCanal from './pages/VendasCanal'
+import VendasCotacoes from './pages/VendasCotacoes'
+import VendasLista from './pages/VendasLista'
 import Transacoes from './pages/Transacoes'
 import Usuarios from './pages/Usuarios'
 import PessoasMais from './pages/PessoasMais'
@@ -35,6 +39,10 @@ export const routes: RouteObject[] = [
   { path: '/departamentos', element: <Departments /> },
   { path: '/departamentos/:id', element: <DepartmentDetail /> },
   { path: '/vendas', element: <Vendas /> },
+  { path: '/vendas/balcao', element: <VendasBalcao /> },
+  { path: '/vendas/cotacoes', element: <VendasCotacoes /> },
+  { path: '/vendas/:canal/lista', element: <VendasLista /> },
+  { path: '/vendas/:canal', element: <VendasCanal /> },
   { path: '/transacoes', element: <Transacoes /> },
   { path: '/usuarios', element: <Usuarios /> },
   { path: '/pessoas-mais', element: <PessoasMais /> },
