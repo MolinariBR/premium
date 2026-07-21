@@ -278,8 +278,18 @@ Regras de tratamento:
 | Prerender web | vite-prerender-plugin | Em uso | Landingpage, Store e páginas públicas |
 | Mobile | Flutter + Dart | Escolhido | App mobile com Material Design 3 |
 | Estado mobile | Riverpod | Escolhido | Estado previsível e testável |
+| Rotas mobile | go_router | Escolhido | Navegação declarativa, deep links e guards por autenticação/permissão |
 | HTTP mobile | Dio | Escolhido | Cliente HTTP com interceptors |
+| Cliente API mobile | OpenAPI client gerado | Escolhido | Contratos sincronizados com a API oficial |
+| Modelos mobile | freezed + json_serializable + build_runner | Escolhido | Imutabilidade, serialização e tipagem de DTOs |
+| Banco local mobile | SQLite + Drift | Escolhido | Cache offline, fila local, migrations e consultas relacionais |
+| Storage seguro mobile | flutter_secure_storage | Escolhido | Tokens, credenciais locais e dados sensíveis |
+| Conectividade mobile | connectivity_plus | Escolhido | Detecção de rede e estratégia de sincronização |
 | Tempo real | SSE + WebSocket | Escolhido | SSE para atualizações gerais e WebSocket para fluxos bidirecionais |
+| Notificações mobile | Firebase Cloud Messaging + flutter_local_notifications | Escolhido | Push externo e notificações locais operacionais |
+| Recursos de dispositivo mobile | permission_handler + mobile_scanner + geolocator + camera | Escolhido | Permissões, leitura de código, localização e captura de imagem |
+| Observabilidade mobile | Sentry Flutter | Escolhido | Erros, performance e rastreio de releases no app |
+| Testes mobile | flutter_test + integration_test + mocktail + golden tests | Escolhido | Testes unitários, integração, doubles controlados e regressão visual |
 | Testes unitários | Vitest | Escolhido | Testes de domínio, serviços e utilitários |
 | Testes HTTP | Supertest | Escolhido | Testes de API |
 | Testes de integração realista | Testcontainers | Escolhido | PostgreSQL, Redis, OpenSearch e dependências reais em ambiente isolado |
@@ -679,10 +689,49 @@ Flutter
 Dart
 Material Design 3
 Riverpod
+go_router
 Dio
-WebSocket/SSE
-SQLite local ou Isar
+OpenAPI client gerado
+freezed
+json_serializable
+build_runner
+SQLite + Drift
+flutter_secure_storage
+connectivity_plus
+SSE
+web_socket_channel
+Firebase Cloud Messaging
+flutter_local_notifications
+permission_handler
+mobile_scanner
+geolocator
+camera
+Sentry Flutter
+flutter_test
+integration_test
+mocktail
+golden tests
 ```
+
+Decisões de uso:
+
+- `Flutter` e `Dart` são a base oficial do app mobile.
+- `Material Design 3` é o sistema visual do app, com tokens próprios da Premium Lub.
+- `Riverpod` é o padrão de estado.
+- `go_router` é o padrão de navegação, deep links e guards.
+- `Dio` é o cliente HTTP, com interceptors para autenticação, erro, retry e observabilidade.
+- Cliente gerado por `OpenAPI` deve ser usado para manter contratos alinhados com a API.
+- `freezed` e `json_serializable` são o padrão para modelos, DTOs e serialização.
+- `SQLite + Drift` é o padrão para cache local, fila offline, migrations e consultas relacionais.
+- `flutter_secure_storage` é obrigatório para tokens e dados sensíveis.
+- `connectivity_plus` deve orientar sync, fila local e experiência offline.
+- `SSE` atende atualizações gerais; `web_socket_channel` atende fluxos bidirecionais.
+- `Firebase Cloud Messaging` e `flutter_local_notifications` cobrem push externo e notificações locais.
+- `permission_handler`, `mobile_scanner`, `geolocator` e `camera` cobrem recursos nativos críticos.
+- `Sentry Flutter` é o padrão para erros, performance e rastreio de releases.
+- `flutter_test`, `integration_test`, `mocktail` e `golden tests` são o conjunto mínimo de testes mobile.
+
+Arquitetura, camadas e estrutura de pastas do app devem ficar em spec própria, não neste documento de stack.
 
 ### 8.2 Papel do app
 
@@ -1074,6 +1123,9 @@ Stack:
 - Analytics Engine com ECharts + react-grid-layout + Zustand + Zod.
 - Frontend-store e Landingpage com React 18 + Vite 5 + Tailwind custom + Framer Motion.
 - TanStack Query e React Hook Form como padronização obrigatória para integrações reais novas.
+- Mobile com Flutter + Dart + Material Design 3 + Riverpod + go_router + Dio.
+- Mobile offline com SQLite + Drift + flutter_secure_storage + connectivity_plus.
+- Mobile nativo com FCM, notificações locais, scanner, localização, câmera e Sentry Flutter.
 - Node.js + TypeScript.
 - NestJS.
 - PostgreSQL.
@@ -1144,6 +1196,11 @@ Evoluções que exigem nova decisão arquitetural:
 | Store e Landingpage | React 18 + Vite 5 + Tailwind custom + Framer Motion | Interfaces públicas e comerciais |
 | Dados remotos web | TanStack Query | Padrão obrigatório para integrações reais novas |
 | Formulários web | React Hook Form + Zod | Padrão obrigatório para formulários operacionais novos |
+| Mobile base | Flutter + Dart + Material Design 3 | App operacional multiplataforma |
+| Mobile estado/rotas/API | Riverpod + go_router + Dio + OpenAPI client gerado | Estado, navegação e contratos |
+| Mobile dados locais | SQLite + Drift + flutter_secure_storage | Offline, cache, fila local e segurança |
+| Mobile recursos nativos | FCM + notificações locais + scanner + geolocalização + câmera | Operação em loja, estoque e logística |
+| Mobile testes/observabilidade | flutter_test + integration_test + mocktail + golden tests + Sentry Flutter | Qualidade e rastreabilidade |
 
 [⬆ Voltar ao sumário](#sumário)
 
@@ -1189,7 +1246,11 @@ Dados remotos: TanStack Query
 Formulários: React Hook Form + Zod
 
 Mobile:
-Flutter + Dart + Material Design 3 + Riverpod + Dio
+Flutter + Dart + Material Design 3 + Riverpod + go_router + Dio + OpenAPI client gerado
+SQLite + Drift + flutter_secure_storage + connectivity_plus
+SSE + web_socket_channel + FCM + flutter_local_notifications
+permission_handler + mobile_scanner + geolocator + camera + Sentry Flutter
+flutter_test + integration_test + mocktail + golden tests
 
 Infra:
 Hostinger KVM 8 + Node.js buildado + PM2 + GitHub Actions + Nginx
