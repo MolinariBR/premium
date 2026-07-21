@@ -7,7 +7,7 @@ Base arquitetural: ADR-001, ADR-003, ADR-004, ADR-005, ADR-006, ADR-007, ADR-008
 
 ## 1. Objetivo
 
-Definir a primeira implementacao estrutural do Premium Lub ERP.
+Definir a primeira implementacao estrutural do Lub System.
 
 Esta release nao deve ser tratada como MVP, prototipo ou versao simplificada.
 
@@ -371,7 +371,7 @@ backend/
       events/
       testing/
 
-Frontend-user/
+Frontend-erp/
   src/
     pages/
     components/
@@ -993,7 +993,7 @@ Criar:
 
 ## 19. Frontend da Release 1
 
-O `Frontend-user` deve consumir contratos reais ou mocks via camada de service compatível com API.
+O `Frontend-erp` deve consumir contratos reais ou mocks via camada de service compatível com API.
 
 Telas impactadas:
 
@@ -1202,7 +1202,7 @@ A Release 1 so deve ser considerada pronta quando:
 17. Criar Approval.
 18. Criar Notification.
 19. Criar read model workers.
-20. Conectar Frontend-user.
+20. Conectar Frontend-erp.
 21. Criar testes E2E.
 22. Refinar UI/UX com dados reais.
 
@@ -1238,7 +1238,7 @@ Essas decisoes nao devem bloquear a Release 1, desde que os contratos e eventos 
 
 ## 26. Resultado arquitetural
 
-Ao concluir esta release, o Premium Lub ERP deixa de ser apenas interface e documentacao.
+Ao concluir esta release, o Lub System deixa de ser apenas interface e documentacao.
 
 Ele passa a ter:
 

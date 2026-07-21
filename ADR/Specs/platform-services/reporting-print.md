@@ -7,7 +7,7 @@ Base arquitetural: ADR-008, ADR-019C, ADR-020, Stack.md, Specs/platform-services
 
 ## 1. Objetivo
 
-Definir o Reporting & Print Service do Premium Lub ERP.
+Definir o Reporting & Print Service do Lub System.
 
 O servico e uma capacidade transversal responsavel por gerar, exportar, armazenar, imprimir e auditar saidas formais do sistema.
 
@@ -52,7 +52,7 @@ O Reporting & Print Service padroniza a camada de saida do ERP.
 
 ## 3. Decisao
 
-O Premium Lub ERP deve implementar Reporting & Print Service como Platform Service transversal.
+O Lub System deve implementar Reporting & Print Service como Platform Service transversal.
 
 Fluxo conceitual:
 

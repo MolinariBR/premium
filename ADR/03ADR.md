@@ -1,6 +1,6 @@
 # ADR-003 — Workflow Engine e Event Bus
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Arquitetura Base
 > **Relacionamento:**
@@ -11,7 +11,7 @@
 
 # 1. Objetivo
 
-Este documento define o coração arquitetural do Premium Lub ERP. Ao invés de permitir que os módulos conversem diretamente entre si, toda a execução do sistema será coordenada por dois componentes centrais: **Workflow Engine** e **Event Bus**.
+Este documento define o coração arquitetural do Lub System. Ao invés de permitir que os módulos conversem diretamente entre si, toda a execução do sistema será coordenada por dois componentes centrais: **Workflow Engine** e **Event Bus**.
 
 Essa arquitetura elimina dependências entre módulos e torna o ERP altamente escalável.
 
@@ -274,7 +274,7 @@ Isso transformará o ERP em uma plataforma extremamente flexível, onde novas re
 
 # Conclusão
 
-A combinação entre **Workflow Engine**, **Event Bus** e **Motores Especializados** estabelece a espinha dorsal do Premium Lub ERP.
+A combinação entre **Workflow Engine**, **Event Bus** e **Motores Especializados** estabelece a espinha dorsal do Lub System.
 
 Essa arquitetura separa claramente:
 - **o fluxo do negócio** (Workflow),

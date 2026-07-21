@@ -1,6 +1,6 @@
 # ADR-020 — Source of Truth, Projections e Read Models
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
@@ -141,7 +141,7 @@ Cada aplicação pode ter read models próprios, derivados de fontes autorizadas
 
 | Aplicação | Read Models |
 |---|---|
-| Frontend User | painel de vendas, PDV, inventário, analytics, transações, perfil |
+| Frontend ERP | painel de vendas, PDV, inventário, analytics, transações, perfil |
 | Mobile | tarefas do dia, aprovação rápida, estoque por localização, venda externa |
 | Portal Cliente | documentos, boletos, pedidos, chamados |
 

@@ -1,6 +1,6 @@
 # ADR-012 — Modelo Universal de Assets e Catálogo (Universal Assets & Catalog Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
@@ -244,4 +244,4 @@ O Modelo Universal de Assets e Catálogo estabelece uma base única para todos o
 
 Assets representam os elementos permanentes utilizados pela organização. Documentos representam a intenção do negócio. Transações representam as alterações realizadas sobre esses Assets.
 
-Essa separação permite que produtos, serviços, patrimônio, ferramentas, veículos e qualquer outro item compartilhem a mesma infraestrutura, garantindo simplicidade, escalabilidade e consistência arquitetural para todo o ecossistema do Premium Lub ERP.
+Essa separação permite que produtos, serviços, patrimônio, ferramentas, veículos e qualquer outro item compartilhem a mesma infraestrutura, garantindo simplicidade, escalabilidade e consistência arquitetural para todo o ecossistema do Lub System.

@@ -1,5 +1,5 @@
 # Especificação Técnica/Funcional — Página de Analytics (Decision Intelligence ERP)
-**Projeto:** Premium Lub ERP
+**Projeto:** Lub System
 **Escopo deste documento:** Conceito de negócio (módulos de inteligência) + Arquitetura de IA + Especificação de UI/UX da página de Analytics para implementação/refatoração via Codex.
 **Stack alvo:** React (Next.js ou equivalente).
 **Status:** Especificação para implementação direta.
@@ -20,7 +20,7 @@
 
 ## 1. Visão geral do conceito
 
-O ERP da Premium Lub não deve ser tratado como um sistema puramente **operacional** (registra o que aconteceu). O objetivo é evoluir para um **Decision Intelligence ERP**, que responde quatro níveis de pergunta:
+O Lub System não deve ser tratado como um sistema puramente **operacional** (registra o que aconteceu). O objetivo é evoluir para um **Decision Intelligence ERP**, que responde quatro níveis de pergunta:
 
 | Nível       | Pergunta                        |
 |-------------|----------------------------------|

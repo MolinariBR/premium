@@ -7,7 +7,7 @@ Base arquitetural: ADR-007, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platfor
 
 ## 1. Objetivo
 
-Definir o Tax Service do Premium Lub ERP.
+Definir o Tax Service do Lub System.
 
 O Tax Service e um Platform Service transversal responsavel por calcular, validar, simular e explicar tributacao.
 
@@ -61,7 +61,7 @@ O Tax Service centraliza calculo e validacao tributaria, mas nao conduz o proces
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Tax Service transversal.
+O Lub System deve implementar um Tax Service transversal.
 
 Ele deve receber um contexto fiscal e retornar:
 

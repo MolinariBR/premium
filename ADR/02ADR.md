@@ -1,6 +1,6 @@
 # ADR-002 — Arquitetura dos Motores do ERP
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Em elaboração
 > **Relacionamento:** ADR-001 - Arquitetura Orientada a Processos de Negócio

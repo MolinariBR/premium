@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-008, ADR-010, ADR-019B, ADR-019C, ADR-0
 
 ## 1. Objetivo
 
-Definir o Dominio de Inventario e Estoque do Premium Lub ERP.
+Definir o Dominio de Inventario e Estoque do Lub System.
 
 Este dominio e responsavel por disponibilidade, saldo fisico, saldo logico, enderecamento, lote, validade, custo de estoque, contagem, divergencia, ocorrencias, reserva, transferencia e rastreabilidade de movimentacoes.
 
@@ -61,7 +61,7 @@ Isso gera:
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Stock Engine como motor especializado do Dominio de Inventario e Estoque.
+O Lub System deve implementar um Stock Engine como motor especializado do Dominio de Inventario e Estoque.
 
 O Stock Engine sera a fonte operacional para:
 

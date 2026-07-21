@@ -1,6 +1,6 @@
 # ADR-011 — Modelo Universal de Pessoas e Organizações (Universal Party Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental

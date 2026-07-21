@@ -1,6 +1,6 @@
 # ADR-015 — Modelo Universal de Attributes (Universal Attribute Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
@@ -174,4 +174,4 @@ O Modelo Universal de Attributes estabelece uma camada única para representar i
 
 Essa decisão elimina a necessidade de criar colunas específicas para cada novo requisito de negócio, reduz a complexidade da modelagem, melhora a extensibilidade da plataforma e permite que novos cenários sejam atendidos por configuração, sem alterações estruturais no banco de dados.
 
-Com este ADR, o núcleo da linguagem universal do Premium Lub ERP passa a contar com quatro pilares fundamentais: **Resources**, **Relationships**, **Attributes** e **Transactions**, formando uma base consistente para todos os domínios da plataforma.
+Com este ADR, o núcleo da linguagem universal do Lub System passa a contar com quatro pilares fundamentais: **Resources**, **Relationships**, **Attributes** e **Transactions**, formando uma base consistente para todos os domínios da plataforma.

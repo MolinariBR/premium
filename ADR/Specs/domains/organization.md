@@ -7,7 +7,7 @@ Base arquitetural: ADR-005, ADR-013, ADR-014, ADR-017, ADR-019B, ADR-019C, ADR-0
 
 ## 1. Objetivo
 
-Definir o Dominio Organizacao do Premium Lub ERP.
+Definir o Dominio Organizacao do Lub System.
 
 Este dominio e responsavel por grupo empresarial, empresas, unidades, filiais, lojas, oficinas, centros de distribuicao, departamentos, equipes, centros de resultado, hierarquia, capacidades organizacionais, configuracoes herdadas e escopo operacional.
 
@@ -64,7 +64,7 @@ O Dominio Organizacao deve ser a base comum de escopo, hierarquia e governanca e
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Organizational Engine baseado em nos organizacionais hierarquicos.
+O Lub System deve implementar um Organizational Engine baseado em nos organizacionais hierarquicos.
 
 Fluxo conceitual:
 

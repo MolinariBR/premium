@@ -1,6 +1,6 @@
 # ADR-019C — Arquitetura de Platform Services (Platform Services Architecture)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura de Referência
@@ -10,7 +10,7 @@
 
 # 1. Objetivo
 
-Este ADR define a camada de **Platform Services** do Premium Lub ERP: serviços compartilhados, reutilizáveis e transversais, consumidos por Business Domains, Applications, Workflow, BPO, Engines e IA. Eles representam capacidades de plataforma que não pertencem exclusivamente a um domínio de negócio.
+Este ADR define a camada de **Platform Services** do Lub System: serviços compartilhados, reutilizáveis e transversais, consumidos por Business Domains, Applications, Workflow, BPO, Engines e IA. Eles representam capacidades de plataforma que não pertencem exclusivamente a um domínio de negócio.
 
 ---
 
@@ -183,7 +183,7 @@ Aplicações podem consumir Platform Services via APIs apropriadas.
 
 | Aplicação | Consome |
 |---|---|
-| Frontend User | busca global, upload de anexos, notificações, relatórios, copiloto de IA |
+| Frontend ERP | busca global, upload de anexos, notificações, relatórios, copiloto de IA |
 | Mobile | notificações push, busca, autorização, anexos, aprovação em campo |
 | Portal Cliente | documentos, mensagens, chamados, segunda via, acompanhamento |
 
@@ -263,6 +263,6 @@ A plataforma passa a separar claramente domínios de negócio, serviços compart
 
 # Conclusão
 
-A camada de Platform Services formaliza as capacidades compartilhadas do Premium Lub ERP. Ela impede que cada domínio recrie infraestrutura própria e estabelece uma forma sustentável de crescimento.
+A camada de Platform Services formaliza as capacidades compartilhadas do Lub System. Ela impede que cada domínio recrie infraestrutura própria e estabelece uma forma sustentável de crescimento.
 
 A partir deste ADR, novos serviços transversais devem ser classificados, projetados e documentados como Platform Services, seguindo contratos comuns e respeitando segurança, auditoria, eventos e observabilidade.

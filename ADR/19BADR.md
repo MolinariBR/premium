@@ -1,6 +1,6 @@
 # ADR-019B — Business Process Orchestrator (BPO)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura de Referência

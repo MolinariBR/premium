@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-010, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Dominio Financeiro do Premium Lub ERP.
+Definir o Dominio Financeiro do Lub System.
 
 O Dominio Financeiro e responsavel pelo dinheiro da empresa.
 
@@ -72,7 +72,7 @@ O Dominio Financeiro deve tratar dinheiro como efeito real registrado por Transa
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar o Dominio Financeiro sobre o Modelo Universal de Transactions.
+O Lub System deve implementar o Dominio Financeiro sobre o Modelo Universal de Transactions.
 
 Fluxo conceitual:
 

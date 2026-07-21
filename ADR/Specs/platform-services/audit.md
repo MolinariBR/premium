@@ -7,7 +7,7 @@ Base arquitetural: ADR-006, ADR-008, ADR-009, ADR-010, ADR-017, ADR-019C, ADR-02
 
 ## 1. Objetivo
 
-Definir o Audit Service do Premium Lub ERP.
+Definir o Audit Service do Lub System.
 
 O Audit Service e um Platform Service transversal responsavel por registrar, preservar, consultar e explicar trilhas de auditoria de negocio, seguranca e operacao sensivel.
 
@@ -46,7 +46,7 @@ Sem Audit Service central, cada modulo audita de um jeito e a empresa perde rast
 
 ## 3. Decisao
 
-O Premium Lub ERP deve implementar Audit Service como Platform Service transversal.
+O Lub System deve implementar Audit Service como Platform Service transversal.
 
 Fluxo conceitual:
 

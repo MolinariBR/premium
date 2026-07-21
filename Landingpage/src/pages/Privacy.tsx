@@ -31,7 +31,7 @@ const sections: Section[] = [
       <p className="text-lg leading-relaxed text-white/72">
         Esta Política aplica-se a todos os serviços digitais disponibilizados
         pela Premium Lub, incluindo o website institucional, o portal do
-        cliente, a loja virtual (e-commerce), o ERP Premium Lub, aplicativos
+        cliente, a loja virtual (e-commerce), o Lub System, aplicativos
         móveis, sistemas internos, APIs e integrações, o atendimento via
         WhatsApp, e-mail e demais canais eletrônicos, bem como plataformas
         futuras desenvolvidas ou administradas pela Premium Lub.

@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-008, ADR-010, ADR-019B, ADR-019C, ADR-0
 
 ## 1. Objetivo
 
-Definir o Dominio Oficina e Servicos Tecnicos do Premium Lub ERP.
+Definir o Dominio Oficina e Servicos Tecnicos do Lub System.
 
 Este dominio e responsavel por ordem de servico, veiculo/equipamento, checklist, diagnostico, agenda, execucao tecnica, apontamento de mecanico, consumo de pecas, retrabalho, produtividade, garantia de servico e historico tecnico.
 
@@ -66,7 +66,7 @@ Oficina precisa ser um dominio operacional proprio, conectado a venda e estoque,
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Workshop Engine para ordens de servico, execucao tecnica, checklist, apontamento, produtividade e historico.
+O Lub System deve implementar um Workshop Engine para ordens de servico, execucao tecnica, checklist, apontamento, produtividade e historico.
 
 Fluxo conceitual:
 

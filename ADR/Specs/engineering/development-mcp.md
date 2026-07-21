@@ -1,4 +1,4 @@
-# Development MCP — Premium Lub ERP
+# Development MCP — Lub System
 
 Versao: 0.1  
 Status: Spec tecnica inicial  
@@ -6,7 +6,7 @@ Data: 20/07/2026
 
 ## 1. Objetivo
 
-Definir um MCP de desenvolvimento para o Premium Lub ERP.
+Definir um MCP de desenvolvimento para o Lub System.
 
 Ele deve servir como base de conhecimento tecnica para ferramentas usadas por desenvolvedores, como Codex, VS Code
 Copilot, Claude Code, OpenCode, AionUI, Antigravity e Cursor.

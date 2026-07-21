@@ -288,7 +288,7 @@ function difference(line: { systemQty: number; secondCount: number | null; first
 }
 
 function Inventario() {
-  useHead({ title: 'Inventário — Premium Lub' })
+  useHead({ title: 'Inventário — Lub System' })
 
   const [query, setQuery] = useState('')
   const [unit, setUnit] = useState('all')

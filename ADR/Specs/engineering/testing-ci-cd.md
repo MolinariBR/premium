@@ -7,7 +7,7 @@ Base arquitetural: ADR-019A, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platfo
 
 ## 1. Objetivo
 
-Definir a estrategia de testes, qualidade, CI/CD, deploy, rollback e verificacoes obrigatorias do Premium Lub ERP.
+Definir a estrategia de testes, qualidade, CI/CD, deploy, rollback e verificacoes obrigatorias do Lub System.
 
 Este Spec transforma a arquitetura em disciplina de entrega.
 
@@ -50,7 +50,7 @@ O projeto precisa de uma esteira que detecte erro cedo.
 
 ## 3. Decisão
 
-O Premium Lub ERP deve adotar uma estrategia de qualidade por camadas:
+O Lub System deve adotar uma estrategia de qualidade por camadas:
 
 ```text
 Local checks

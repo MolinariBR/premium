@@ -1,6 +1,6 @@
 # ADR-018 — Motor Universal de Aprovações (Approval Engine)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Core Engine
@@ -221,7 +221,7 @@ Essa decisão também prepara o sistema para futuras funcionalidades, como aprov
 
 # Conclusão
 
-O Approval Engine estabelece uma infraestrutura única para processos de aprovação no Premium Lub ERP.
+O Approval Engine estabelece uma infraestrutura única para processos de aprovação no Lub System.
 
 Ao separar o mecanismo de aprovação das regras de negócio e dos Workflows específicos, a plataforma ganha flexibilidade, consistência e reutilização.
 

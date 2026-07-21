@@ -7,7 +7,7 @@ Base arquitetural: ADR-019A, ADR-019C, ADR-020, Stack.md, Specs/platform-service
 
 ## 1. Objetivo
 
-Definir o Scheduler Service do Premium Lub ERP.
+Definir o Scheduler Service do Lub System.
 
 O Scheduler Service e um Platform Service transversal responsavel por agendar, executar, reexecutar, monitorar e auditar tarefas programadas ou diferidas.
 
@@ -47,7 +47,7 @@ O Premium Lub precisa de um serviço central para tarefas programadas e assíncr
 
 ## 3. Decisão
 
-O Premium Lub ERP deve implementar Scheduler Service como Platform Service.
+O Lub System deve implementar Scheduler Service como Platform Service.
 
 Stack inicial recomendada:
 

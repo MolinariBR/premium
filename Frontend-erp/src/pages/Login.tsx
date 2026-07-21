@@ -16,7 +16,7 @@ import {
 const brandSymbol = '/assets/brand/premium-lub-symbol-transparent.png'
 
 function Login() {
-  useHead({ title: 'Login - Premium Lub' })
+  useHead({ title: 'Login - Lub System' })
 
   const navigate = useNavigate()
   const [sheetOpen, setSheetOpen] = useState(false)
@@ -45,14 +45,14 @@ function Login() {
         <div className="flex h-24 w-24 items-center justify-center rounded-3xl border border-border/40 bg-card/80 shadow-2xl shadow-black/25 backdrop-blur">
           <img
             src={brandSymbol}
-            alt="Premium Lub"
+            alt="Lub System"
             width={68}
             height={68}
             className="h-[68px] w-[68px] object-contain"
           />
         </div>
 
-        <h1 className="mt-6 text-3xl font-semibold tracking-tight">Premium Lub</h1>
+        <h1 className="mt-6 text-3xl font-semibold tracking-tight">Lub System</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Acesso web ao ambiente corporativo
         </p>
@@ -77,7 +77,7 @@ function Login() {
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border/40 bg-card/80">
               <img
                 src={brandSymbol}
-                alt="Premium Lub"
+                alt="Lub System"
                 width={40}
                 height={40}
                 className="h-10 w-10 object-contain"

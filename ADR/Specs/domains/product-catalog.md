@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-008, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Dominio Produto e Catalogo do Premium Lub ERP.
+Definir o Dominio Produto e Catalogo do Lub System.
 
 Este dominio e responsavel pela identidade, classificacao, atributos, imagens, codigos, equivalencias, categorias, marcas, linhas, unidades de medida, dados comerciais basicos e dados fiscais cadastrais de produtos e servicos.
 
@@ -67,7 +67,7 @@ O Dominio Produto e Catalogo deve ser a ficha mestra do item, mas nao o local on
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Catalog Engine como motor especializado para identidade e governanca de produtos e servicos.
+O Lub System deve implementar um Catalog Engine como motor especializado para identidade e governanca de produtos e servicos.
 
 Fluxo conceitual:
 

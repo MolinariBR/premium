@@ -7,7 +7,7 @@ Base arquitetural: ADR-019C, ADR-020, Stack.md, Specs/platform-services/permissi
 
 ## 1. Objetivo
 
-Definir o Search Service do Premium Lub ERP.
+Definir o Search Service do Lub System.
 
 O Search Service e um Platform Service transversal responsavel por localizar informacoes em todo o ERP de forma segura, rapida, contextual e reutilizavel.
 
@@ -44,7 +44,7 @@ O Premium Lub precisa de uma busca unica como capacidade de plataforma, nao como
 
 ## 3. Decisao
 
-O Premium Lub ERP deve usar um Search Service baseado em:
+O Lub System deve usar um Search Service baseado em:
 
 ```text
 PostgreSQL Full Text Search + pg_trgm + pgvector + Read Models + Permission Guard

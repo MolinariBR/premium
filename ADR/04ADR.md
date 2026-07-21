@@ -1,6 +1,6 @@
 # ADR-004 — Business Rules Engine (BRE)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Relacionamento:** ADR-001, ADR-002, ADR-003
 
 ---

@@ -1,6 +1,6 @@
 # ADR-007 — Arquitetura por Domínios (Business Domain Architecture)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Arquitetura Base
 > **Relacionamentos:** ADR-001 até ADR-006
@@ -9,7 +9,7 @@
 
 # 1. Objetivo
 
-Este documento define como o ERP será organizado internamente. Ao invés de organizar o sistema apenas por módulos técnicos, o Premium Lub ERP será organizado por **Domínios de Negócio**.
+Este documento define como o ERP será organizado internamente. Ao invés de organizar o sistema apenas por módulos técnicos, o Lub System será organizado por **Domínios de Negócio**.
 
 Essa abordagem reduz dependências, melhora a compreensão do sistema e permite que equipes trabalhem de forma independente.
 
@@ -25,7 +25,7 @@ A maioria dos ERPs possui uma estrutura semelhante: Financeiro, Fiscal, Compras,
 
 # 3. Nova Filosofia
 
-No Premium Lub ERP a divisão será por responsabilidades do negócio. Primeiro vêm os Domínios, depois os Motores:
+No Lub System a divisão será por responsabilidades do negócio. Primeiro vêm os Domínios, depois os Motores:
 
 ```
 Domínio → Motores → Serviços → Eventos
@@ -206,4 +206,4 @@ A arquitetura por Domínios organiza o ERP em torno das responsabilidades reais 
 
 Cada domínio torna-se uma unidade coesa, responsável por uma área específica da empresa, enquanto o ERP Core fornece toda a infraestrutura compartilhada.
 
-Essa abordagem facilita o crescimento do sistema, melhora a organização do código e cria uma base sólida para a evolução do Premium Lub ERP por muitos anos.
+Essa abordagem facilita o crescimento do sistema, melhora a organização do código e cria uma base sólida para a evolução do Lub System por muitos anos.

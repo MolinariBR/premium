@@ -482,7 +482,7 @@ function AdmissionWizard({ open, onOpenChange }: { open: boolean; onOpenChange: 
 }
 
 function PessoasMais() {
-  useHead({ title: 'Pessoas+ - Premium Lub' })
+  useHead({ title: 'Pessoas+ - Lub System' })
 
   const [view, setView] = useState<PeopleView>('dp')
   const [query, setQuery] = useState('')

@@ -7,7 +7,7 @@ Base arquitetural: ADR-007, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platfor
 
 ## 1. Objetivo
 
-Definir o Communication Service do Premium Lub ERP.
+Definir o Communication Service do Lub System.
 
 Este Platform Service e responsavel por mensagens, templates, canais, destinatarios, preferencias, envio transacional, recibos enviados, conversas de atendimento, historico de comunicacao e status de entrega.
 
@@ -67,7 +67,7 @@ Communication Service deve centralizar a logica de comunicacao sem acoplar o ERP
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar Communication Service como Platform Service transversal.
+O Lub System deve implementar Communication Service como Platform Service transversal.
 
 Fluxo conceitual:
 
@@ -745,5 +745,5 @@ Nao sera definido agora:
 1. Criar Spec do Platform Service Approval.
 2. Criar Spec do Platform Service Notification, se separado de Communication.
 3. Atualizar AI Service para referenciar explicitamente Communication tools.
-4. Mapear notificacoes e mensagens atuais do Frontend-user contra este spec.
+4. Mapear notificacoes e mensagens atuais do Frontend-erp contra este spec.
 5. Definir templates iniciais: recibo, orcamento, NF-e, cobranca, pos-venda e aprovacao.

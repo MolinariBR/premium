@@ -70,7 +70,7 @@ function AnalyticsDashboardPage() {
   const [pendingPrompt, setPendingPrompt] = useState<{ prompt: string; action: CopilotAction } | null>(null)
   const [savedAt, setSavedAt] = useState<string | null>(null)
 
-  useHead({ title: 'Analytics Engine - Premium Lub' })
+  useHead({ title: 'Analytics Engine - Lub System' })
 
   useEffect(() => {
     if (!data || widgets.length > 0) return

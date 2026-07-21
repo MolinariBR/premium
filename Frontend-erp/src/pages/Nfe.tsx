@@ -194,7 +194,7 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 function Nfe() {
-  useHead({ title: 'Notas Fiscais — Premium Lub' })
+  useHead({ title: 'Notas Fiscais — Lub System' })
 
   const invoices = useMemo(() => getInvoices(), [])
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceData | null>(null)

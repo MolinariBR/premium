@@ -7,7 +7,7 @@ Base arquitetural: ADR-007, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platfor
 
 ## 1. Objetivo
 
-Definir o Integration Service do Premium Lub ERP.
+Definir o Integration Service do Lub System.
 
 O Integration Service e um Platform Service transversal responsavel por padronizar comunicacao tecnica com sistemas externos.
 
@@ -67,7 +67,7 @@ O Integration Service isola os dominios dos detalhes tecnicos de cada provedor.
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Integration Service baseado em adapters.
+O Lub System deve implementar um Integration Service baseado em adapters.
 
 Fluxo conceitual:
 

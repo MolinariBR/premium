@@ -1,6 +1,6 @@
 # ADR-014 — Modelo Universal de Relacionamentos (Universal Relationship Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental

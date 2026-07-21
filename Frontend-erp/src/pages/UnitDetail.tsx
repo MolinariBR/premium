@@ -20,7 +20,7 @@ function UnitDetail() {
   const navigate = useNavigate()
   const unit = getUnit(id || '')
 
-  useHead({ title: `${unit?.name ?? 'Unidade'} - Premium Lub` })
+  useHead({ title: `${unit?.name ?? 'Unidade'} - Lub System` })
 
   if (!unit) {
     return (

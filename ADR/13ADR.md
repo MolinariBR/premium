@@ -1,6 +1,6 @@
 # ADR-013 — Modelo Universal de Places (Universal Place Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
@@ -177,4 +177,4 @@ O Modelo Universal de Places estabelece uma representação única para todos os
 
 Ao tratar empresas, filiais, oficinas, centros de distribuição, armazéns, prateleiras e endereços como especializações de um mesmo conceito, o sistema elimina duplicações, simplifica integrações e cria uma estrutura hierárquica capaz de suportar desde pequenas empresas até grupos empresariais com centenas de unidades.
 
-Places tornam-se o elo espacial entre Parties, Assets, Documents e Transactions, completando a base conceitual dos Resources dentro da arquitetura do Premium Lub ERP.
+Places tornam-se o elo espacial entre Parties, Assets, Documents e Transactions, completando a base conceitual dos Resources dentro da arquitetura do Lub System.

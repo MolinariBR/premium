@@ -79,21 +79,21 @@ function Sidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton
               size="lg"
-              tooltip="Premium Lub"
+              tooltip="Lub System"
               onClick={toggleSidebar}
               className="h-11 rounded-lg"
             >
               <div className="flex aspect-square size-8 items-center justify-center overflow-hidden rounded-lg bg-sidebar-primary/10 ring-1 ring-sidebar-border">
                 <img
                   src={brandSymbol}
-                  alt="Premium Lub"
+                  alt="Lub System"
                   width={28}
                   height={28}
                   className="h-7 w-7 object-contain"
                 />
               </div>
               <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Premium Lub</span>
+                <span className="truncate font-semibold">Lub System</span>
                 <span className="truncate text-xs text-sidebar-foreground/70">Grupo Empresarial</span>
               </div>
             </SidebarMenuButton>

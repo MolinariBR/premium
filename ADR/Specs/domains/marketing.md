@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Dominio Marketing do Premium Lub ERP.
+Definir o Dominio Marketing do Lub System.
 
 Este dominio e responsavel por campanhas, audiencias, origem de clientes, canais, atribuicao, custo de aquisicao, ROI, ROAS, promocao, automacoes comerciais, calendario de campanhas e leitura de impacto sobre vendas, recompra e relacionamento.
 
@@ -63,7 +63,7 @@ Marketing deve ser um dominio de inteligencia comercial, nao apenas disparo de m
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Marketing Engine como motor especializado para campanhas, audiencias, atribuicao e impacto.
+O Lub System deve implementar um Marketing Engine como motor especializado para campanhas, audiencias, atribuicao e impacto.
 
 Fluxo conceitual:
 

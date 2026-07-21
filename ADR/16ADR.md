@@ -1,6 +1,6 @@
 # ADR-016 — Modelo Universal de Lifecycle (Universal Lifecycle Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
@@ -204,6 +204,6 @@ Além disso, o Lifecycle torna-se a base para auditoria, automação, notificaç
 
 # Conclusão
 
-O Modelo Universal de Lifecycle estabelece uma forma padronizada de representar a evolução de qualquer entidade do Premium Lub ERP.
+O Modelo Universal de Lifecycle estabelece uma forma padronizada de representar a evolução de qualquer entidade do Lub System.
 
 Ao separar claramente Lifecycle (estado da entidade) de Workflow (processo do documento), a arquitetura ganha clareza, flexibilidade e capacidade de configuração, eliminando máquinas de estado redundantes e consolidando um único mecanismo reutilizável para toda a plataforma.

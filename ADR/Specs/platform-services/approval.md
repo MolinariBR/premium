@@ -7,7 +7,7 @@ Base arquitetural: ADR-006, ADR-008, ADR-017, ADR-018, ADR-019B, ADR-019C, ADR-0
 
 ## 1. Objetivo
 
-Definir o Approval Service do Premium Lub ERP.
+Definir o Approval Service do Lub System.
 
 Este Platform Service e responsavel por solicitacoes de aprovacao, politicas de alcada, roteamento de aprovadores, decisoes, delegacao, escalonamento, SLA, evidencias, comentarios, historico e auditoria de aprovacoes.
 
@@ -68,7 +68,7 @@ Approval Service deve transformar aprovacao em processo formal, contextual e aud
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar Approval Service como Platform Service transversal.
+O Lub System deve implementar Approval Service como Platform Service transversal.
 
 Fluxo conceitual:
 

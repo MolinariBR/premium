@@ -7,7 +7,7 @@ Base arquitetural: ADR-017, ADR-019B, ADR-019C, ADR-020, Stack.md
 
 ## 1. Objetivo
 
-Definir o modelo de permissao, seguranca e autorizacao do Premium Lub ERP.
+Definir o modelo de permissao, seguranca e autorizacao do Lub System.
 
 Este documento orienta como usuarios, cargos, papeis, unidades, empresas, recursos, acoes, IA, MCP e processos internos devem validar acesso antes de ler dados, executar comandos ou disparar fluxos de negocio.
 
@@ -47,7 +47,7 @@ Sem um modelo central, as regras se espalham por componentes, rotas, hooks, serv
 
 ## 3. Decisao
 
-O Premium Lub ERP deve usar um modelo combinado:
+O Lub System deve usar um modelo combinado:
 
 ```text
 RBAC + ABAC + Escopo Organizacional + Permissao por Acao + Permissao por Recurso

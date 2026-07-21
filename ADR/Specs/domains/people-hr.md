@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Dominio Pessoas+ e RH do Premium Lub ERP.
+Definir o Dominio Pessoas+ e RH do Lub System.
 
 Este dominio e responsavel por funcionario, perfil operacional, cargo, departamento, equipe, jornada, metas, performance, comissoes apuradas, folha, eSocial, documentos funcionais, ocorrencias, desenvolvimento e contexto humano da operacao.
 
@@ -64,7 +64,7 @@ Pessoas+ deve transformar o funcionario em uma entidade viva do ERP: identidade 
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um People Engine como motor especializado para o ciclo funcional.
+O Lub System deve implementar um People Engine como motor especializado para o ciclo funcional.
 
 Fluxo conceitual:
 

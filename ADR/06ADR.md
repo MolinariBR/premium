@@ -1,6 +1,6 @@
 # ADR-006 — ERP Core (Núcleo Arquitetural)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Arquitetura Base
 > **Relacionamentos:**
@@ -220,7 +220,7 @@ Se uma funcionalidade não se encaixar claramente em uma dessas perguntas, prova
 
 # Conclusão
 
-O ERP Core representa a fundação tecnológica do Premium Lub ERP.
+O ERP Core representa a fundação tecnológica do Lub System.
 
 Ele separa claramente **infraestrutura**, **coordenação**, **decisão**, **execução** e **persistência**, permitindo que cada componente evolua de forma independente.
 

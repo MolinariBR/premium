@@ -1,6 +1,6 @@
 # ADR-005 — Organizational Engine (Estrutura Organizacional)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Arquitetura Base
 > **Relacionamento:**
@@ -15,7 +15,7 @@
 
 Este documento define como o ERP representa a estrutura organizacional de qualquer empresa ou grupo empresarial.
 
-Ao contrário da maioria dos ERPs, que possuem conceitos fixos como Empresa, Filial, Unidade ou Loja, o Premium Lub ERP utilizará uma estrutura organizacional genérica baseada em uma árvore de nós (Nodes). Isso permitirá que o ERP acompanhe a evolução da empresa sem necessidade de alterações estruturais no banco de dados ou no código.
+Ao contrário da maioria dos ERPs, que possuem conceitos fixos como Empresa, Filial, Unidade ou Loja, o Lub System utilizará uma estrutura organizacional genérica baseada em uma árvore de nós (Nodes). Isso permitirá que o ERP acompanhe a evolução da empresa sem necessidade de alterações estruturais no banco de dados ou no código.
 
 ---
 

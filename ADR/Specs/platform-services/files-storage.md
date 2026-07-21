@@ -7,7 +7,7 @@ Base arquitetural: ADR-008, ADR-009, ADR-019C, ADR-020, Stack.md, Specs/platform
 
 ## 1. Objetivo
 
-Definir o File & Storage Service do Premium Lub ERP.
+Definir o File & Storage Service do Lub System.
 
 Este Spec cobre duas responsabilidades conectadas:
 
@@ -52,7 +52,7 @@ O Premium Lub precisa de uma camada central para arquivos, sem misturar regra de
 
 ## 3. Decisao
 
-O Premium Lub ERP deve implementar File Service e Storage Service como Platform Services transversais.
+O Lub System deve implementar File Service e Storage Service como Platform Services transversais.
 
 Fluxo conceitual:
 

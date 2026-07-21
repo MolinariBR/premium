@@ -7,7 +7,7 @@ Base arquitetural: ADR-006, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack.md, Spec
 
 ## 1. Objetivo
 
-Definir o Notification Service do Premium Lub ERP.
+Definir o Notification Service do Lub System.
 
 Este Platform Service e responsavel por notificacoes internas, alertas operacionais, fila de atencao, badges, preferencias de notificacao, leitura, silencio, agrupamento, priorizacao, assinatura por evento e distribuicao de notificacoes dentro das aplicacoes do ERP.
 
@@ -64,7 +64,7 @@ Notification Service deve organizar o que merece atencao dentro do ERP.
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar Notification Service como Platform Service transversal.
+O Lub System deve implementar Notification Service como Platform Service transversal.
 
 Fluxo conceitual:
 

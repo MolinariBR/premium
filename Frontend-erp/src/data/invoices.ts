@@ -300,7 +300,7 @@ export const invoice: InvoiceData = {
   usuario: 'Carlos Silva',
   emailUsuario: 'carlos.silva@premiumlub.com.br',
   ipOrigem: '192.168.1.142',
-  sistema: 'Premium Lub ERP v3.2.1',
+  sistema: 'Lub System v3.2.1',
   ambiente: 'Produção',
 }
 

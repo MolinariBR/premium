@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-008, ADR-010, ADR-019B, ADR-019C, ADR-0
 
 ## 1. Objetivo
 
-Definir o Dominio Compras do Premium Lub ERP.
+Definir o Dominio Compras do Lub System.
 
 Este dominio e responsavel por requisicao de compra, cotacao, fornecedor, negociacao, pedido de compra, recebimento operacional, divergencia de recebimento, avaliacao de fornecedor e formacao de custo de reposicao.
 
@@ -63,7 +63,7 @@ O Dominio Compras deve transformar reposicao e compra em um fluxo guiado por nec
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Purchasing Engine como motor especializado do Dominio Compras.
+O Lub System deve implementar um Purchasing Engine como motor especializado do Dominio Compras.
 
 Fluxo conceitual:
 

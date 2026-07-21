@@ -1,4 +1,4 @@
-# Specs — Premium Lub ERP
+# Specs — Lub System
 
 Versao: 0.1  
 Status: Indice de referencia  
@@ -6,7 +6,7 @@ Data: 20/07/2026
 
 ## 1. Objetivo
 
-Este diretorio concentra Specs tecnicas derivadas dos ADRs do Premium Lub ERP.
+Este diretorio concentra Specs tecnicas derivadas dos ADRs do Lub System.
 
 ADRs definem decisoes arquiteturais.  
 Specs definem contratos operacionais para implementacao.

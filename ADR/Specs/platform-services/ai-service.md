@@ -7,7 +7,7 @@ Base arquitetural: ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platform-service
 
 ## 1. Objetivo
 
-Definir o AI Service do Premium Lub ERP.
+Definir o AI Service do Lub System.
 
 O AI Service e um Platform Service transversal responsavel por oferecer inteligencia contextual para usuarios, telas, dashboards, processos, documentos e ferramentas internas.
 
@@ -38,7 +38,7 @@ O Premium Lub precisa de uma IA que funcione como camada de inteligencia operaci
 
 ## 3. Decisao
 
-O Premium Lub ERP deve implementar um AI Service com a seguinte composicao:
+O Lub System deve implementar um AI Service com a seguinte composicao:
 
 ```text
 AI Gateway

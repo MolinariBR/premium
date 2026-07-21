@@ -7,7 +7,7 @@ Base arquitetural: ADR-006, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack.md, Spec
 
 ## 1. Objetivo
 
-Definir o Cache Service do Premium Lub ERP.
+Definir o Cache Service do Lub System.
 
 Este Platform Service e responsavel por cache operacional, politicas de TTL, invalidacao, locks distribuidos, idempotencia de curto prazo, rate limit, cache de permissoes, cache de read models, cache de consultas frequentes e suporte a operacoes assíncronas com Redis/BullMQ quando aplicavel.
 
@@ -68,7 +68,7 @@ Cache Service deve padronizar cache sem enfraquecer a verdade transacional do ER
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar Cache Service como Platform Service transversal usando Redis como tecnologia recomendada.
+O Lub System deve implementar Cache Service como Platform Service transversal usando Redis como tecnologia recomendada.
 
 Fluxo conceitual:
 

@@ -44,7 +44,7 @@ function NfeDetail({
   const invoice = selectedInvoice ?? getInvoice()
   const [query, setQuery] = useState('')
 
-  useHead({ title: `NFe ${invoice.numero} - Premium Lub` })
+  useHead({ title: `NFe ${invoice.numero} - Lub System` })
 
   const handleCopyChave = async () => {
     try {

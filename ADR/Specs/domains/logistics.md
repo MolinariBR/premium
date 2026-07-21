@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-008, ADR-010, ADR-019B, ADR-019C, ADR-0
 
 ## 1. Objetivo
 
-Definir o Dominio Logistica do Premium Lub ERP.
+Definir o Dominio Logistica do Lub System.
 
 Este dominio e responsavel por separacao, conferencia, expedicao, roteirizacao, entrega, coleta, recebimento operacional, ocorrencias logisticas, comprovantes, produtividade e rastreabilidade da movimentacao fisica apos uma venda, transferencia, compra ou devolucao.
 
@@ -65,7 +65,7 @@ O Dominio Logistica deve transformar a operacao fisica em um fluxo rastreavel e 
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Logistics Engine como motor especializado para coordenar tarefas fisicas e estados logisticos.
+O Lub System deve implementar um Logistics Engine como motor especializado para coordenar tarefas fisicas e estados logisticos.
 
 Fluxo conceitual:
 

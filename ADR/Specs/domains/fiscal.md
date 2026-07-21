@@ -6,7 +6,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-008, ADR-016, ADR-019B, ADR-019C, ADR-0
 
 ## 1. Objetivo
 
-Definir o Dominio Fiscal do Premium Lub System, responsavel pelo ciclo fiscal de documentos, eventos, rejeicoes, conformidade e operacao fiscal diaria.
+Definir o Dominio Fiscal do Lub System, responsavel pelo ciclo fiscal de documentos, eventos, rejeicoes, conformidade e operacao fiscal diaria.
 
 O dominio cobre NF-e, NFC-e, NFS-e, eventos fiscais, inutilizacao, cancelamento, carta de correcao, contingencia, compliance tributario e preparacao para a Reforma Tributaria.
 

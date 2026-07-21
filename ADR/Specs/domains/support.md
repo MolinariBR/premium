@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Dominio Suporte e Atendimento do Premium Lub ERP.
+Definir o Dominio Suporte e Atendimento do Lub System.
 
 Este dominio e responsavel por tickets, filas de atendimento, SLA, incidentes, solicitacoes internas, solicitacoes de clientes, atendimento multicanal, base de conhecimento, classificacao, escalonamento, resolucao e satisfacao.
 
@@ -66,7 +66,7 @@ Suporte deve organizar o atendimento como fluxo de trabalho, nao apenas conversa
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Support Engine como motor especializado para ticket, SLA, fila, classificacao, escalonamento e resolucao.
+O Lub System deve implementar um Support Engine como motor especializado para ticket, SLA, fila, classificacao, escalonamento e resolucao.
 
 Fluxo conceitual:
 

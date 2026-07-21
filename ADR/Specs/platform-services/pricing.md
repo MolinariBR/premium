@@ -7,7 +7,7 @@ Base arquitetural: ADR-007, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platfor
 
 ## 1. Objetivo
 
-Definir o Pricing Service do Premium Lub ERP.
+Definir o Pricing Service do Lub System.
 
 O Pricing Service e um Platform Service transversal responsavel por calcular, simular, explicar e validar:
 
@@ -60,7 +60,7 @@ O Pricing Service centraliza o calculo, mas nao vira dono das politicas comercia
 
 ## 3. Decisao
 
-O Premium Lub ERP deve implementar um Pricing Service transversal.
+O Lub System deve implementar um Pricing Service transversal.
 
 Ele deve receber um contexto de precificacao e retornar:
 

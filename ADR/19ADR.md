@@ -1,6 +1,6 @@
 # ADR-019 — Motor Universal de Comunicação (Communication Engine)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Core Engine
@@ -207,7 +207,7 @@ Além disso, a comunicação bidirecional permite que respostas dos usuários se
 
 # Conclusão
 
-O Communication Engine estabelece uma camada unificada para envio e recebimento de comunicações no Premium Lub ERP.
+O Communication Engine estabelece uma camada unificada para envio e recebimento de comunicações no Lub System.
 
 Ao centralizar templates, canais, preferências, entregas e respostas em um único motor, a plataforma reduz duplicações, simplifica integrações e cria uma base preparada para automação, atendimento omnichannel e inteligência artificial.
 

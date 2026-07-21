@@ -1,6 +1,6 @@
 # ADR-017 — Modelo Universal de Identity (Universal Identity Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
@@ -211,7 +211,7 @@ Da mesma forma, um Produto cadastrado hoje poderá existir durante décadas. Mes
 
 # Conclusão
 
-O Modelo Universal de Identity estabelece a base transversal da arquitetura do Premium Lub ERP.
+O Modelo Universal de Identity estabelece a base transversal da arquitetura do Lub System.
 
 Ao centralizar identidade, auditoria, versionamento, ownership e metadados em um único conceito, a plataforma reduz duplicação, aumenta a consistência entre módulos e fornece uma fundação sólida para integrações, inteligência artificial, sincronização e evolução contínua.
 

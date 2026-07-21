@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Dominio Analytics e BI do Premium Lub ERP.
+Definir o Dominio Analytics e BI do Lub System.
 
 Este dominio e responsavel por metricas, indicadores, dashboards, widgets, projections analiticas, read models analiticos, drill-down, alertas de indicador, explicacao de dados, simulacoes e suporte ao Copiloto contextual.
 
@@ -66,7 +66,7 @@ Analytics precisa ser produto de leitura confiavel, nao um conjunto de component
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Analytics Engine como dominio especializado em metricas, widgets, dashboards e projections analiticas.
+O Lub System deve implementar um Analytics Engine como dominio especializado em metricas, widgets, dashboards e projections analiticas.
 
 Fluxo conceitual:
 

@@ -1,4 +1,4 @@
-# Index — Arquitetura Premium Lub ERP
+# Index — Arquitetura Lub System
 
 Versao: 1.0  
 Status: indice mestre  
@@ -6,7 +6,7 @@ Data: 20/07/2026
 
 ## 1. Objetivo
 
-Este documento organiza a documentacao arquitetural atual do Premium Lub ERP.
+Este documento organiza a documentacao arquitetural atual do Lub System.
 
 Use este arquivo como ponto de entrada para leitura de ADRs, Specs, Stack e releases estruturais.
 

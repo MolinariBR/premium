@@ -1,6 +1,6 @@
 # ADR-001 — Arquitetura Orientada a Processos de Negócio
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Em elaboração
 > **Autor:** Tria Inova
@@ -239,7 +239,7 @@ Esta arquitetura elimina diversos problemas comuns dos ERPs tradicionais:
 
 # 14. Comparação com ERPs Tradicionais
 
-| ERP Tradicional | Premium Lub ERP |
+| ERP Tradicional | Lub System |
 |-----------------|-----------------|
 | Documento | Atendimento |
 | TOP | Processo |

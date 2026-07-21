@@ -379,7 +379,7 @@ function PageHeader({
                 <BarChart3 className="h-5 w-5" />
               </div>
               <h1 className="min-w-0 text-2xl font-semibold tracking-tight text-foreground">
-                Painel executivo Premium Lub
+                Painel executivo Lub System
               </h1>
             </div>
           </div>

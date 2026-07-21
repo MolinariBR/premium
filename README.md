@@ -1,4 +1,4 @@
-# Premium Lub ERP
+# Lub System
 
 Plataforma empresarial para a Premium Lub, desenhada para substituir fluxos operacionais hoje dispersos em ERP legado, planilhas, telas isoladas e processos manuais.
 
@@ -8,7 +8,7 @@ O projeto nao e apenas um frontend. Ele esta sendo estruturado como uma **Busine
 
 O repositorio contem:
 
-- `Frontend-user`: ERP web operacional/prototipado em React, com paginas de vendas, estoque, inventario, NF-e, analytics, pessoas, suporte, notificacoes e outros modulos.
+- `Frontend-erp`: ERP web operacional/prototipado em React, com paginas de vendas, estoque, inventario, NF-e, analytics, pessoas, suporte, notificacoes e outros modulos.
 - `Frontend-store`: loja virtual em React/Vite.
 - `Landingpage`: site institucional/landing page em React/Vite.
 - `Frontend-app`: prototipo mobile HTML/CSS/JS puro para fluxos de PDV, estoque e perfil.
@@ -117,7 +117,7 @@ Resumo da stack definida em `Stack.md`:
 │       └── platform-services/
 ├── Stack.md
 ├── Backend/
-├── Frontend-user/
+├── Frontend-erp/
 ├── Frontend-store/
 ├── Frontend-app/
 ├── Landingpage/
@@ -128,12 +128,12 @@ Resumo da stack definida em `Stack.md`:
 
 ## Aplicacoes
 
-### Frontend-user
+### Frontend-erp
 
 ERP web principal.
 
 ```bash
-cd Frontend-user
+cd Frontend-erp
 pnpm install
 pnpm dev
 ```
@@ -271,7 +271,7 @@ Ela define a primeira fatia real da plataforma:
 Fluxos frontend atuais:
 
 ```bash
-cd Frontend-user
+cd Frontend-erp
 pnpm lint
 pnpm build
 ```

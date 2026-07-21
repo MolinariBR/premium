@@ -7,7 +7,7 @@ Base arquitetural: ADR-002, ADR-007, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Dominio CRM e Relacionamento do Premium Lub ERP.
+Definir o Dominio CRM e Relacionamento do Lub System.
 
 Este dominio e responsavel por clientes, parceiros, carteira, contatos, historico de relacionamento, segmentacao, atendimento, pos-venda, recompra, risco de churn, oportunidades de reativacao e contexto relacional usado por Comercial, Financeiro, Marketing, Suporte e IA.
 
@@ -66,7 +66,7 @@ O CRM deve ser o dominio que transforma cadastro em relacionamento acionavel.
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar um Relationship Engine como motor especializado para contexto relacional.
+O Lub System deve implementar um Relationship Engine como motor especializado para contexto relacional.
 
 Fluxo conceitual:
 

@@ -1,6 +1,6 @@
 # ADR-008 — Modelo Universal de Documentos (Universal Document Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Arquitetura Base
 > **Relacionamentos:**
@@ -16,7 +16,7 @@
 
 # 1. Objetivo
 
-Este documento define o **Modelo Universal de Documentos** do Premium Lub ERP.
+Este documento define o **Modelo Universal de Documentos** do Lub System.
 
 Ao invés de tratar Pedido, Orçamento, Nota Fiscal, Ordem de Serviço, Contrato, Compra, Transferência e outros como entidades completamente diferentes, todos passam a compartilhar uma mesma estrutura base chamada **Documento**.
 
@@ -36,7 +36,7 @@ O resultado é: código duplicado, alto custo de manutenção, difícil evoluç�
 
 # 3. Filosofia
 
-No Premium Lub ERP existe apenas um conceito: **Documento**. Todo o restante representa apenas especializações:
+No Lub System existe apenas um conceito: **Documento**. Todo o restante representa apenas especializações:
 
 ```
 Documento → Tipo Documental → Pedido
@@ -266,7 +266,7 @@ O Modelo Universal de Documentos permitirá adicionar facilmente novos tipos doc
 
 # Conclusão
 
-O Modelo Universal de Documentos estabelece um dos pilares arquiteturais do Premium Lub ERP.
+O Modelo Universal de Documentos estabelece um dos pilares arquiteturais do Lub System.
 
 Ao substituir dezenas de modelos isolados por uma única abstração — **Documento** — o sistema ganha consistência, reutilização e capacidade de evolução.
 

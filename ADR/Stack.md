@@ -1,4 +1,4 @@
-# Stack do Projeto — Premium Lub ERP
+# Stack do Projeto — Lub System
 
 | | |
 |---|---|
@@ -80,7 +80,7 @@
 
 ## 1. Objetivo
 
-Este documento define a stack oficial do Premium Lub ERP, alinhada aos ADRs existentes e às decisões arquiteturais já
+Este documento define a stack oficial do Lub System, alinhada aos ADRs existentes e às decisões arquiteturais já
 consolidadas.
 
 A stack não deve ser escolhida apenas por preferência técnica. Ela precisa sustentar:
@@ -262,7 +262,7 @@ Regras de tratamento:
 | Logs | Pino | Escolhido | Logs estruturados no backend |
 | Erros | Sentry | Escolhido | Erros frontend/backend e rastreio de releases |
 | Métricas | Prometheus + Grafana | Escolhido | Métricas técnicas e operacionais |
-| Frontend web ERP | React 19 + TypeScript + Vite 8 | Escolhido | Frontend-user e módulos operacionais do ERP |
+| Frontend web ERP | React 19 + TypeScript + Vite 8 | Escolhido | Frontend-erp e módulos operacionais do ERP |
 | Frontend web institucional/comercial | React 18 + TypeScript + Vite 5 | Em uso | Landingpage e Frontend-store atuais |
 | UI web ERP | Tailwind + shadcn/ui + Radix | Escolhido | Interface consistente, componível e premium no ERP |
 | UI web institucional/comercial | Tailwind custom | Em uso | Landingpage e loja com composição visual própria |
@@ -528,7 +528,7 @@ O MCP não deve substituir as APIs oficiais nem acessar dados sem autorização.
 A stack web deve ser documentada por aplicação/módulo, porque o ERP operacional, a loja, a landing page e a Analytics
 Engine têm responsabilidades diferentes.
 
-#### ERP Web / Frontend-user
+#### ERP Web / Frontend-erp
 
 Stack oficial para telas operacionais internas:
 
@@ -558,7 +558,7 @@ Uso definido:
 
 #### Analytics Engine
 
-A Analytics Engine é um módulo interno do `Frontend-user`, exposto nas rotas:
+A Analytics Engine é um módulo interno do `Frontend-erp`, exposto nas rotas:
 
 ```text
 /analytics-engine
@@ -667,11 +667,11 @@ Uso definido:
 
 ### 7.3 Aplicações e módulos web
 
-- Frontend-user.
+- Frontend-erp.
 - Frontend-admin.
 - Frontend-store.
 - Landingpage.
-- Analytics Engine, como módulo interno do Frontend-user.
+- Analytics Engine, como módulo interno do Frontend-erp.
 - Portal de cliente.
 - Portal de fornecedor.
 - Portal de parceiros.
@@ -1119,7 +1119,7 @@ como protótipo descartável.
 
 Stack:
 
-- Frontend-user com React 19 + Vite 8 + Tailwind + shadcn/ui + Radix.
+- Frontend-erp com React 19 + Vite 8 + Tailwind + shadcn/ui + Radix.
 - Analytics Engine com ECharts + react-grid-layout + Zustand + Zod.
 - Frontend-store e Landingpage com React 18 + Vite 5 + Tailwind custom + Framer Motion.
 - TanStack Query e React Hook Form como padronização obrigatória para integrações reais novas.
@@ -1191,8 +1191,8 @@ Evoluções que exigem nova decisão arquitetural:
 | Busca avançada | OpenSearch + pgvector | Elasticsearch e search cloud ficam fora da Release 1 |
 | Hospedagem | Hostinger KVM 8 | Cloud Enterprise fica fora da Release 1 |
 | Testes de integração | Testcontainers | Dependências reais isoladas, sem dados fictícios ou placeholders |
-| ERP Web | React 19 + Vite 8 + shadcn/ui + Radix | Frontend-user e módulos operacionais |
-| Analytics Engine | ECharts + react-grid-layout + Zustand + Zod | Módulo interno do Frontend-user |
+| ERP Web | React 19 + Vite 8 + shadcn/ui + Radix | Frontend-erp e módulos operacionais |
+| Analytics Engine | ECharts + react-grid-layout + Zustand + Zod | Módulo interno do Frontend-erp |
 | Store e Landingpage | React 18 + Vite 5 + Tailwind custom + Framer Motion | Interfaces públicas e comerciais |
 | Dados remotos web | TanStack Query | Padrão obrigatório para integrações reais novas |
 | Formulários web | React Hook Form + Zod | Padrão obrigatório para formulários operacionais novos |
@@ -1229,7 +1229,7 @@ Documentos que devem acompanhar a implementação:
 
 ## 19. Conclusão
 
-A stack definida para o Premium Lub ERP é:
+A stack definida para o Lub System é:
 
 ```text
 Backend:

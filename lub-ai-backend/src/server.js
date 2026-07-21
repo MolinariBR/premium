@@ -86,7 +86,7 @@ function readConfig(key) {
 
   for (const file of [
     path.join(ROOT_DIR, 'lub-ai-backend/.env'),
-    path.join(ROOT_DIR, 'Frontend-user/.env'),
+    path.join(ROOT_DIR, 'Frontend-erp/.env'),
   ]) {
     if (!fs.existsSync(file)) continue
     const value = fs
@@ -577,7 +577,7 @@ ${TOOL_SPECS.map(([name, description]) => `- ${name}: ${description}`).join('\n'
 
 Example:
 root = Card([header, summary])
-header = CardHeader("Resumo", "Premium Lub")
+header = CardHeader("Resumo", "Lub System")
 summary = TextContent("Receita em alta.", "large-heavy")`
 }
 
@@ -589,7 +589,7 @@ function buildPrompt({ question, history, toolCalls, toolResults }) {
     .map(message => `${message.role === 'user' ? 'Usuário' : 'LUB AI'}: ${message.content}`)
     .join('\n\n')
 
-  return `Você é a LUB AI, assistente inteligente do ERP Premium Lub.
+  return `Você é a LUB AI, assistente inteligente do Lub System.
 Responda sempre em português do Brasil, com tom direto, executivo e orientado a decisão.
 
 ${openUiSystemPrompt()}
@@ -658,7 +658,7 @@ function normalizeAnalyticsHistory(history) {
 }
 
 function analyticsPrompt({ question, history, context, toolCalls, toolResults }) {
-  return `Você é a Lub AI no painel Analytics do ERP Premium Lub.
+  return `Você é a Lub AI no painel Analytics do Lub System.
 Responda em português do Brasil, como analista executivo, direto e orientado a ação.
 
 IMPORTANTE:

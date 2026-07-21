@@ -1,6 +1,6 @@
 # ADR-019A — Padrão Arquitetural dos Core Engines (Core Engine Architecture Pattern)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura de Referência
@@ -201,6 +201,6 @@ Novos Engines deixam de ser projetados do zero e passam a seguir um padrão cons
 
 # Conclusão
 
-O Core Engine Architecture Pattern estabelece um contrato arquitetural para todos os motores do Premium Lub ERP.
+O Core Engine Architecture Pattern estabelece um contrato arquitetural para todos os motores do Lub System.
 
 Esse padrão garante que qualquer Engine — atual ou futuro — compartilhe a mesma infraestrutura, organização e princípios de funcionamento, permitindo evolução consistente da plataforma e reduzindo significativamente a complexidade do ecossistema.

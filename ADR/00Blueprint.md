@@ -1,4 +1,4 @@
-# Premium Lub ERP
+# Lub System
 # Architecture Blueprint
 ## The Business Operating Platform
 
@@ -36,7 +36,7 @@
 
 # 1. Introdução
 
-O Premium Lub ERP não foi concebido como um ERP tradicional — foi concebido como uma **Business Operating Platform**. Enquanto ERPs tradicionais organizam suas funcionalidades em módulos independentes, esta plataforma organiza todo o sistema em torno dos conceitos fundamentais do negócio.
+O Lub System não foi concebido como um ERP tradicional — foi concebido como uma **Business Operating Platform**. Enquanto ERPs tradicionais organizam suas funcionalidades em módulos independentes, esta plataforma organiza todo o sistema em torno dos conceitos fundamentais do negócio.
 
 O objetivo é permitir que qualquer processo empresarial seja modelado utilizando uma linguagem única, consistente e extensível. Essa decisão reduz a complexidade da arquitetura, facilita integrações, melhora a manutenção do sistema e prepara a plataforma para evolução contínua.
 
@@ -297,8 +297,8 @@ A infraestrutura permanece a mesma.
 
 # Conclusão
 
-O Premium Lub ERP adota uma arquitetura baseada em conceitos universais, substituindo modelos isolados e módulos fortemente acoplados por uma linguagem comum de domínio. Essa abordagem permite construir um sistema mais simples de compreender, mais fácil de evoluir e preparado para atender organizações de diferentes portes e segmentos.
+O Lub System adota uma arquitetura baseada em conceitos universais, substituindo modelos isolados e módulos fortemente acoplados por uma linguagem comum de domínio. Essa abordagem permite construir um sistema mais simples de compreender, mais fácil de evoluir e preparado para atender organizações de diferentes portes e segmentos.
 
 A combinação de Resources, Relationships, Attributes, Documents, Transactions e Events estabelece uma base consistente para processos de negócio, integrações, inteligência artificial e análise de dados.
 
-Este documento representa a visão arquitetural de longo prazo da plataforma e serve como referência para todas as decisões de engenharia, modelagem e desenvolvimento do Premium Lub ERP.
+Este documento representa a visão arquitetural de longo prazo da plataforma e serve como referência para todas as decisões de engenharia, modelagem e desenvolvimento do Lub System.

@@ -1,6 +1,6 @@
 # ADR-009 — Modelo Universal de Recursos (Universal Resource Model)
 
-> **Projeto:** Premium Lub ERP
+> **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
@@ -238,4 +238,4 @@ Ao substituir dezenas de modelos isolados por um conceito comum, o sistema ganha
 
 Resources representam os ativos do negócio. Documentos representam a intenção do negócio. Transações representam os efeitos produzidos sobre esses ativos.
 
-Essa separação reduz o acoplamento entre módulos, simplifica integrações e estabelece uma base sólida para todos os motores especializados do Premium Lub ERP.
+Essa separação reduz o acoplamento entre módulos, simplifica integrações e estabelece uma base sólida para todos os motores especializados do Lub System.

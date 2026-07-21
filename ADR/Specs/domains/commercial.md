@@ -7,7 +7,7 @@ Base arquitetural: ADR-001, ADR-002, ADR-007, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Dominio Comercial do Premium Lub ERP.
+Definir o Dominio Comercial do Lub System.
 
 O Dominio Comercial e responsavel pelo ciclo comercial da empresa, desde atendimento e orcamento ate venda, politicas comerciais, canais, contratos, comissoes e relacionamento comercial com clientes.
 
@@ -61,7 +61,7 @@ O Dominio Comercial deve modelar a intencao comercial e delegar capacidades tran
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar o Dominio Comercial como Business Domain, com Commercial Engine para execucao especializada e contratos claros com Platform Services.
+O Lub System deve implementar o Dominio Comercial como Business Domain, com Commercial Engine para execucao especializada e contratos claros com Platform Services.
 
 Fluxo conceitual de venda:
 

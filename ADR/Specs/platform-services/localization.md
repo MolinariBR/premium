@@ -7,7 +7,7 @@ Base arquitetural: ADR-005, ADR-006, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack
 
 ## 1. Objetivo
 
-Definir o Localization Service do Premium Lub ERP.
+Definir o Localization Service do Lub System.
 
 Este Platform Service e responsavel por localidade, idioma, fuso horario, moeda, formatos numericos, formatos de data/hora, endereco, UF/cidade, calendario comercial, feriados, unidades de medida, formatos fiscais e regionalizacao de exibicao.
 
@@ -67,7 +67,7 @@ Localization Service deve centralizar regras regionais de exibicao e contexto.
 
 ## 4. Decisao
 
-O Premium Lub ERP deve implementar Localization Service como Platform Service transversal.
+O Lub System deve implementar Localization Service como Platform Service transversal.
 
 Fluxo conceitual:
 

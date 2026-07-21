@@ -7,7 +7,7 @@ Base arquitetural: ADR-006, ADR-019A, ADR-019B, ADR-019C, ADR-020, Stack.md, Spe
 
 ## 1. Objetivo
 
-Definir a estrategia de observabilidade do Premium Lub ERP.
+Definir a estrategia de observabilidade do Lub System.
 
 O Observability Service e uma capacidade transversal responsavel por coletar, correlacionar, consultar e alertar sobre sinais tecnicos e operacionais da plataforma.
 
@@ -48,7 +48,7 @@ Sem correlacao, cada modulo cria seu proprio log e a operacao fica lenta, imprec
 
 ## 3. Decisao
 
-O Premium Lub ERP deve adotar observabilidade por padrao usando:
+O Lub System deve adotar observabilidade por padrao usando:
 
 ```text
 Pino + OpenTelemetry + Sentry + Prometheus + Grafana
