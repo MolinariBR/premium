@@ -1,330 +1,100 @@
 # Spec — Notification Service
 
-Versao: 1.0  
-Status: proposta operacional  
-Data: 20/07/2026  
+Versão: 1.0
+Status: proposta operacional
+Data: 20/07/2026
 Base arquitetural: ADR-006, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md, Specs/platform-services/audit.md, Specs/platform-services/communication.md, Specs/platform-services/approval.md, Specs/platform-services/observability.md
 
 ## 1. Objetivo
 
-Definir o Notification Service do Lub System.
+Definir o Notification Service do Lub System: Platform Service responsável por notificações internas, alertas operacionais, fila de atenção, badges, preferências de notificação, leitura, silêncio, agrupamento, priorização, assinatura por evento e distribuição de notificações dentro das aplicações do ERP.
 
-Este Platform Service e responsavel por notificacoes internas, alertas operacionais, fila de atencao, badges, preferencias de notificacao, leitura, silencio, agrupamento, priorizacao, assinatura por evento e distribuicao de notificacoes dentro das aplicacoes do ERP.
-
-Ele atende:
-
-- alertas de vendas;
-- aprovacao pendente;
-- transacao vencida;
-- estoque em ruptura;
-- produto proximo do vencimento;
-- NF-e rejeitada;
-- entrega atrasada;
-- ticket em SLA critico;
-- meta em risco;
-- evento de seguranca;
-- insight de IA;
-- comentario, mencao ou atribuicao.
+Atende: alertas de vendas, aprovação pendente, transação vencida, estoque em ruptura, produto próximo do vencimento, NF-e rejeitada, entrega atrasada, ticket em SLA crítico, meta em risco, evento de segurança, insight de IA e comentário/menção/atribuição.
 
 ## 2. Limite de responsabilidade
 
-Notification Service organiza atencao interna.
-
-Communication Service envia mensagens por canais externos ou conversacionais.
+Notification Service organiza atenção interna. Communication Service envia mensagens por canais externos ou conversacionais.
 
 | Responsabilidade | Dono |
 |---|---|
-| Criar notificacao in-app, badge, prioridade, leitura e agrupamento | Notification Service |
-| Enviar WhatsApp, e-mail, SMS, recibo, cobranca ou mensagem externa | Communication Service |
+| Criar notificação in-app, badge, prioridade, leitura e agrupamento | Notification Service |
+| Enviar WhatsApp, e-mail, SMS, recibo, cobrança ou mensagem externa | Communication Service |
 | Transportar mensagens por provedor externo | Integration Service |
-| Definir evento de negocio que gera notificacao | Dominio / BPO |
-| Validar quem pode receber ou ver notificacao | Permission & Security |
-| Registrar acoes sensiveis | Audit Service |
-| Medir entrega, latencia e falhas | Observability |
-| Gerar explicacao ou resumo do alerta | AI Service |
+| Definir evento de negócio que gera notificação | Domínio / BPO |
+| Validar quem pode receber ou ver notificação | Permission & Security |
+| Registrar ações sensíveis | Audit Service |
+| Medir entrega, latência e falhas | Observability |
+| Gerar explicação ou resumo do alerta | AI Service |
 
 ## 3. Problema
 
-Sem Notification Service, cada modulo cria seu proprio alerta.
+Sem Notification Service, cada módulo cria seu próprio alerta, gerando: badges inconsistentes, notificações duplicadas, alertas sem prioridade, ausência de leitura/silêncio, fila de atenção espalhada, usuário recebendo alerta fora do escopo, excesso de ruído operacional, dificuldade para saber o que exige ação agora, IA sem contexto de eventos recentes e comunicação externa sendo usada para resolver problema interno.
 
-Isso gera:
+Notification Service deve organizar o que merece atenção dentro do ERP.
 
-- badges inconsistentes;
-- notificacoes duplicadas;
-- alertas sem prioridade;
-- ausencia de leitura/silencio;
-- fila de atencao espalhada;
-- usuario recebendo alerta fora do escopo;
-- excesso de ruido operacional;
-- dificuldade para saber o que exige acao agora;
-- IA sem contexto de eventos recentes;
-- comunicacao externa sendo usada para resolver problema interno.
+## 4. Decisão
 
-Notification Service deve organizar o que merece atencao dentro do ERP.
-
-## 4. Decisao
-
-O Lub System deve implementar Notification Service como Platform Service transversal.
-
-Fluxo conceitual:
+Implementar Notification Service como Platform Service transversal.
 
 ```text
-Dominio / Platform Service / BPO publica evento
+Domínio / Platform Service / BPO publica evento
 ↓
 Notification avalia regra de assinatura e prioridade
 ↓
-Permission valida destinatarios elegiveis
+Permission valida destinatários elegíveis
 ↓
 Notification cria alerta in-app
 ↓
-Frontend exibe badge, toast, lista ou fila de atencao
+Frontend exibe badge, toast, lista ou fila de atenção
 ↓
-Usuario le, silencia, abre detalhe ou executa acao
+Usuário lê, silencia, abre detalhe ou executa ação
 ↓
-Audit registra acoes sensiveis
+Audit registra ações sensíveis
 ```
 
-Notificacao interna nao deve substituir processo, aprovacao, tarefa, ticket ou comunicacao externa.
+Notificação interna não substitui processo, aprovação, tarefa, ticket ou comunicação externa.
 
-## 5. Principios
+## 5. Princípios
 
-### 5.1 Notificacao e atencao, nao processo
+**5.1 Notificação é atenção, não processo** — informa que algo exige leitura ou ação; o processo real continua em Workflow, BPO, domínio ou Platform Service especializado.
 
-Notificacao informa que algo exige leitura ou acao.
+**5.2 Menos ruído, mais prioridade** — evitar notificações repetidas e priorizar o que muda decisão operacional.
 
-O processo real continua em Workflow, BPO, dominio ou Platform Service especializado.
+**5.3 Notificação precisa de destino claro** — toda notificação aponta para recurso, módulo, rota, drawer, tarefa, aprovação, ticket, transação ou documento.
 
-### 5.2 Menos ruido, mais prioridade
+**5.4 Permissão antes da entrega** — usuário não recebe notificação de recurso que não pode acessar.
 
-O servico deve evitar notificacoes repetidas e priorizar o que muda decisao operacional.
+**5.5 Leitura deve ser rastreável** — o sistema sabe se a notificação foi criada, entregue, visualizada, aberta, arquivada, silenciada ou resolvida.
 
-### 5.3 Notificacao precisa de destino claro
-
-Toda notificacao deve apontar para:
-
-- recurso;
-- modulo;
-- rota;
-- drawer;
-- tarefa;
-- aprovacao;
-- ticket;
-- transacao;
-- documento.
-
-### 5.4 Permissao antes da entrega
-
-Usuario nao deve receber notificacao de recurso que nao pode acessar.
-
-### 5.5 Leitura deve ser rastreavel
-
-O sistema deve saber se a notificacao foi:
-
-- criada;
-- entregue;
-- visualizada;
-- aberta;
-- arquivada;
-- silenciada;
-- resolvida.
-
-### 5.6 Agrupamento e essencial
-
-Eventos repetidos devem virar grupo quando fizer sentido.
-
-Exemplo:
-
-```text
-7 notas fiscais foram rejeitadas hoje
-```
-
-em vez de sete notificacoes isoladas.
+**5.6 Agrupamento é essencial** — eventos repetidos viram grupo quando fizer sentido (ex.: "7 notas fiscais foram rejeitadas hoje" em vez de sete notificações isoladas).
 
 ## 6. Capacidades
 
-### 6.1 Notificacoes in-app
+**6.1 Notificações in-app** — criar, listar, marcar como lida (individual ou todas), arquivar, silenciar, fixar, abrir recurso relacionado; exibir preview, prioridade, origem, tempo relativo e status de ação.
 
-Deve permitir:
+**6.2 Fila de atenção** — organizar itens por criticidade, prazo, impacto financeiro, risco operacional, módulo, unidade, responsável, tipo de ação, origem e idade do alerta.
 
-- criar notificacao;
-- listar notificacoes;
-- marcar como lida;
-- marcar todas como lidas;
-- arquivar;
-- silenciar;
-- fixar;
-- abrir recurso relacionado;
-- exibir preview;
-- exibir prioridade;
-- exibir origem;
-- exibir tempo relativo;
-- exibir status de acao.
+**6.3 Badges e contadores** — badge global, por módulo, por recurso e por severidade; contador não lido, pendente de ação e vencido; indicador de evento novo.
 
-### 6.2 Fila de atencao
+**6.4 Preferências** — silenciar tipo de notificação, definir horários, canais internos, digest, prioridade mínima, alertas por unidade/cargo/módulo, restaurar padrão.
 
-Deve organizar itens por:
+**6.5 Assinaturas** — por usuário, papel, equipe, departamento, unidade, recurso, módulo, tipo de evento ou processo BPO.
 
-- criticidade;
-- prazo;
-- impacto financeiro;
-- risco operacional;
-- modulo;
-- unidade;
-- responsavel;
-- tipo de acao;
-- origem;
-- idade do alerta.
+**6.6 Agrupamento** — por tipo, recurso, cliente, fornecedor, unidade ou janela de tempo; desagrupar ao abrir detalhe; recalcular prioridade do grupo.
 
-### 6.3 Badges e contadores
-
-Deve suportar:
-
-- badge global;
-- badge por modulo;
-- badge por recurso;
-- badge por severidade;
-- contador nao lido;
-- contador pendente de acao;
-- contador vencido;
-- indicador de evento novo.
-
-### 6.4 Preferencias
-
-Deve permitir:
-
-- silenciar tipo de notificacao;
-- definir horarios;
-- definir canais internos;
-- configurar digest;
-- configurar prioridade minima;
-- configurar alertas por unidade;
-- configurar alertas por cargo;
-- configurar alertas por modulo;
-- restaurar padrao.
-
-### 6.5 Assinaturas
-
-Deve permitir assinatura por:
-
-- usuario;
-- papel;
-- equipe;
-- departamento;
-- unidade;
-- recurso;
-- modulo;
-- tipo de evento;
-- processo BPO.
-
-### 6.6 Agrupamento
-
-Deve permitir:
-
-- agrupar por tipo;
-- agrupar por recurso;
-- agrupar por cliente;
-- agrupar por fornecedor;
-- agrupar por unidade;
-- agrupar por janela de tempo;
-- desagrupar ao abrir detalhe;
-- recalcular prioridade do grupo.
-
-### 6.7 Digest
-
-Deve permitir resumos periodicos:
-
-- inicio do dia;
-- fim do dia;
-- semanal;
-- por unidade;
-- por modulo;
-- por responsavel.
-
-Digest pode ser exibido in-app e, quando necessario, enviado pelo Communication Service.
+**6.7 Digest** — resumos periódicos (início/fim do dia, semanal, por unidade, módulo ou responsável), exibidos in-app e, quando necessário, enviados pelo Communication Service.
 
 ## 7. Entidades
 
-### 7.1 notification
+**`notification`** — alerta interno. Campos: `id, type, title, summary, severity, priority, status, business_domain, source_event_id, resource_type, resource_id, target_route, target_drawer, organization_scope, created_at, expires_at, resolved_at`
 
-Representa alerta interno.
+**`notification_recipient`** — destinatário. Campos: `id, notification_id, recipient_type, recipient_id, user_id, role_id, team_id, delivery_status, read_at, opened_at, archived_at, muted_until`
 
-Campos minimos:
+**`notification_rule`** — regra de geração/assinatura. Campos: `id, name, status, event_type, condition_expression, severity_expression, recipient_expression, grouping_key_expression, dedupe_window_seconds, default_ttl_seconds, created_at, updated_at`
 
-- `id`
-- `type`
-- `title`
-- `summary`
-- `severity`
-- `priority`
-- `status`
-- `business_domain`
-- `source_event_id`
-- `resource_type`
-- `resource_id`
-- `target_route`
-- `target_drawer`
-- `organization_scope`
-- `created_at`
-- `expires_at`
-- `resolved_at`
+**`notification_group`** — agrupamento. Campos: `id, grouping_key, title, summary, severity, status, notification_count, first_notification_at, last_notification_at, resolved_at`
 
-### 7.2 notification_recipient
-
-Representa destinatario.
-
-Campos minimos:
-
-- `id`
-- `notification_id`
-- `recipient_type`
-- `recipient_id`
-- `user_id`
-- `role_id`
-- `team_id`
-- `delivery_status`
-- `read_at`
-- `opened_at`
-- `archived_at`
-- `muted_until`
-
-### 7.3 notification_rule
-
-Representa regra de geracao ou assinatura.
-
-Campos minimos:
-
-- `id`
-- `name`
-- `status`
-- `event_type`
-- `condition_expression`
-- `severity_expression`
-- `recipient_expression`
-- `grouping_key_expression`
-- `dedupe_window_seconds`
-- `default_ttl_seconds`
-- `created_at`
-- `updated_at`
-
-### 7.4 notification_group
-
-Representa agrupamento.
-
-Campos minimos:
-
-- `id`
-- `grouping_key`
-- `title`
-- `summary`
-- `severity`
-- `status`
-- `notification_count`
-- `first_notification_at`
-- `last_notification_at`
-- `resolved_at`
-
-### 7.5 Outras entidades
-
+Outras entidades:
 ```text
 notification_preference
 notification_subscription
@@ -337,8 +107,6 @@ notification_read_state
 
 ## 8. Severidade
 
-Severidades iniciais:
-
 ```text
 info
 success
@@ -347,61 +115,25 @@ critical
 security
 ```
 
-Regras:
-
-- `info` informa contexto.
-- `success` confirma conclusao relevante.
-- `warning` indica risco ou prazo.
-- `critical` exige acao operacional.
-- `security` exige tratamento de seguranca, permissao ou auditoria.
+`info` informa contexto; `success` confirma conclusão relevante; `warning` indica risco ou prazo; `critical` exige ação operacional; `security` exige tratamento de segurança, permissão ou auditoria.
 
 ## 9. Lifecycle
 
-### 9.1 Notificacao
-
+**Notificação:**
 ```text
-created
-↓
-delivered
-↓
-read
-↓
-opened
-↓
-resolved
+created → delivered → read → opened → resolved
 ```
+Estados alternativos: `archived, muted, expired, dismissed, failed`
 
-Estados alternativos:
-
+**Grupo:**
 ```text
-archived
-muted
-expired
-dismissed
-failed
+open → updated → resolved
 ```
+Estados alternativos: `archived, expired`
 
-### 9.2 Grupo
+## 10. Eventos
 
-```text
-open
-↓
-updated
-↓
-resolved
-```
-
-Estados alternativos:
-
-```text
-archived
-expired
-```
-
-## 10. Eventos iniciais
-
-### 10.1 Eventos consumidos
-
+**Consumidos:**
 ```text
 approval.request_created
 approval.sla_warning
@@ -423,8 +155,7 @@ ai.action_requires_approval
 security.permission_denied_sensitive
 ```
 
-### 10.2 Eventos publicados
-
+**Publicados:**
 ```text
 notification.created
 notification.delivered
@@ -458,9 +189,7 @@ PATCH /notifications/rules/{rule_id}
 GET /notifications/digests
 ```
 
-## 12. Permissoes
-
-Permissoes iniciais:
+## 12. Permissões
 
 ```text
 notification.view
@@ -477,92 +206,28 @@ notification.digest.view
 notification.export
 ```
 
-Regras:
-
-- Usuario so recebe notificacoes dentro do seu escopo.
-- Notificacao de dado sensivel deve respeitar Permission Guard antes de renderizar resumo.
-- Notificacao pode revelar existencia de recurso apenas quando permitido.
-- Administrador de regra nao ganha permissao automatica para ver conteudo sensivel.
-- Acoes executadas a partir de notificacao passam por permissao do recurso final.
+Regras: usuário só recebe notificações dentro do seu escopo; notificação de dado sensível respeita Permission Guard antes de renderizar resumo; notificação pode revelar existência de recurso apenas quando permitido; administrador de regra não ganha permissão automática para ver conteúdo sensível; ações executadas a partir de notificação passam pela permissão do recurso final.
 
 ## 13. UI/UX esperada
 
-### 13.1 Topbar
+**Topbar** — ícone de sino, badge discreto, indicador de severidade quando houver alerta crítico, dropdown compacto, agrupamento por prioridade, link para ver todos.
 
-A topbar deve exibir:
+**Fila de atenção** — abre em drawer: botão `!`, cards compactos por alerta, filtros por severidade/módulo/unidade, cards superiores para totais relevantes, ação primária clara, detalhe completo em drawer ou rota de destino.
 
-- icone de sino;
-- badge discreto;
-- indicador de severidade quando houver alerta critico;
-- dropdown compacto;
-- agrupamento por prioridade;
-- link para ver todos.
+**Leitura** — usuário distingue não lidas, entende gravidade, abre recurso relacionado, silencia ruído, resolve item, vê histórico recente.
 
-### 13.2 Fila de atencao
+**Linguagem** — curta, operacional e acionável.
 
-Fila de atencao deve abrir em drawer.
-
-Padrao recomendado:
-
-- botao `!`;
-- cards compactos por alerta;
-- filtros por severidade, modulo e unidade;
-- cards superiores para totais relevantes;
-- acao primaria clara;
-- detalhe completo em drawer ou rota de destino.
-
-### 13.3 Leitura
-
-O usuario deve conseguir:
-
-- distinguir nao lidas;
-- entender gravidade;
-- abrir recurso relacionado;
-- silenciar ruido;
-- resolver item;
-- ver historico recente.
-
-### 13.4 Linguagem
-
-Texto deve ser curto, operacional e acionavel.
-
-Exemplo ruim:
-
-```text
-Foi detectada uma situacao que pode demandar uma analise sobre uma condicao operacional.
-```
-
-Exemplo bom:
-
-```text
-NF-e 000123640 foi rejeitada. Corrija o CFOP antes de reenviar.
-```
+Exemplo ruim: "Foi detectada uma situação que pode demandar uma análise sobre uma condição operacional."
+Exemplo bom: "NF-e 000123640 foi rejeitada. Corrija o CFOP antes de reenviar."
 
 ## 14. IA e MCP
 
-### 14.1 Papel da IA
+IA pode: explicar fila de atenção, resumir notificações do período, priorizar alertas, agrupar causas semelhantes, sugerir próxima ação, transformar notificação em tarefa quando permitido, preparar mensagem externa via Communication Service, abrir contexto do recurso relacionado.
 
-IA pode:
+IA não deve: ocultar alerta crítico, marcar item como resolvido sem permissão, enviar comunicação externa diretamente, executar aprovação sem Approval Service, ler dado sensível sem Permission Guard.
 
-- explicar fila de atencao;
-- resumir notificacoes do periodo;
-- priorizar alertas;
-- agrupar causas semelhantes;
-- sugerir proxima acao;
-- transformar notificacao em tarefa, quando permitido;
-- preparar mensagem externa via Communication Service;
-- abrir contexto do recurso relacionado.
-
-IA nao deve:
-
-- ocultar alerta critico;
-- marcar item como resolvido sem permissao;
-- enviar comunicacao externa diretamente;
-- executar aprovacao sem Approval Service;
-- ler dado sensivel sem Permission Guard.
-
-### 14.2 Tools conceituais
-
+Tools conceituais:
 ```text
 notification_list
 notification_get
@@ -575,15 +240,7 @@ notification_prioritize
 notification_summarize_digest
 ```
 
-### 14.3 Exemplo de resposta esperada
-
-Pergunta:
-
-```text
-O que exige minha atencao agora?
-```
-
-Resposta esperada:
+Exemplo de resposta esperada — pergunta: `O que exige minha atenção agora?`
 
 ```text
 Voce tem 3 itens prioritarios: uma NF-e rejeitada por CFOP, duas transacoes vencidas
@@ -593,131 +250,56 @@ Eu recomendo resolver a NF-e primeiro porque ela bloqueia faturamento e separaca
 
 ## 15. Observabilidade
 
-Metricas minimas:
+Métricas: notificações criadas por tipo, entregues, lidas, abertas, arquivadas, vencidas, taxa de clique, taxa de ruído por tipo, tempo médio até leitura, tempo médio até resolução, falha de entrega in-app, falha de regra, notificações deduplicadas, grupos criados.
 
-- notificacoes criadas por tipo;
-- notificacoes entregues;
-- notificacoes lidas;
-- notificacoes abertas;
-- notificacoes arquivadas;
-- notificacoes vencidas;
-- taxa de clique;
-- taxa de ruido por tipo;
-- tempo medio ate leitura;
-- tempo medio ate resolucao;
-- falha de entrega in-app;
-- falha de regra;
-- notificacoes deduplicadas;
-- grupos criados.
-
-Logs minimos:
-
-- criacao de notificacao;
-- regra aplicada;
-- destinatarios resolvidos;
-- permissao negada;
-- agrupamento aplicado;
-- notificacao entregue;
-- notificacao aberta;
-- notificacao resolvida;
-- erro de websocket;
-- erro de preferencia.
+Logs: criação de notificação, regra aplicada, destinatários resolvidos, permissão negada, agrupamento aplicado, notificação entregue, notificação aberta, notificação resolvida, erro de websocket, erro de preferência.
 
 ## 16. Auditoria
 
-Deve auditar:
+Auditar: criação de regra, alteração de regra, resolução manual, silenciar tipo crítico, acesso a notificação sensível, ação executada a partir de notificação, exportação, alteração de preferência corporativa.
 
-- criacao de regra;
-- alteracao de regra;
-- resolucao manual;
-- silenciar tipo critico;
-- acesso a notificacao sensivel;
-- acao executada a partir de notificacao;
-- exportacao;
-- alteracao de preferencia corporativa.
+Nem toda leitura simples precisa de auditoria de negócio — leitura de dado sensível deve ser auditada.
 
-Nem toda leitura simples precisa de auditoria de negocio.
+## 17. Relação com Communication Service
 
-Leitura de dado sensivel deve ser auditada.
+**Notification Service**: cria alerta interno, organiza fila, controla leitura, prioriza atenção, exibe badge, direciona usuário.
 
-## 17. Relacao com Communication Service
-
-Notification Service:
-
-- cria alerta interno;
-- organiza fila;
-- controla leitura;
-- prioriza atencao;
-- exibe badge;
-- direciona usuario.
-
-Communication Service:
-
-- envia mensagem externa;
-- renderiza template;
-- respeita opt-in/opt-out;
-- controla canal;
-- registra conversa;
-- recebe webhook de provedor.
-
-Exemplo:
+**Communication Service**: envia mensagem externa, renderiza template, respeita opt-in/opt-out, controla canal, registra conversa, recebe webhook de provedor.
 
 ```text
-NF-e rejeitada
-↓
-Notification alerta fiscal internamente
-↓
-Usuario corrige
-↓
-Fiscal autoriza NF-e
-↓
-Communication envia DANFE ao cliente
+NF-e rejeitada → Notification alerta fiscal internamente → Usuário corrige →
+Fiscal autoriza NF-e → Communication envia DANFE ao cliente
 ```
 
-## 18. Criterios de aceite
+## 18. Critérios de aceite
 
-1. Notificacao interna nao chama provedor externo diretamente.
-2. Toda notificacao possui recurso ou rota de destino.
-3. Todo destinatario passa por Permission Guard.
-4. Badge global considera apenas notificacoes visiveis ao usuario.
-5. Fila de atencao prioriza severidade, prazo e impacto.
-6. Notificacoes repetidas podem ser agrupadas.
-7. Usuario consegue ler, arquivar, silenciar e resolver.
-8. Alertas criticos nao podem ser silenciados sem permissao.
-9. IA explica notificacoes sem acessar dado sensivel indevido.
-10. Acoes executadas a partir da notificacao passam pelo servico dono.
+1. Notificação interna não chama provedor externo diretamente.
+2. Toda notificação possui recurso ou rota de destino.
+3. Todo destinatário passa por Permission Guard.
+4. Badge global considera apenas notificações visíveis ao usuário.
+5. Fila de atenção prioriza severidade, prazo e impacto.
+6. Notificações repetidas podem ser agrupadas.
+7. Usuário consegue ler, arquivar, silenciar e resolver.
+8. Alertas críticos não podem ser silenciados sem permissão.
+9. IA explica notificações sem acessar dado sensível indevido.
+10. Ações executadas a partir da notificação passam pelo serviço dono.
 
 ## 19. Fora do escopo
 
-Nao pertence ao Notification Service:
-
-- enviar WhatsApp;
-- enviar e-mail;
-- enviar SMS;
-- manter conversa com cliente;
-- gerar recibo;
-- gerar boleto;
-- aprovar solicitacao;
-- executar venda;
-- resolver ticket sozinho;
-- substituir Workflow;
-- substituir BPO;
-- substituir Communication Service.
+Não pertence ao Notification Service: enviar WhatsApp, e-mail ou SMS; manter conversa com cliente; gerar recibo ou boleto; aprovar solicitação; executar venda; resolver ticket sozinho; substituir Workflow, BPO ou Communication Service.
 
 ## 20. Riscos
 
-| Risco | Mitigacao |
+| Risco | Mitigação |
 |---|---|
-| Excesso de notificacoes | Deduplicacao, agrupamento e preferencias |
-| Alertas invisiveis por permissao errada | Permission Guard antes da entrega |
-| Notificacao virar processo paralelo | Recurso de destino obrigatorio |
-| Confusao com Communication | Separar in-app de canal externo |
-| Badge inflado | Contar apenas itens acionaveis ou nao lidos conforme contexto |
+| Excesso de notificações | Deduplicação, agrupamento e preferências |
+| Alertas invisíveis por permissão errada | Permission Guard antes da entrega |
+| Notificação virar processo paralelo | Recurso de destino obrigatório |
+| Confusão com Communication | Separar in-app de canal externo |
+| Badge inflado | Contar apenas itens acionáveis ou não lidos conforme contexto |
 | IA esconder prioridade real | Severidade calculada pelo sistema, IA apenas explica |
-| Silencio indevido de alerta critico | Permissao especifica e auditoria |
+| Silêncio indevido de alerta crítico | Permissão específica e auditoria |
 
 ## 21. Resultado esperado
 
-Notification Service deve reduzir ruido operacional e melhorar foco do usuario.
-
-O resultado esperado e uma fila de atencao confiavel, com alertas internos priorizados, rastreaveis e conectados aos processos reais do ERP.
+Notification Service deve reduzir ruído operacional e melhorar foco do usuário — uma fila de atenção confiável, com alertas internos priorizados, rastreáveis e conectados aos processos reais do ERP.

@@ -1,255 +1,80 @@
 # Spec — Permission & Security Service
 
-Versao: 0.1  
-Status: Proposta tecnica inicial  
-Data: 20/07/2026  
+Versão: 0.1
+Status: Proposta técnica inicial
+Data: 20/07/2026
 Base arquitetural: ADR-017, ADR-019B, ADR-019C, ADR-020, Stack.md
 
 ## 1. Objetivo
 
-Definir o modelo de permissao, seguranca e autorizacao do Lub System.
+Definir o modelo de permissão, segurança e autorização do Lub System: como usuários, cargos, papéis, unidades, empresas, recursos, ações, IA, MCP e processos internos devem validar acesso antes de ler dados, executar comandos ou disparar fluxos de negócio.
 
-Este documento orienta como usuarios, cargos, papeis, unidades, empresas, recursos, acoes, IA, MCP e processos internos devem validar acesso antes de ler dados, executar comandos ou disparar fluxos de negocio.
-
-O Permission & Security Service deve ser tratado como Platform Service transversal.
-
-Ele sera consumido por:
-
-- Aplicacoes web.
-- Aplicativo mobile.
-- APIs.
-- Business Process Orchestrator.
-- Workflow Engine.
-- Business Rules Engine.
-- Domain Engines.
-- Platform Services.
-- AI Service.
-- MCP Server.
-- Integracoes externas.
+O Permission & Security Service é um Platform Service transversal, consumido por: aplicações web, app mobile, APIs, Business Process Orchestrator, Workflow Engine, Business Rules Engine, Domain Engines, Platform Services, AI Service, MCP Server e integrações externas.
 
 ## 2. Problema
 
-Em um ERP, permissao nao pode ser resolvida apenas com menus visiveis no frontend.
+Em um ERP, permissão não pode ser resolvida apenas com menus visíveis no frontend: o usuário pode ter acesso a uma tela, mas não a todas as ações dentro dela.
 
-O usuario pode ter acesso a uma tela, mas nao a todas as acoes dentro dela.
+Exemplos: ver vendas da própria unidade mas não de todas; criar orçamento mas não conceder desconto acima da margem; ver cliente mas não o limite de crédito; consultar NF-e mas não cancelar; ver dashboard executivo mas não exportar; perguntar à IA sobre vendas mas não receber dados de outra filial; abrir uma transação financeira mas não baixar ou alterar vencimento.
 
-Exemplos:
+Sem um modelo central, as regras se espalham por componentes, rotas, hooks, serviços e telas, gerando duplicidade, falhas de segurança e comportamento inconsistente.
 
-- Ver vendas da propria unidade, mas nao de todas as unidades.
-- Criar orcamento, mas nao conceder desconto acima da margem.
-- Ver cliente, mas nao visualizar limite de credito.
-- Consultar NF-e, mas nao cancelar.
-- Ver dashboard executivo, mas nao exportar dados.
-- Perguntar para IA sobre vendas, mas nao receber dados de outra filial.
-- Abrir uma transacao financeira, mas nao baixar ou alterar vencimento.
+## 3. Decisão
 
-Sem um modelo central, as regras se espalham por componentes, rotas, hooks, servicos e telas. Isso gera duplicidade, falhas de seguranca e comportamento inconsistente.
-
-## 3. Decisao
-
-O Lub System deve usar um modelo combinado:
+Usar um modelo combinado:
 
 ```text
 RBAC + ABAC + Escopo Organizacional + Permissao por Acao + Permissao por Recurso
 ```
 
-Onde:
+RBAC define o que um papel normalmente pode fazer; ABAC ajusta a decisão usando contexto; o escopo organizacional limita empresa, unidade, setor e equipe; permissão por ação define comandos específicos; permissão por recurso define acesso ao dado ou entidade.
 
-- RBAC define o que um papel normalmente pode fazer.
-- ABAC ajusta a decisao usando contexto.
-- Escopo organizacional limita empresa, unidade, setor e equipe.
-- Permissao por acao define comandos especificos.
-- Permissao por recurso define acesso ao dado ou entidade.
+## 4. Princípios
 
-## 4. Principios
+**4.1 Permissão no backend sempre** — o frontend pode esconder ou desabilitar elementos, mas a decisão final acontece no backend; nenhuma ação sensível deve depender apenas de regra visual.
 
-### 4.1 Permissao no backend sempre
+**4.2 IA segue a permissão do usuário** — se o usuário não pode ver um dado pela aplicação, a IA também não pode usá-lo na resposta. Vale para Chat Lub AI, Copiloto de Analytics, MCP tools, relatórios gerados por IA, explicações de indicadores e busca semântica com pgvector.
 
-O frontend pode esconder ou desabilitar elementos, mas a decisao final deve acontecer no backend.
+**4.3 Negação vence permissão** — em conflito, `deny > allow`. Ex.: um gerente pode estar explicitamente bloqueado de aprovar descontos acima de 20% durante uma auditoria, mesmo tendo o papel de gerente.
 
-Nenhuma acao sensivel deve depender apenas de regra visual.
+**4.4 Menor privilégio possível** — permissões concedidas pelo mínimo necessário para executar a função.
 
-### 4.2 IA segue a permissao do usuario
+**4.5 Auditoria em ações sensíveis** — aprovar desconto, baixar transação, cancelar NF-e, alterar limite de crédito, exportar relatório, consultar dados financeiros sensíveis, executar ação via IA.
 
-Se o usuario nao pode ver um dado pela aplicacao, a IA tambem nao pode usar esse dado na resposta.
-
-Isso vale para:
-
-- Chat Lub AI.
-- Copiloto de Analytics.
-- MCP tools.
-- Relatorios gerados por IA.
-- Explicacoes de indicadores.
-- Busca semantica com pgvector.
-
-### 4.3 Negacao vence permissao
-
-Quando houver conflito:
-
-```text
-deny > allow
-```
-
-Exemplo:
-
-Um usuario pode ter papel de gerente, mas estar explicitamente bloqueado de aprovar descontos acima de 20% durante uma auditoria.
-
-### 4.4 Menor privilegio possivel
-
-Permissoes devem ser concedidas pelo minimo necessario para executar a funcao.
-
-### 4.5 Auditoria em acoes sensiveis
-
-Acoes sensiveis devem gerar trilha de auditoria.
-
-Exemplos:
-
-- Aprovar desconto.
-- Baixar transacao.
-- Cancelar NF-e.
-- Alterar limite de credito.
-- Exportar relatorio.
-- Consultar dados financeiros sensiveis.
-- Executar acao via IA.
-
-### 4.6 Permissao deve ser explicavel
-
-O sistema deve conseguir responder:
-
-```text
-Por que este usuario pode ou nao pode fazer isso?
-```
-
-A explicacao deve indicar:
-
-- Papel.
-- Escopo.
-- Politica aplicada.
-- Recurso.
-- Acao.
-- Motivo da negativa ou autorizacao.
+**4.6 Permissão deve ser explicável** — o sistema responde "por que este usuário pode ou não pode fazer isso?", indicando papel, escopo, política aplicada, recurso, ação e motivo da negativa ou autorização.
 
 ## 5. Conceitos principais
 
-### 5.1 Subject
+- **Subject** (quem solicita): usuário, funcionário, cliente, fornecedor, sistema externo, worker interno, AI Agent, MCP Tool.
+- **Resource** (o que é protegido): venda, orçamento, cliente, produto, transação financeira, nota fiscal, estoque, unidade, relatório, dashboard, widget, documento, arquivo, conversa de IA.
+- **Action** (operação solicitada): `view, list, create, update, delete, approve, cancel, export, download, print, send, simulate, apply_discount, close_sale, issue_invoice, settle_transaction, ask_ai, execute_tool`.
+- **Scope** (limite organizacional/contextual): Grupo Premium Lub, empresa, unidade, departamento, equipe, própria carteira, próprio usuário, todos os registros.
+- **Policy** (regra declarativa) — ex.: "Vendedores podem criar vendas na própria unidade"; "Gerentes podem aprovar descontos até 20%"; "Diretores podem ver indicadores consolidados do grupo"; "IA só pode consultar dados dentro do escopo do usuário solicitante".
 
-Entidade que solicita acesso.
-
-Exemplos:
-
-- Usuario.
-- Funcionario.
-- Cliente.
-- Fornecedor.
-- Sistema externo.
-- Worker interno.
-- AI Agent.
-- MCP Tool.
-
-### 5.2 Resource
-
-Entidade protegida.
-
-Exemplos:
-
-- Venda.
-- Orcamento.
-- Cliente.
-- Produto.
-- Transacao financeira.
-- Nota fiscal.
-- Estoque.
-- Unidade.
-- Relatorio.
-- Dashboard.
-- Widget.
-- Documento.
-- Arquivo.
-- Conversa de IA.
-
-### 5.3 Action
-
-Operacao solicitada.
-
-Exemplos:
-
-```text
-view
-list
-create
-update
-delete
-approve
-cancel
-export
-download
-print
-send
-simulate
-apply_discount
-close_sale
-issue_invoice
-settle_transaction
-ask_ai
-execute_tool
-```
-
-### 5.4 Scope
-
-Limite organizacional ou contextual.
-
-Exemplos:
-
-- Grupo Premium Lub.
-- Empresa.
-- Unidade.
-- Departamento.
-- Equipe.
-- Propria carteira.
-- Proprio usuario.
-- Todos os registros.
-
-### 5.5 Policy
-
-Regra declarativa que permite ou nega uma acao.
-
-Exemplo conceitual:
-
-```text
-Vendedores podem criar vendas na propria unidade.
-Gerentes podem aprovar descontos ate 20%.
-Diretores podem ver indicadores consolidados do grupo.
-IA so pode consultar dados dentro do escopo do usuario solicitante.
-```
-
-## 6. Modelo de permissao
+## 6. Modelo de permissão
 
 ### 6.1 RBAC
 
-RBAC define permissoes por papel.
+Papéis iniciais recomendados:
 
-Papeis iniciais recomendados:
-
-| Papel | Descricao |
+| Papel | Descrição |
 |---|---|
-| admin_global | Administracao tecnica e configuracao ampla |
-| diretor | Visao executiva do grupo |
-| gerente_unidade | Gestao operacional da unidade |
-| gerente_financeiro | Gestao de transacoes, caixa, conciliacao e relatorios financeiros |
-| gerente_fiscal | Gestao fiscal, NF-e, compliance e documentos fiscais |
-| gerente_estoque | Gestao de estoque, inventario, reposicao e enderecamento |
-| vendedor | PDV, orcamento, consulta de clientes e produtos |
-| estoquista | Localizacao, separacao, inventario e movimentacao fisica |
-| financeiro_operacional | Contas a pagar, contas a receber e conciliacao |
-| fiscal_operacional | Emissao, consulta e acompanhamento fiscal |
+| admin_global | Administração técnica e configuração ampla |
+| diretor | Visão executiva do grupo |
+| gerente_unidade | Gestão operacional da unidade |
+| gerente_financeiro | Gestão de transações, caixa, conciliação e relatórios financeiros |
+| gerente_fiscal | Gestão fiscal, NF-e, compliance e documentos fiscais |
+| gerente_estoque | Gestão de estoque, inventário, reposição e endereçamento |
+| vendedor | PDV, orçamento, consulta de clientes e produtos |
+| estoquista | Localização, separação, inventário e movimentação física |
+| financeiro_operacional | Contas a pagar, contas a receber e conciliação |
+| fiscal_operacional | Emissão, consulta e acompanhamento fiscal |
 | rh_operacional | Pessoas, folha, eSocial e documentos internos |
 | suporte | Chamados, triagem e acompanhamento |
-| cliente_portal | Acesso externo limitado ao proprio relacionamento |
+| cliente_portal | Acesso externo limitado ao próprio relacionamento |
 | fornecedor_portal | Acesso externo limitado a pedidos, documentos e pagamentos relacionados |
 
 ### 6.2 ABAC
-
-ABAC usa atributos para ajustar decisoes.
 
 Atributos comuns:
 
@@ -258,11 +83,11 @@ Atributos comuns:
 | user.role | vendedor, gerente_unidade, diretor |
 | user.department | Comercial, Financeiro, Fiscal |
 | user.unit_id | Matriz, Imperatriz, Ananindeua |
-| user.company_id | Empresa juridica |
+| user.company_id | Empresa jurídica |
 | user.status | ativo, suspenso, desligado |
 | resource.type | sale, invoice, transaction, product |
 | resource.unit_id | unidade dona do recurso |
-| resource.owner_id | usuario responsavel |
+| resource.owner_id | usuário responsável |
 | resource.status | aberto, aprovado, cancelado, baixado |
 | action | view, approve, cancel, export |
 | risk_level | low, medium, high, critical |
@@ -270,18 +95,14 @@ Atributos comuns:
 | margin | margem da venda |
 | discount | desconto aplicado |
 | channel | web, mobile, api, ai, integration |
-| time | horario da solicitacao |
+| time | horário da solicitação |
 
 ### 6.3 Escopo organizacional
 
-Todo acesso deve considerar estrutura organizacional.
-
-Escopos padrao:
-
-| Escopo | Descricao |
+| Escopo | Descrição |
 |---|---|
-| self | Apenas dados do proprio usuario |
-| own_portfolio | Carteira de clientes ou vendas do usuario |
+| self | Apenas dados do próprio usuário |
+| own_portfolio | Carteira de clientes ou vendas do usuário |
 | team | Equipe direta |
 | department | Departamento |
 | unit | Unidade |
@@ -289,11 +110,9 @@ Escopos padrao:
 | group | Grupo Premium Lub |
 | external_relationship | Dados ligados ao cliente/fornecedor externo |
 
-### 6.4 Permissao por acao
+### 6.4 Permissão por ação
 
-Cada acao relevante deve ser nomeada.
-
-Exemplo:
+Cada ação relevante deve ser nomeada, ex.:
 
 ```text
 sales.view
@@ -326,36 +145,33 @@ ai.generate_report
 ai.execute_action
 ```
 
-## 7. Matriz inicial de permissao
+## 7. Matriz inicial de permissão
 
-Esta matriz e apenas ponto de partida. A implementacao deve permitir configuracao posterior.
+Ponto de partida — a implementação deve permitir configuração posterior.
 
-| Modulo | Acao | Vendedor | Estoquista | Gerente Unidade | Financeiro | Fiscal | Diretor |
+| Módulo | Ação | Vendedor | Estoquista | Gerente Unidade | Financeiro | Fiscal | Diretor |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Vendas | Criar venda | Sim | Nao | Sim | Nao | Nao | Sim |
-| Vendas | Aplicar desconto comum | Sim | Nao | Sim | Nao | Nao | Sim |
-| Vendas | Aprovar desconto alto | Nao | Nao | Sim | Nao | Nao | Sim |
-| Vendas | Cancelar venda faturada | Nao | Nao | Condicional | Nao | Condicional | Sim |
-| Orcamento | Criar orcamento | Sim | Nao | Sim | Nao | Nao | Sim |
-| Estoque | Ver estoque | Sim | Sim | Sim | Condicional | Nao | Sim |
-| Estoque | Ajustar saldo | Nao | Condicional | Sim | Nao | Nao | Sim |
-| Financeiro | Ver transacoes | Nao | Nao | Condicional | Sim | Nao | Sim |
-| Financeiro | Baixar transacao | Nao | Nao | Nao | Sim | Nao | Sim |
-| Fiscal | Ver NF-e | Condicional | Nao | Sim | Condicional | Sim | Sim |
-| Fiscal | Emitir NF-e | Nao | Nao | Condicional | Nao | Sim | Sim |
-| Fiscal | Cancelar NF-e | Nao | Nao | Nao | Nao | Sim | Sim |
+| Vendas | Criar venda | Sim | Não | Sim | Não | Não | Sim |
+| Vendas | Aplicar desconto comum | Sim | Não | Sim | Não | Não | Sim |
+| Vendas | Aprovar desconto alto | Não | Não | Sim | Não | Não | Sim |
+| Vendas | Cancelar venda faturada | Não | Não | Condicional | Não | Condicional | Sim |
+| Orçamento | Criar orçamento | Sim | Não | Sim | Não | Não | Sim |
+| Estoque | Ver estoque | Sim | Sim | Sim | Condicional | Não | Sim |
+| Estoque | Ajustar saldo | Não | Condicional | Sim | Não | Não | Sim |
+| Financeiro | Ver transações | Não | Não | Condicional | Sim | Não | Sim |
+| Financeiro | Baixar transação | Não | Não | Não | Sim | Não | Sim |
+| Fiscal | Ver NF-e | Condicional | Não | Sim | Condicional | Sim | Sim |
+| Fiscal | Emitir NF-e | Não | Não | Condicional | Não | Sim | Sim |
+| Fiscal | Cancelar NF-e | Não | Não | Não | Não | Sim | Sim |
 | Analytics | Ver unidade | Sim | Condicional | Sim | Sim | Sim | Sim |
-| Analytics | Ver grupo | Nao | Nao | Nao | Condicional | Condicional | Sim |
-| IA | Perguntar sobre proprio contexto | Sim | Sim | Sim | Sim | Sim | Sim |
-| IA | Perguntar sobre grupo | Nao | Nao | Nao | Condicional | Condicional | Sim |
-| IA | Executar acao sensivel | Nao | Nao | Condicional | Condicional | Condicional | Sim |
+| Analytics | Ver grupo | Não | Não | Não | Condicional | Condicional | Sim |
+| IA | Perguntar sobre próprio contexto | Sim | Sim | Sim | Sim | Sim | Sim |
+| IA | Perguntar sobre grupo | Não | Não | Não | Condicional | Condicional | Sim |
+| IA | Executar ação sensível | Não | Não | Condicional | Condicional | Condicional | Sim |
 
-## 8. Modelo de decisao
+## 8. Modelo de decisão
 
-### 8.1 Entrada da decisao
-
-Toda decisao deve receber:
-
+**Entrada:**
 ```json
 {
   "subject": {
@@ -385,10 +201,7 @@ Toda decisao deve receber:
 }
 ```
 
-### 8.2 Saida da decisao
-
-Toda decisao deve retornar:
-
+**Saída (allow):**
 ```json
 {
   "allowed": true,
@@ -401,8 +214,7 @@ Toda decisao deve retornar:
 }
 ```
 
-Quando negar:
-
+**Saída (deny):**
 ```json
 {
   "allowed": false,
@@ -418,62 +230,17 @@ Quando negar:
 
 ## 9. API conceitual
 
-### 9.1 Verificar permissao
+**Verificar permissão** — `POST /platform/permissions/check`, usado por backend, BPO, MCP, AI Service e frontend em cenários de preflight.
 
-```http
-POST /platform/permissions/check
-```
+**Listar permissões efetivas do usuário** — `GET /platform/permissions/effective-me`, usado para montar menus, desabilitar botões, ajustar filtros e definir escopo visual.
 
-Uso:
+**Explicar permissão** — `POST /platform/permissions/explain`, usado por suporte, auditoria, UI administrativa e mensagens de bloqueio.
 
-- Backend.
-- BPO.
-- MCP.
-- AI Service.
-- Frontend em cenarios de preflight.
-
-### 9.2 Listar permissoes efetivas do usuario
-
-```http
-GET /platform/permissions/effective-me
-```
-
-Uso:
-
-- Montar menus.
-- Desabilitar botoes.
-- Ajustar filtros.
-- Definir escopo visual.
-
-### 9.3 Explicar permissao
-
-```http
-POST /platform/permissions/explain
-```
-
-Uso:
-
-- Suporte.
-- Auditoria.
-- UI administrativa.
-- Mensagens de bloqueio.
-
-### 9.4 Simular permissao
-
-```http
-POST /platform/permissions/simulate
-```
-
-Uso:
-
-- Administrador testar mudancas.
-- Validar politica antes de publicar.
-- Simular impacto em usuarios.
+**Simular permissão** — `POST /platform/permissions/simulate`, usado por administrador para testar mudanças, validar política antes de publicar e simular impacto em usuários.
 
 ## 10. Modelo de dados sugerido
 
-### 10.1 Tabelas principais
-
+Tabelas principais:
 ```text
 identity.users
 identity.roles
@@ -490,104 +257,37 @@ platform.permission_decisions
 platform.permission_audit_logs
 ```
 
-### 10.2 Campos importantes
+`platform.policies`: `id, code, name, description, status, effect, priority, valid_from, valid_until, created_at, updated_at`
 
-`platform.policies`
+`platform.policy_rules`: `id, policy_id, subject_selector, resource_selector, action_selector, condition_expression, effect, requires_approval, approval_flow, risk_level`
 
-```text
-id
-code
-name
-description
-status
-effect
-priority
-valid_from
-valid_until
-created_at
-updated_at
-```
-
-`platform.policy_rules`
-
-```text
-id
-policy_id
-subject_selector
-resource_selector
-action_selector
-condition_expression
-effect
-requires_approval
-approval_flow
-risk_level
-```
-
-`platform.permission_decisions`
-
-```text
-id
-subject_id
-subject_type
-action
-resource_type
-resource_id
-decision
-reason
-policy_id
-context_hash
-created_at
-```
+`platform.permission_decisions`: `id, subject_id, subject_type, action, resource_type, resource_id, decision, reason, policy_id, context_hash, created_at`
 
 ## 11. Frontend
 
-### 11.1 O frontend nao decide seguranca
-
-O frontend deve consumir permissoes efetivas para melhorar UX, mas nao deve ser fonte de verdade.
-
-### 11.2 Comportamentos esperados
+O frontend consome permissões efetivas para melhorar UX, mas não é fonte de verdade.
 
 | Estado | Comportamento visual |
 |---|---|
-| Usuario pode executar | Botao normal |
-| Usuario nao pode executar | Botao oculto ou desabilitado |
-| Usuario pode solicitar aprovacao | Botao visivel com indicacao de aprovacao |
-| Usuario pode ver parcialmente | Dados mascarados ou resumidos |
-| Usuario nao pode ver | Conteudo removido da resposta e da UI |
+| Usuário pode executar | Botão normal |
+| Usuário não pode executar | Botão oculto ou desabilitado |
+| Usuário pode solicitar aprovação | Botão visível com indicação de aprovação |
+| Usuário pode ver parcialmente | Dados mascarados ou resumidos |
+| Usuário não pode ver | Conteúdo removido da resposta e da UI |
 
-### 11.3 Evitar mensagens genericas
+Mensagem ruim: "Acesso negado." Mensagem melhor: "Você pode consultar vendas da sua unidade, mas esta venda pertence a outra unidade."
 
-Mensagem ruim:
-
-```text
-Acesso negado.
-```
-
-Mensagem melhor:
-
-```text
-Voce pode consultar vendas da sua unidade, mas esta venda pertence a outra unidade.
-```
-
-### 11.4 Permissao em componentes
-
-Componentes podem receber permissoes efetivas:
-
+Componentes podem receber permissões efetivas:
 ```tsx
 <Can action="sales.apply_discount" resource={sale}>
   <Button>Aplicar desconto</Button>
 </Can>
 ```
-
 Mas o backend deve validar novamente no comando.
 
 ## 12. IA e MCP
 
-### 12.1 Permission Guard obrigatorio
-
-Toda ferramenta MCP usada pela IA deve passar pelo Permission Guard.
-
-Fluxo:
+**Permission Guard obrigatório** — toda ferramenta MCP usada pela IA passa por ele:
 
 ```text
 Pergunta do usuario
@@ -605,40 +305,9 @@ Resposta retorna com dados permitidos
 Auditoria registra uso
 ```
 
-### 12.2 Escopo de resposta
+A IA responde dentro do escopo autorizado. Ex.: vendedor pergunta "Como está a receita da empresa este mês?" → resposta esperada: "Posso analisar sua carteira e sua unidade. Para receita consolidada do grupo, é necessário permissão executiva."
 
-A IA deve responder dentro do escopo autorizado.
-
-Exemplo:
-
-Usuario vendedor pergunta:
-
-```text
-Como esta a receita da empresa este mes?
-```
-
-Resposta esperada:
-
-```text
-Posso analisar sua carteira e sua unidade. Para receita consolidada do grupo, e necessario permissao executiva.
-```
-
-### 12.3 Ferramentas sensiveis
-
-Ferramentas MCP devem declarar:
-
-```text
-tool_name
-required_permission
-resource_type
-risk_level
-reads_data
-writes_data
-requires_approval
-audit_required
-```
-
-Exemplo:
+Ferramentas MCP devem declarar: `tool_name, required_permission, resource_type, risk_level, reads_data, writes_data, requires_approval, audit_required`. Exemplo:
 
 ```json
 {
@@ -653,17 +322,11 @@ Exemplo:
 }
 ```
 
-### 12.4 Prompt Builder
-
-O Prompt Builder deve receber apenas dados autorizados.
-
-Nao basta instruir a LLM a ignorar dados proibidos. Dados proibidos nao devem entrar no prompt.
+O Prompt Builder deve receber apenas dados autorizados — não basta instruir a LLM a ignorar dados proibidos; eles não devem entrar no prompt.
 
 ## 13. Business Process Orchestrator
 
-### 13.1 BPO consulta permissao antes de coordenar processo
-
-Exemplo em venda:
+BPO consulta permissão antes de coordenar processo. Ex. em venda:
 
 ```text
 Usuario fecha venda
@@ -679,143 +342,42 @@ BPO valida finance.receivable.create
 BPO executa processo
 ```
 
-### 13.2 Permissao pode gerar aprovacao
-
-Nem toda negativa deve bloquear definitivamente.
-
-Algumas decisoes devem retornar:
-
-```text
-requires_approval = true
-approval_flow = sales.high_discount.approval
-```
-
-Nesse caso, o BPO deve acionar o Approval Engine.
+Nem toda negativa bloqueia definitivamente — algumas decisões retornam `requires_approval = true` e `approval_flow = sales.high_discount.approval`, acionando o Approval Engine.
 
 ## 14. Auditoria
 
-### 14.1 Eventos auditaveis
+Gera auditoria: login, logout, falha de login, mudança de senha, mudança de papel, mudança de permissão, exportação, download de documento fiscal, baixa financeira, cancelamento, aprovação, alteração de preço, uso de saldo Flex, consulta sensível por IA, tool MCP sensível.
 
-Devem gerar auditoria:
+Campos: `id, actor_id, actor_type, action, resource_type, resource_id, decision, policy_id, ip_address, user_agent, channel, request_id, correlation_id, created_at, metadata`.
 
-- Login.
-- Logout.
-- Falha de login.
-- Mudanca de senha.
-- Mudanca de papel.
-- Mudanca de permissao.
-- Exportacao.
-- Download de documento fiscal.
-- Baixa financeira.
-- Cancelamento.
-- Aprovacao.
-- Alteracao de preco.
-- Uso de saldo Flex.
-- Consulta sensivel por IA.
-- Tool MCP sensivel.
+Toda ação relevante carrega `correlation_id`, conectando requisição HTTP, processo BPO, jobs, eventos, decisão de permissão, auditoria e resposta da IA.
 
-### 14.2 Campos da auditoria
+## 15. Políticas iniciais por domínio
 
-```text
-id
-actor_id
-actor_type
-action
-resource_type
-resource_id
-decision
-policy_id
-ip_address
-user_agent
-channel
-request_id
-correlation_id
-created_at
-metadata
-```
+**Comercial** — vendedor cria orçamento/venda na própria unidade e consulta clientes da própria carteira; desconto dentro da margem autorizada é livre, acima exige aprovação; saldo Flex respeita política comercial e limite do cliente; gerente da unidade aprova exceções da própria unidade.
 
-### 14.3 Correlation ID
+**Financeiro** — financeiro operacional visualiza e baixa transações autorizadas; baixa acima de limite exige aprovação; alteração de vencimento é auditada; exportação exige permissão específica; diretor vê consolidado do grupo.
 
-Toda acao relevante deve carregar `correlation_id`.
+**Fiscal** — fiscal operacional emite NF-e conforme unidade autorizada; cancelamento exige permissão específica e auditoria; download de XML/DANFE é registrado; rejeições são vistas por fiscal e gerente responsável.
 
-Isso permite conectar:
+**Estoque** — estoquista consulta e movimenta estoque da própria unidade; ajuste de saldo exige permissão ou aprovação; inventário é executado por equipe autorizada; produtos críticos podem exigir dupla confirmação.
 
-- Requisicao HTTP.
-- Processo BPO.
-- Jobs.
-- Eventos.
-- Decisao de permissao.
-- Auditoria.
-- Resposta da IA.
-
-## 15. Politicas iniciais por dominio
-
-### 15.1 Comercial
-
-Regras iniciais:
-
-- Vendedor cria orcamento e venda na propria unidade.
-- Vendedor consulta clientes da propria carteira e clientes disponiveis para venda.
-- Vendedor pode aplicar desconto dentro da margem autorizada.
-- Desconto acima da margem exige aprovacao.
-- Uso de saldo Flex deve respeitar politica comercial e limite do cliente.
-- Gerente da unidade pode aprovar excecoes da propria unidade.
-
-### 15.2 Financeiro
-
-Regras iniciais:
-
-- Financeiro operacional pode visualizar e baixar transacoes autorizadas.
-- Baixa acima de limite definido exige aprovacao.
-- Alteracao de data de vencimento deve ser auditada.
-- Exportacao financeira exige permissao especifica.
-- Diretor pode ver consolidado do grupo.
-
-### 15.3 Fiscal
-
-Regras iniciais:
-
-- Fiscal operacional pode emitir NF-e conforme unidade autorizada.
-- Cancelamento fiscal exige permissao especifica e auditoria.
-- Download de XML e DANFE deve ser registrado.
-- Rejeicoes fiscais podem ser vistas por fiscal e gerente responsavel.
-
-### 15.4 Estoque
-
-Regras iniciais:
-
-- Estoquista pode consultar e movimentar estoque da propria unidade.
-- Ajuste de saldo exige permissao ou aprovacao.
-- Inventario pode ser executado por equipe autorizada.
-- Produtos criticos podem exigir dupla confirmacao.
-
-### 15.5 Analytics
-
-Regras iniciais:
-
-- Usuario ve indicadores do proprio escopo.
-- Gerente ve unidade.
-- Diretor ve grupo.
-- Exportacao de dashboard exige permissao.
-- Copiloto so analisa dados dentro do escopo do usuario.
+**Analytics** — usuário vê indicadores do próprio escopo; gerente vê unidade; diretor vê grupo; exportação de dashboard exige permissão; copiloto só analisa dados dentro do escopo do usuário.
 
 ## 16. Erros e respostas padronizadas
 
-### 16.1 Codigo de erro
-
-| Codigo | Uso |
+| Código | Uso |
 |---|---|
-| AUTH_REQUIRED | Usuario nao autenticado |
-| PERMISSION_DENIED | Usuario autenticado sem permissao |
-| SCOPE_DENIED | Escopo invalido para o usuario |
-| APPROVAL_REQUIRED | Acao possivel apenas com aprovacao |
-| POLICY_INACTIVE | Politica desativada ou fora de vigencia |
+| AUTH_REQUIRED | Usuário não autenticado |
+| PERMISSION_DENIED | Usuário autenticado sem permissão |
+| SCOPE_DENIED | Escopo inválido para o usuário |
+| APPROVAL_REQUIRED | Ação possível apenas com aprovação |
+| POLICY_INACTIVE | Política desativada ou fora de vigência |
 | RESOURCE_LOCKED | Recurso bloqueado por estado/lifecycle |
-| AI_CONTEXT_DENIED | IA nao pode acessar contexto solicitado |
-| TOOL_PERMISSION_DENIED | MCP tool bloqueada por permissao |
+| AI_CONTEXT_DENIED | IA não pode acessar contexto solicitado |
+| TOOL_PERMISSION_DENIED | MCP tool bloqueada por permissão |
 
-### 16.2 Resposta de API
-
+Resposta de API:
 ```json
 {
   "error": "PERMISSION_DENIED",
@@ -830,87 +392,47 @@ Regras iniciais:
 
 ## 17. Performance e cache
 
-### 17.1 Cache de permissoes efetivas
+Permissões efetivas podem ser cacheadas por usuário. Chave sugerida: `permissions:effective:{user_id}:{version}`.
 
-Permissoes efetivas podem ser cacheadas por usuario.
+Invalidar cache quando: usuário muda de papel, papel muda permissão, política muda, usuário muda unidade/departamento, usuário é suspenso, grupo de permissão muda.
 
-Chave sugerida:
-
-```text
-permissions:effective:{user_id}:{version}
-```
-
-### 17.2 Invalidacao
-
-Invalidar cache quando:
-
-- Usuario muda de papel.
-- Papel muda permissao.
-- Politica muda.
-- Usuario muda unidade/departamento.
-- Usuario e suspenso.
-- Grupo de permissao muda.
-
-### 17.3 Decisoes sensiveis nao devem depender so do cache
-
-Para acoes criticas, revalidar contexto atual.
-
-Exemplos:
-
-- Baixar transacao.
-- Aprovar desconto.
-- Cancelar NF-e.
-- Alterar limite.
-- Executar acao via IA.
+Para ações críticas (baixar transação, aprovar desconto, cancelar NF-e, alterar limite, executar ação via IA), revalidar contexto atual em vez de depender só do cache.
 
 ## 18. Riscos
 
-| Risco | Mitigacao |
+| Risco | Mitigação |
 |---|---|
-| Regras espalhadas pelo frontend | Backend como fonte final de decisao |
-| IA vazar dados sem permissao | Permission Guard antes do retrieval e antes da tool |
-| Politicas complexas demais cedo | Comecar com RBAC + escopo e evoluir ABAC gradualmente |
-| Cache permissivo apos mudanca | Versionamento e invalidacao agressiva |
+| Regras espalhadas pelo frontend | Backend como fonte final de decisão |
+| IA vazar dados sem permissão | Permission Guard antes do retrieval e antes da tool |
+| Políticas complexas demais cedo | Começar com RBAC + escopo e evoluir ABAC gradualmente |
+| Cache permissivo após mudança | Versionamento e invalidação agressiva |
 | Mensagens ruins de bloqueio | Explain API e motivos padronizados |
-| Administracao confusa | UI futura para simular permissao antes de publicar politica |
+| Administração confusa | UI futura para simular permissão antes de publicar política |
 
-## 19. Fora de escopo nesta versao
+## 19. Fora de escopo nesta versão
 
-Nao sera definido em detalhe agora:
+Tela administrativa final de permissões, linguagem definitiva de policy DSL, integração com Keycloak, MFA completo, SSO corporativo, assinatura digital, criptografia campo a campo, segregação física por tenant. Esses temas podem virar Specs próprios quando necessário.
 
-- Tela administrativa final de permissoes.
-- Linguagem definitiva de policy DSL.
-- Integracao com Keycloak.
-- MFA completo.
-- SSO corporativo.
-- Assinatura digital.
-- Criptografia campo a campo.
-- Segregacao fisica por tenant.
+## 20. Critérios de aceite
 
-Esses temas podem virar Specs proprios quando necessario.
+- Existe endpoint para checar permissão.
+- Existe endpoint para permissões efetivas do usuário.
+- A API valida ações sensíveis no backend.
+- O frontend consome permissões para esconder/desabilitar ações.
+- A IA respeita o escopo do usuário.
+- MCP tools declaram permissões exigidas.
+- Ações sensíveis geram auditoria.
+- Decisões negadas são explicáveis.
+- BPO consulta permissão antes de processos compostos.
+- Cache de permissões pode ser invalidado por mudança de política.
 
-## 20. Criterios de aceite
+## 21. Próximos passos
 
-Este Spec sera considerado implementado quando:
-
-- Existir endpoint para checar permissao.
-- Existir endpoint para permissoes efetivas do usuario.
-- A API validar acoes sensiveis no backend.
-- O frontend consumir permissoes para esconder/desabilitar acoes.
-- A IA respeitar o escopo do usuario.
-- MCP tools declararem permissoes exigidas.
-- Acoes sensiveis gerarem auditoria.
-- Decisoes negadas forem explicaveis.
-- BPO consultar permissao antes de processos compostos.
-- Cache de permissoes puder ser invalidado por mudanca de politica.
-
-## 21. Proximos passos
-
-1. Definir modelo minimo de tabelas em Prisma/PostgreSQL.
+1. Definir modelo mínimo de tabelas em Prisma/PostgreSQL.
 2. Criar contrato OpenAPI do Permission Service.
-3. Mapear permissoes iniciais por modulo.
+3. Mapear permissões iniciais por módulo.
 4. Definir Permission Guard para API.
 5. Definir Permission Guard para MCP tools.
-6. Criar padrao frontend para `Can`, `usePermissions` e estados bloqueados.
-7. Criar auditoria minima para acoes sensiveis.
-8. Criar Spec complementar de `search.md`, pois busca e IA dependem diretamente de permissao.
+6. Criar padrão frontend para `Can`, `usePermissions` e estados bloqueados.
+7. Criar auditoria mínima para ações sensíveis.
+8. Criar Spec complementar de `search.md`, pois busca e IA dependem diretamente de permissão.

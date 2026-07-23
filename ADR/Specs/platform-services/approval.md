@@ -1,8 +1,8 @@
 # Spec — Approval Service
 
-Versao: 1.0  
-Status: proposta operacional  
-Data: 20/07/2026  
+Versao: 1.0
+Status: proposta operacional
+Data: 20/07/2026
 Base arquitetural: ADR-006, ADR-008, ADR-017, ADR-018, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md, Specs/platform-services/audit.md, Specs/platform-services/communication.md
 
 ## 1. Objetivo
@@ -11,28 +11,11 @@ Definir o Approval Service do Lub System.
 
 Este Platform Service e responsavel por solicitacoes de aprovacao, politicas de alcada, roteamento de aprovadores, decisoes, delegacao, escalonamento, SLA, evidencias, comentarios, historico e auditoria de aprovacoes.
 
-Ele atende aprovacoes de:
-
-- desconto e margem;
-- uso de saldo Flex;
-- pedido de venda;
-- orcamento;
-- compra;
-- pagamento;
-- baixa financeira;
-- cancelamento fiscal;
-- correcao fiscal;
-- alteracao cadastral sensivel;
-- comissao;
-- contrato;
-- acao sensivel sugerida por IA;
-- mudanca organizacional.
+Ele atende aprovacoes de: desconto e margem, uso de saldo Flex, pedido de venda, orcamento, compra, pagamento, baixa financeira, cancelamento fiscal, correcao fiscal, alteracao cadastral sensivel, comissao, contrato, acao sensivel sugerida por IA, mudanca organizacional.
 
 ## 2. Limite de responsabilidade
 
-Approval Service gerencia o ciclo de vida da aprovacao.
-
-Ele nao executa o processo de negocio aprovado.
+Approval Service gerencia o ciclo de vida da aprovacao. Ele nao executa o processo de negocio aprovado.
 
 | Responsabilidade | Dono |
 |---|---|
@@ -49,20 +32,7 @@ Ele nao executa o processo de negocio aprovado.
 
 ## 3. Problema
 
-Aprovacoes costumam nascer espalhadas em telas, planilhas, conversas e regras pontuais.
-
-Isso gera:
-
-- aprovacao sem trilha;
-- desconto aprovado sem contexto de margem;
-- compra aprovada sem comparativo;
-- pagamento liberado sem alçada;
-- cancelamento fiscal sem justificativa;
-- aprovador incorreto por unidade ou cargo;
-- SLA invisivel;
-- dependencia de mensagens informais;
-- dificuldade para auditar decisoes;
-- IA sugerindo acoes sem governanca.
+Aprovacoes costumam nascer espalhadas em telas, planilhas, conversas e regras pontuais. Isso gera: aprovacao sem trilha, desconto aprovado sem contexto de margem, compra aprovada sem comparativo, pagamento liberado sem alçada, cancelamento fiscal sem justificativa, aprovador incorreto por unidade ou cargo, SLA invisivel, dependencia de mensagens informais, dificuldade para auditar decisoes, IA sugerindo acoes sem governanca.
 
 Approval Service deve transformar aprovacao em processo formal, contextual e auditavel.
 
@@ -98,50 +68,23 @@ A aprovacao deve carregar snapshot do contexto no momento da solicitacao.
 
 ### 5.1 Aprovacao e decisao, nao execucao
 
-Approval Service decide se uma solicitacao foi aprovada, rejeitada ou devolvida.
-
-A execucao continua sendo responsabilidade do dominio, do BPO ou do Platform Service especializado.
+Approval Service decide se uma solicitacao foi aprovada, rejeitada ou devolvida. A execucao continua sendo responsabilidade do dominio, do BPO ou do Platform Service especializado.
 
 ### 5.2 Toda aprovacao precisa de contexto
 
-Uma aprovacao deve informar:
-
-- motivo;
-- solicitante;
-- unidade;
-- recurso afetado;
-- valor;
-- margem;
-- risco;
-- regra violada;
-- impacto previsto;
-- evidencias;
-- aprovadores exigidos.
+Uma aprovacao deve informar: motivo, solicitante, unidade, recurso afetado, valor, margem, risco, regra violada, impacto previsto, evidencias, aprovadores exigidos.
 
 ### 5.3 Aprovador precisa ser elegivel
 
-Nao basta ter acesso a tela.
-
-O aprovador deve possuir permissao, escopo organizacional, alçada e ausencia de conflito de interesse.
+Nao basta ter acesso a tela. O aprovador deve possuir permissao, escopo organizacional, alçada e ausencia de conflito de interesse.
 
 ### 5.4 Aprovacao deve ser auditavel
 
-Toda decisao deve preservar:
-
-- quem decidiu;
-- quando decidiu;
-- de onde decidiu;
-- justificativa;
-- dados antes da decisao;
-- dados depois da decisao;
-- permissao usada;
-- politica aplicada.
+Toda decisao deve preservar: quem decidiu, quando decidiu, de onde decidiu, justificativa, dados antes da decisao, dados depois da decisao, permissao usada, politica aplicada.
 
 ### 5.5 IA nao aprova sozinha
 
-IA pode explicar, resumir evidencias, simular impacto e preparar decisao.
-
-Aprovacao efetiva deve passar por permissao explicita, politica formal e auditoria.
+IA pode explicar, resumir evidencias, simular impacto e preparar decisao. Aprovacao efetiva deve passar por permissao explicita, politica formal e auditoria.
 
 ### 5.6 SLA deve ser parte do fluxo
 
@@ -151,87 +94,23 @@ Aprovacao pendente deve ter tempo esperado, aviso, escalonamento e responsavel d
 
 ### 6.1 Solicitacoes
 
-Deve permitir:
-
-- criar solicitacao;
-- submeter solicitacao;
-- cancelar solicitacao;
-- reabrir quando permitido;
-- anexar evidencias;
-- adicionar comentario;
-- vincular documento;
-- vincular transacao;
-- vincular processo BPO;
-- consultar historico;
-- consultar pendencias por usuario, unidade e modulo.
+Deve permitir: criar solicitacao, submeter solicitacao, cancelar solicitacao, reabrir quando permitido, anexar evidencias, adicionar comentario, vincular documento, vincular transacao, vincular processo BPO, consultar historico, consultar pendencias por usuario, unidade e modulo.
 
 ### 6.2 Politicas de aprovacao
 
-Deve permitir configurar:
-
-- tipo de aprovacao;
-- regra de elegibilidade;
-- nivel de alcada;
-- aprovacao simples;
-- aprovacao em cadeia;
-- aprovacao paralela;
-- aprovacao por maioria;
-- aprovacao obrigatoria por papel;
-- aprovacao por valor;
-- aprovacao por margem;
-- aprovacao por risco;
-- SLA por tipo;
-- escalonamento;
-- delegacao;
-- bloqueio por conflito de interesse.
+Deve permitir configurar: tipo de aprovacao, regra de elegibilidade, nivel de alcada, aprovacao simples, aprovacao em cadeia, aprovacao paralela, aprovacao por maioria, aprovacao obrigatoria por papel, aprovacao por valor, aprovacao por margem, aprovacao por risco, SLA por tipo, escalonamento, delegacao, bloqueio por conflito de interesse.
 
 ### 6.3 Decisoes
 
-Deve permitir:
-
-- aprovar;
-- rejeitar;
-- solicitar ajuste;
-- delegar;
-- escalar;
-- expirar;
-- aprovar em lote quando permitido;
-- registrar justificativa obrigatoria;
-- registrar divergencia;
-- registrar decisao assistida por IA.
+Deve permitir: aprovar, rejeitar, solicitar ajuste, delegar, escalar, expirar, aprovar em lote quando permitido, registrar justificativa obrigatoria, registrar divergencia, registrar decisao assistida por IA.
 
 ### 6.4 Fila de aprovacao
 
-Deve oferecer fila por:
-
-- minhas pendencias;
-- pendencias da unidade;
-- pendencias do cargo;
-- pendencias vencidas;
-- pendencias de alto risco;
-- pendencias por processo;
-- pendencias por valor;
-- pendencias delegadas;
-- pendencias escaladas.
+Deve oferecer fila por: minhas pendencias, pendencias da unidade, pendencias do cargo, pendencias vencidas, pendencias de alto risco, pendencias por processo, pendencias por valor, pendencias delegadas, pendencias escaladas.
 
 ### 6.5 Evidencias
 
-Deve suportar:
-
-- documentos;
-- notas;
-- imagens;
-- contratos;
-- XML;
-- DANFE;
-- comprovantes;
-- cotacoes;
-- comparativos;
-- historico do cliente;
-- historico do fornecedor;
-- snapshot de margem;
-- snapshot de estoque;
-- simulacao de impacto.
+Deve suportar: documentos, notas, imagens, contratos, XML, DANFE, comprovantes, cotacoes, comparativos, historico do cliente, historico do fornecedor, snapshot de margem, snapshot de estoque, simulacao de impacto.
 
 ## 7. Entidades
 
@@ -241,29 +120,31 @@ Representa a solicitacao principal.
 
 Campos minimos:
 
-- `id`
-- `type`
-- `status`
-- `business_domain`
-- `business_process`
-- `resource_type`
-- `resource_id`
-- `requester_user_id`
-- `organization_scope`
-- `reason`
-- `risk_level`
-- `priority`
-- `amount`
-- `currency`
-- `margin_percent`
-- `policy_id`
-- `workflow_instance_id`
-- `bpo_process_id`
-- `context_snapshot_id`
-- `sla_due_at`
-- `created_at`
-- `submitted_at`
-- `closed_at`
+```text
+id
+type
+status
+business_domain
+business_process
+resource_type
+resource_id
+requester_user_id
+organization_scope
+reason
+risk_level
+priority
+amount
+currency
+margin_percent
+policy_id
+workflow_instance_id
+bpo_process_id
+context_snapshot_id
+sla_due_at
+created_at
+submitted_at
+closed_at
+```
 
 ### 7.2 approval_policy
 
@@ -271,23 +152,25 @@ Representa politica reutilizavel.
 
 Campos minimos:
 
-- `id`
-- `name`
-- `type`
-- `status`
-- `business_domain`
-- `scope`
-- `condition_expression`
-- `approval_mode`
-- `required_approver_roles`
-- `required_approver_count`
-- `amount_threshold`
-- `margin_threshold`
-- `risk_threshold`
-- `sla_minutes`
-- `escalation_policy`
-- `created_at`
-- `updated_at`
+```text
+id
+name
+type
+status
+business_domain
+scope
+condition_expression
+approval_mode
+required_approver_roles
+required_approver_count
+amount_threshold
+margin_threshold
+risk_threshold
+sla_minutes
+escalation_policy
+created_at
+updated_at
+```
 
 ### 7.3 approval_step
 
@@ -295,17 +178,19 @@ Representa etapa de aprovacao.
 
 Campos minimos:
 
-- `id`
-- `approval_request_id`
-- `sequence`
-- `mode`
-- `status`
-- `required_role`
-- `assigned_user_id`
-- `assigned_group_id`
-- `started_at`
-- `due_at`
-- `decided_at`
+```text
+id
+approval_request_id
+sequence
+mode
+status
+required_role
+assigned_user_id
+assigned_group_id
+started_at
+due_at
+decided_at
+```
 
 ### 7.4 approval_decision
 
@@ -313,15 +198,17 @@ Representa decisao tomada.
 
 Campos minimos:
 
-- `id`
-- `approval_request_id`
-- `approval_step_id`
-- `decision`
-- `decider_user_id`
-- `decision_reason`
-- `permission_decision_id`
-- `ai_assistance_id`
-- `created_at`
+```text
+id
+approval_request_id
+approval_step_id
+decision
+decider_user_id
+decision_reason
+permission_decision_id
+ai_assistance_id
+created_at
+```
 
 ### 7.5 Outras entidades
 
@@ -386,13 +273,7 @@ escalated
 
 ### 9.1 Excecao comercial
 
-Exemplos:
-
-- desconto acima do permitido;
-- margem abaixo do minimo;
-- uso de Flex acima do limite;
-- venda para cliente com risco financeiro;
-- alteracao de tabela de preco.
+Exemplos: desconto acima do permitido, margem abaixo do minimo, uso de Flex acima do limite, venda para cliente com risco financeiro, alteracao de tabela de preco.
 
 Resultado esperado:
 
@@ -408,55 +289,23 @@ BPO continua ou bloqueia venda
 
 ### 9.2 Compra
 
-Exemplos:
-
-- pedido de compra acima da alcada;
-- fornecedor com score baixo;
-- compra emergencial;
-- divergencia entre cotacoes;
-- antecipacao de reposicao.
+Exemplos: pedido de compra acima da alcada, fornecedor com score baixo, compra emergencial, divergencia entre cotacoes, antecipacao de reposicao.
 
 ### 9.3 Financeiro
 
-Exemplos:
-
-- pagamento alto;
-- baixa manual;
-- desconto financeiro;
-- juros removidos;
-- renegociacao;
-- conciliação divergente.
+Exemplos: pagamento alto, baixa manual, desconto financeiro, juros removidos, renegociacao, conciliação divergente.
 
 ### 9.4 Fiscal
 
-Exemplos:
-
-- cancelamento de NF-e;
-- carta de correcao;
-- inutilizacao;
-- emissao com alerta de compliance;
-- reprocessamento fiscal sensivel.
+Exemplos: cancelamento de NF-e, carta de correcao, inutilizacao, emissao com alerta de compliance, reprocessamento fiscal sensivel.
 
 ### 9.5 Pessoas e organizacao
 
-Exemplos:
-
-- alteracao de cargo;
-- mudanca de permissao;
-- ajuste de comissao;
-- aprovacao de folha;
-- mudanca de centro de resultado;
-- alteracao de unidade.
+Exemplos: alteracao de cargo, mudanca de permissao, ajuste de comissao, aprovacao de folha, mudanca de centro de resultado, alteracao de unidade.
 
 ### 9.6 IA
 
-Exemplos:
-
-- executar acao sugerida;
-- alterar regra;
-- exportar dado sensivel;
-- gerar comunicacao sensivel;
-- simular impacto com dado restrito.
+Exemplos: executar acao sugerida, alterar regra, exportar dado sensivel, gerar comunicacao sensivel, simular impacto com dado restrito.
 
 ## 10. APIs conceituais
 
@@ -543,37 +392,15 @@ approval.sensitive.view
 approval.export
 ```
 
-Regras:
-
-- Solicitante nao deve aprovar a propria solicitacao quando houver conflito.
-- Aprovador deve estar dentro do escopo organizacional da solicitacao.
-- Aprovacao por valor deve respeitar alcada do cargo ou papel.
-- Aprovacao financeira deve considerar conta, unidade e centro de resultado.
-- Aprovacao fiscal deve considerar papel fiscal autorizado.
-- Aprovacao assistida por IA deve registrar `ai_assistance_id`.
+Regras: Solicitante nao deve aprovar a propria solicitacao quando houver conflito. Aprovador deve estar dentro do escopo organizacional da solicitacao. Aprovacao por valor deve respeitar alcada do cargo ou papel. Aprovacao financeira deve considerar conta, unidade e centro de resultado. Aprovacao fiscal deve considerar papel fiscal autorizado. Aprovacao assistida por IA deve registrar `ai_assistance_id`.
 
 ## 13. IA e MCP
 
 ### 13.1 Papel da IA
 
-IA pode:
+IA pode: explicar por que a aprovacao foi exigida, resumir evidencias, comparar com historico, apontar riscos, sugerir decisao, simular impacto, preparar resposta ao solicitante, montar checklist para aprovador.
 
-- explicar por que a aprovacao foi exigida;
-- resumir evidencias;
-- comparar com historico;
-- apontar riscos;
-- sugerir decisao;
-- simular impacto;
-- preparar resposta ao solicitante;
-- montar checklist para aprovador.
-
-IA nao deve:
-
-- aprovar sem Permission Guard;
-- ignorar politica de alcada;
-- executar processo aprovado diretamente;
-- ocultar risco ou justificativa;
-- acessar evidencia sem permissao.
+IA nao deve: aprovar sem Permission Guard, ignorar politica de alcada, executar processo aprovado diretamente, ocultar risco ou justificativa, acessar evidencia sem permissao.
 
 ### 13.2 Tools conceituais
 
@@ -611,115 +438,45 @@ estimada do vendedor cai R$ 12,40.
 
 ### 14.1 Fila de aprovacao
 
-A interface deve priorizar leitura rapida:
-
-- risco;
-- valor;
-- modulo;
-- solicitante;
-- unidade;
-- SLA;
-- motivo;
-- acao esperada.
+A interface deve priorizar leitura rapida: risco, valor, modulo, solicitante, unidade, SLA, motivo, acao esperada.
 
 ### 14.2 Drawer de aprovacao
 
-O drawer deve exibir:
+O drawer deve exibir: resumo da solicitacao, impacto financeiro, regra aplicada, aprovadores exigidos, linha do tempo, evidencias, historico do recurso, comentarios, permissoes usadas, botoes de decisao.
 
-- resumo da solicitacao;
-- impacto financeiro;
-- regra aplicada;
-- aprovadores exigidos;
-- linha do tempo;
-- evidencias;
-- historico do recurso;
-- comentarios;
-- permissoes usadas;
-- botoes de decisao.
-
-Botoes esperados:
-
-- Aprovar.
-- Rejeitar.
-- Solicitar ajuste.
-- Delegar.
-- Escalar.
+Botoes esperados: Aprovar, Rejeitar, Solicitar ajuste, Delegar, Escalar.
 
 ### 14.3 Indicadores
 
-Cards sugeridos:
-
-- Pendentes.
-- Vencidas.
-- Valor em aprovacao.
-- Tempo medio de decisao.
-- Rejeitadas no periodo.
-- Aprovadas com ressalva.
+Cards sugeridos: Pendentes, Vencidas, Valor em aprovacao, Tempo medio de decisao, Rejeitadas no periodo, Aprovadas com ressalva.
 
 ### 14.4 Atalhos
 
-Padrao visual recomendado:
-
-- `!` para fila de atencao.
-- `?` para leitura e explicacao.
-- tres pontos para acoes secundarias.
-- drawer para detalhe completo.
+Padrao visual recomendado: `!` para fila de atencao; `?` para leitura e explicacao; tres pontos para acoes secundarias; drawer para detalhe completo.
 
 ## 15. Observabilidade
 
-Metricas minimas:
+Metricas minimas: aprovacoes criadas por tipo, aprovacoes pendentes por SLA, tempo medio de aprovacao, taxa de rejeicao, taxa de solicitacao de ajuste, aprovacoes escaladas, aprovacoes delegadas, aprovacoes vencidas, erro ao rotear aprovador, conflito de interesse detectado.
 
-- aprovacoes criadas por tipo;
-- aprovacoes pendentes por SLA;
-- tempo medio de aprovacao;
-- taxa de rejeicao;
-- taxa de solicitacao de ajuste;
-- aprovacoes escaladas;
-- aprovacoes delegadas;
-- aprovacoes vencidas;
-- erro ao rotear aprovador;
-- conflito de interesse detectado.
-
-Logs minimos:
-
-- criacao de solicitacao;
-- politica selecionada;
-- aprovadores resolvidos;
-- decisao registrada;
-- notificacao disparada;
-- escalonamento;
-- delegacao;
-- erro de permissao;
-- erro de regra.
+Logs minimos: criacao de solicitacao, politica selecionada, aprovadores resolvidos, decisao registrada, notificacao disparada, escalonamento, delegacao, erro de permissao, erro de regra.
 
 ## 16. Auditoria
 
-Toda aprovacao deve auditar:
-
-- criacao;
-- submissao;
-- atribuicao;
-- decisao;
-- justificativa;
-- comentario;
-- anexo;
-- delegacao;
-- escalonamento;
-- expiracao;
-- alteracao de politica;
-- acesso a evidencia sensivel.
+Toda aprovacao deve auditar: criacao, submissao, atribuicao, decisao, justificativa, comentario, anexo, delegacao, escalonamento, expiracao, alteracao de politica, acesso a evidencia sensivel.
 
 O registro de auditoria deve carregar:
 
-- `approval_request_id`;
-- `policy_id`;
-- `resource_type`;
-- `resource_id`;
-- `workflow_instance_id`;
-- `bpo_process_id`;
-- `permission_decision_id`;
-- `correlation_id`;
-- `trace_id`.
+```text
+approval_request_id
+policy_id
+resource_type
+resource_id
+workflow_instance_id
+bpo_process_id
+permission_decision_id
+correlation_id
+trace_id
+```
 
 ## 17. Criterios de aceite
 
@@ -736,19 +493,7 @@ O registro de auditoria deve carregar:
 
 ## 18. Fora do escopo
 
-Nao pertence ao Approval Service:
-
-- calcular preco;
-- calcular imposto;
-- emitir nota fiscal;
-- executar pagamento;
-- reservar estoque;
-- enviar mensagem diretamente ao provedor;
-- definir permissao de usuario;
-- substituir Workflow;
-- substituir Business Rules;
-- substituir BPO;
-- manter cadastro de funcionarios.
+Nao pertence ao Approval Service: calcular preco, calcular imposto, emitir nota fiscal, executar pagamento, reservar estoque, enviar mensagem diretamente ao provedor, definir permissao de usuario, substituir Workflow, substituir Business Rules, substituir BPO, manter cadastro de funcionarios.
 
 ## 19. Riscos
 

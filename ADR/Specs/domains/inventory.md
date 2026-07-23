@@ -1,626 +1,145 @@
-# Spec — Dominio Inventario e Estoque
+# Spec — Domínio Inventário e Estoque
 
-Versao: 1.0  
-Status: proposta operacional  
-Data: 20/07/2026  
-Base arquitetural: ADR-002, ADR-007, ADR-008, ADR-010, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/domains/commercial.md, Specs/domains/financial.md, Specs/domains/fiscal.md, Specs/platform-services/pricing.md
+Versão: 1.0 · Status: proposta operacional · Data: 20/07/2026
+Base: ADR-002, ADR-007, ADR-008, ADR-010, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/domains/commercial.md, Specs/domains/financial.md, Specs/domains/fiscal.md, Specs/platform-services/pricing.md
 
 ## 1. Objetivo
 
-Definir o Dominio de Inventario e Estoque do Lub System.
+Domínio de Inventário e Estoque: disponibilidade, saldo físico, saldo lógico, endereçamento, lote, validade, custo de estoque, contagem, divergência, ocorrências, reserva, transferência e rastreabilidade de movimentações.
 
-Este dominio e responsavel por disponibilidade, saldo fisico, saldo logico, enderecamento, lote, validade, custo de estoque, contagem, divergencia, ocorrencias, reserva, transferencia e rastreabilidade de movimentacoes.
-
-Ele responde:
-
-- O produto existe?
-- Onde esta?
-- Quanto existe?
-- Quanto esta disponivel para venda?
-- Quanto esta reservado?
-- Qual lote vence primeiro?
-- Qual custo esta associado ao saldo?
-- Qual unidade pode atender a demanda?
-- Quando vai faltar?
-- Quando deve ser contado?
-- Qual divergencia precisa virar ajuste?
+Deve responder: o produto existe, onde está, quanto existe, quanto está disponível para venda, quanto está reservado, qual lote vence primeiro, qual custo está associado ao saldo, qual unidade pode atender a demanda, quando vai faltar, quando deve ser contado, qual divergência precisa virar ajuste.
 
 ## 2. Limite de responsabilidade
 
-O Dominio de Inventario e Estoque nao deve absorver responsabilidades comerciais, fiscais, financeiras ou de precificacao.
+Não deve absorver responsabilidades comerciais, fiscais, financeiras ou de precificação.
 
 | Responsabilidade | Dono |
 |---|---|
-| Saldo fisico, saldo logico, reserva, enderecamento e validade | Dominio Inventario / Stock Engine |
-| Cadastro comercial do produto | Dominio Produto/Catalogo |
-| Preco, margem, comissao, desconto e Flex | Pricing Service |
-| Custo usado para margem/preco estimado | Pricing Service consome snapshots do estoque/compras |
+| Saldo físico/lógico, reserva, endereçamento, validade | Domínio Inventário / **Stock Engine** |
+| Cadastro comercial do produto | Domínio Produto/Catálogo |
+| Preço, margem, comissão, desconto, Flex | Pricing Service |
+| Custo usado para margem/preço estimado | Pricing Service consome snapshots do estoque/compras |
 | Documento fiscal de ajuste | Fiscal Engine |
-| Valor financeiro da perda, compra ou ajuste | Dominio Financeiro |
-| Processo composto de venda, compra, transferencia ou ajuste | BPO |
-| Separacao, entrega, rota e expedicao | Dominio Logistica |
+| Valor financeiro da perda, compra ou ajuste | Domínio Financeiro |
+| Processo composto de venda, compra, transferência ou ajuste | BPO |
+| Separação, entrega, rota e expedição | Domínio Logística |
 | Arquivos de contagem, fotos de avaria e comprovantes | File Service |
-| Permissoes e auditoria | Permission & Security / Audit |
-| Relatorios e impressao | Reporting & Print |
+| Permissões e auditoria | Permission & Security / Audit |
+| Relatórios e impressão | Reporting & Print |
 
 ## 3. Problema
 
-Inventario em ERP tradicional costuma ficar fragmentado entre consultas de saldo, Kardex, WMS, relatorios fiscais, ajustes e telas de contagem.
+Inventário em ERP tradicional costuma ficar fragmentado entre consultas de saldo, Kardex, WMS, relatórios fiscais, ajustes e telas de contagem. Isso gera: usuário circulando por muitas telas para entender o estoque real, saldo do ERP/físico/fiscal parecendo números diferentes sem explicação, validade e lote escondidos, custo de compra e preço de venda desconectados, ruptura e excesso percebidos tarde, contagem virando digitação manual e lenta, ajuste saindo do contexto e virando nota em outro módulo, ocorrências de avaria/perda/sobra/garantia pouco visíveis, PDV vendendo sem clareza de disponibilidade/chegada prevista/alternativa entre unidades.
 
-Isso gera:
+## 4. Decisão
 
-- usuario precisa circular por muitas telas para entender o estoque real;
-- saldo do ERP, saldo fisico e saldo fiscal parecem numeros diferentes sem explicacao;
-- validade e lote ficam escondidos;
-- custo de compra e preco de venda nao aparecem conectados;
-- ruptura e excesso sao percebidos tarde;
-- contagem de estoque vira digitacao manual e lenta;
-- ajuste de estoque sai do contexto e vira uma nota em outro modulo;
-- ocorrencias de avaria, perda, sobra e garantia ficam pouco visiveis;
-- PDV vende sem clareza de estoque disponivel, chegada prevista e alternativa entre unidades.
+Stock Engine como motor especializado, fonte operacional para: disponibilidade, reserva, posição física, lote, validade, saldo por unidade/local, movimentos, contagem, divergência, transferência, ocorrência.
 
-## 4. Decisao
+**Fluxo:** processo de negócio → BPO solicita efeito de estoque → Stock Engine valida disponibilidade/lote/local/regra operacional → Permission Guard valida ação sensível → movimento ou reserva é registrado → eventos de estoque são publicados → Read Models atualizam PDV, inventário, analytics, search e IA.
 
-O Lub System deve implementar um Stock Engine como motor especializado do Dominio de Inventario e Estoque.
+Nenhum módulo deve alterar saldo diretamente por update em tabela agregada.
 
-O Stock Engine sera a fonte operacional para:
+## 5. Princípios
 
-- disponibilidade;
-- reserva;
-- posicao fisica;
-- lote;
-- validade;
-- saldo por unidade;
-- saldo por local;
-- movimentos de estoque;
-- contagem;
-- divergencia;
-- transferencia;
-- ocorrencia.
-
-Fluxo conceitual:
-
-```text
-Processo de negocio
-↓
-BPO solicita efeito de estoque
-↓
-Stock Engine valida disponibilidade, lote, local e regra operacional
-↓
-Permission Guard valida acao sensivel
-↓
-Movimento ou reserva e registrado
-↓
-Eventos de estoque sao publicados
-↓
-Read Models atualizam PDV, inventario, analytics, search e IA
-```
-
-Nenhum modulo deve alterar saldo diretamente por update em tabela agregada.
-
-## 5. Principios
-
-### 5.1 Estoque e movimento, nao apenas saldo
-
-Saldo e resultado de eventos e movimentos rastreaveis.
-
-### 5.2 Disponibilidade nao e estoque total
-
-Disponivel para venda deve considerar:
-
-- saldo fisico;
-- reservas;
-- bloqueios;
-- validade;
-- avarias;
-- separacao;
-- transferencia em andamento;
-- restricoes fiscais ou comerciais.
-
-### 5.3 Lote e validade sao primeira classe
-
-Produto com validade precisa mostrar:
-
-- lote;
-- data de fabricacao quando aplicavel;
-- data de validade;
-- dias ate vencimento;
-- regra FEFO;
-- impacto comercial do vencimento.
-
-### 5.4 Custo deve ser rastreavel
-
-O estoque fornece snapshots de custo.
-
-Pricing usa esses snapshots para margem e preco estimado.
-
-Financeiro registra valores financeiros.
-
-Fiscal registra documentos fiscais.
-
-### 5.5 Estoque fisico e visual
-
-Quando existir enderecamento, o usuario deve ver onde o produto esta e qual rota operacional leva ate ele.
-
-### 5.6 Inventario fisico deve ser fluxo unico
-
-O processo deve unificar:
-
-- congelamento/copia de saldo;
-- contagem;
-- segunda contagem quando necessario;
-- divergencia;
-- aprovacao;
-- ajuste;
-- impacto fiscal e financeiro;
-- registro final.
+1. **Estoque é movimento, não apenas saldo** — saldo é resultado de eventos e movimentos rastreáveis.
+2. **Disponibilidade não é estoque total** — considera saldo físico, reservas, bloqueios, validade, avarias, separação, transferência em andamento, restrições fiscais/comerciais.
+3. **Lote e validade são primeira classe** — produto com validade mostra lote, data de fabricação (quando aplicável), data de validade, dias até vencimento, regra FEFO, impacto comercial do vencimento.
+4. **Custo deve ser rastreável** — estoque fornece snapshots de custo; Pricing usa para margem/preço estimado; Financeiro registra valores financeiros; Fiscal registra documentos fiscais.
+5. **Estoque físico é visual** — quando há endereçamento, o usuário vê onde o produto está e qual rota operacional leva até ele.
+6. **Inventário físico é fluxo único** — unifica congelamento/cópia de saldo, contagem, segunda contagem quando necessário, divergência, aprovação, ajuste, impacto fiscal/financeiro, registro final.
 
 ## 6. Capacidades
 
-### 6.1 Consulta de estoque
-
-Deve permitir:
-
-- buscar produto por nome, codigo, SKU, codigo de barras, UUID ou fornecedor;
-- filtrar por unidade;
-- filtrar por local;
-- filtrar por categoria;
-- filtrar por validade;
-- filtrar por giro;
-- filtrar por status;
-- alternar visao tabela, cards e mapa;
-- abrir drawer do produto/posicao.
-
-### 6.2 Disponibilidade e reserva
-
-Deve permitir:
-
-- consultar disponivel para venda;
-- reservar item para venda/orcamento;
-- liberar reserva;
-- expirar reserva;
-- bloquear saldo;
-- desbloquear saldo;
-- indicar chegada prevista;
-- indicar unidade alternativa com saldo.
-
-### 6.3 Enderecamento
-
-Deve permitir:
-
-- mapa de warehouse;
-- rua;
-- rack;
-- coluna;
-- nivel;
-- palete;
-- zona;
-- local de picking;
-- local de armazenagem;
-- destaque visual do produto;
-- rota entre origem do operador e endereco do produto.
-
-### 6.4 Validade e lote
-
-Deve permitir:
-
-- controlar lote;
-- controlar validade;
-- destacar vencimento proximo;
-- aplicar FEFO;
-- impedir venda de lote vencido;
-- sugerir promocao ou transferencia de item proximo do vencimento;
-- registrar descarte, perda ou avaria.
-
-### 6.5 Movimentacoes
-
-Deve registrar:
-
-- entrada por compra;
-- entrada por ajuste;
-- saida por venda;
-- saida por perda;
-- saida por avaria;
-- transferencia entre unidades;
-- transferencia interna;
-- bloqueio;
-- desbloqueio;
-- reserva;
-- liberacao de reserva;
-- inventario;
-- devolucao.
-
-### 6.6 Inventario fisico
-
-Deve permitir:
-
-- iniciar inventario;
-- selecionar escopo;
-- congelar saldo de referencia;
-- contar por produto;
-- contar por endereco;
-- contar por codigo de barras;
-- registrar primeira contagem;
-- registrar segunda contagem;
-- calcular divergencia;
-- classificar divergencia;
-- aprovar ajuste;
-- gerar eventos para Fiscal e Financeiro quando necessario;
-- concluir inventario.
-
-### 6.7 Ocorrencias
-
-Deve permitir:
-
-- avaria;
-- perda;
-- sobra;
-- falta;
-- produto vencido;
-- produto proximo do vencimento;
-- divergencia recorrente;
-- produto sem movimento;
-- endereco inconsistente;
-- recebimento divergente;
-- item bloqueado para garantia.
+- **Consulta de estoque** — buscar por nome/código/SKU/código de barras/UUID/fornecedor; filtrar por unidade/local/categoria/validade/giro/status; alternar tabela/cards/mapa; abrir drawer.
+- **Disponibilidade e reserva** — consultar disponível para venda, reservar item, liberar/expirar reserva, bloquear/desbloquear saldo, indicar chegada prevista, indicar unidade alternativa com saldo.
+- **Endereçamento** — mapa de warehouse, rua/rack/coluna/nível/palete/zona, local de picking/armazenagem, destaque visual do produto, rota entre operador e endereço do produto.
+- **Validade e lote** — controlar lote/validade, destacar vencimento próximo, aplicar FEFO, impedir venda de lote vencido, sugerir promoção ou transferência de item próximo do vencimento, registrar descarte/perda/avaria.
+- **Movimentações** — entrada por compra/ajuste, saída por venda/perda/avaria, transferência entre unidades/interna, bloqueio/desbloqueio, reserva/liberação, inventário, devolução.
+- **Inventário físico** — iniciar, selecionar escopo, congelar saldo de referência, contar por produto/endereço/código de barras, registrar 1ª e 2ª contagem, calcular e classificar divergência, aprovar ajuste, gerar eventos para Fiscal/Financeiro quando necessário, concluir.
+- **Ocorrências** — avaria, perda, sobra, falta, produto vencido/próximo do vencimento, divergência recorrente, produto sem movimento, endereço inconsistente, recebimento divergente, item bloqueado para garantia.
 
 ## 7. Entidades principais
 
-### 7.1 Entidades do dominio
+**Do domínio:** `stock_item, stock_position, stock_balance, stock_movement, stock_reservation, stock_lot, stock_expiration, stock_location, stock_zone, stock_address, stock_transfer, stock_block, stock_occurrence, stock_count_session, stock_count_line, stock_adjustment, stock_cost_snapshot, stock_coverage_snapshot, stock_forecast`
 
-```text
-stock_item
-stock_position
-stock_balance
-stock_movement
-stock_reservation
-stock_lot
-stock_expiration
-stock_location
-stock_zone
-stock_address
-stock_transfer
-stock_block
-stock_occurrence
-stock_count_session
-stock_count_line
-stock_adjustment
-stock_cost_snapshot
-stock_coverage_snapshot
-stock_forecast
-```
-
-### 7.2 Entidades reutilizadas
+**Reutilizadas:**
 
 | Entidade | Origem |
 |---|---|
-| Produto/Servico | Produto/Catalogo |
+| Produto/Serviço | Produto/Catálogo |
 | Unidade | Organizational Engine |
-| Venda/Orcamento | Dominio Comercial |
-| Compra | Dominio Compras |
-| NF-e/Documento fiscal | Dominio Fiscal |
-| Transacao financeira | Dominio Financeiro |
-| Usuario/Funcionario | Identity / Pessoas+ |
+| Venda/Orçamento | Domínio Comercial |
+| Compra | Domínio Compras |
+| NF-e/Documento fiscal | Domínio Fiscal |
+| Transação financeira | Domínio Financeiro |
+| Usuário/Funcionário | Identity / Pessoas+ |
 | Arquivos, fotos e anexos | File Service |
 
 ## 8. Tipos de saldo
 
-O sistema deve deixar claro que existem leituras diferentes de estoque.
-
-| Tipo | Definicao |
+| Tipo | Definição |
 |---|---|
-| Fisico | Quantidade existente em local/endereco |
-| Logico | Saldo calculado pelo sistema a partir de movimentos |
-| Disponivel | Saldo que pode ser vendido ou separado |
-| Reservado | Saldo comprometido com venda, orcamento ou separacao |
-| Bloqueado | Saldo indisponivel por avaria, garantia, fiscal, qualidade ou decisao operacional |
-| Em transito | Saldo em transferencia, compra ou reposicao |
-| Fiscal | Saldo usado para registros fiscais e inventario legal |
+| Físico | Quantidade existente em local/endereço |
+| Lógico | Saldo calculado pelo sistema a partir de movimentos |
+| Disponível | Saldo que pode ser vendido ou separado |
+| Reservado | Saldo comprometido com venda, orçamento ou separação |
+| Bloqueado | Indisponível por avaria, garantia, fiscal, qualidade ou decisão operacional |
+| Em trânsito | Saldo em transferência, compra ou reposição |
+| Fiscal | Saldo usado para registros fiscais e inventário legal |
 
 ## 9. Lifecycles
 
-### 9.1 Reserva
+| Entidade | Fluxo principal | Estados alternativos |
+|---|---|---|
+| Reserva | created → active → consumed | expired, released, cancelled, blocked |
+| Transferência | draft → requested → approved → in_transit → received → closed | rejected, cancelled, partially_received, divergent |
+| Inventário físico | draft → snapshot_created → counting → reviewing_divergences → pending_approval → adjusting → closed | cancelled, recount_required, fiscal_adjustment_pending, financial_review_pending |
+| Ocorrência | opened → classified → in_review → resolved | rejected, converted_to_loss, converted_to_adjustment |
 
-```text
-created
-↓
-active
-↓
-consumed
-```
+## 10. Custo, preço e impacto
 
-Estados alternativos:
+**Base de custo (snapshots rastreáveis):** último custo de compra, custo médio, custo por lote, custo fiscal quando aplicável, custo de transferência, custo com frete/rateio quando aplicável.
 
-```text
-expired
-released
-cancelled
-blocked
-```
+**Relação com Pricing** — Pricing consome custo para: calcular margem, sugerir preço estimado, validar venda abaixo do custo, simular impacto de novo custo, calcular Flex, recalcular tabela quando compra recente alterar base.
 
-### 9.2 Transferencia
+**A UI deve mostrar ao abrir um produto:** custo atual, preço de venda atual, margem estimada, última compra, fornecedor da última compra, variação de custo no período, ocorrências que impactaram custo, efeito esperado no preço sugerido, alertas de venda abaixo da margem.
 
-```text
-draft
-↓
-requested
-↓
-approved
-↓
-in_transit
-↓
-received
-↓
-closed
-```
-
-Estados alternativos:
-
-```text
-rejected
-cancelled
-partially_received
-divergent
-```
-
-### 9.3 Inventario fisico
-
-```text
-draft
-↓
-snapshot_created
-↓
-counting
-↓
-reviewing_divergences
-↓
-pending_approval
-↓
-adjusting
-↓
-closed
-```
-
-Estados alternativos:
-
-```text
-cancelled
-recount_required
-fiscal_adjustment_pending
-financial_review_pending
-```
-
-### 9.4 Ocorrencia
-
-```text
-opened
-↓
-classified
-↓
-in_review
-↓
-resolved
-```
-
-Estados alternativos:
-
-```text
-rejected
-converted_to_loss
-converted_to_adjustment
-```
-
-## 10. Custo, preco e impacto
-
-### 10.1 Base de custo
-
-O estoque deve manter snapshots rastreaveis de custo.
-
-Exemplos:
-
-- ultimo custo de compra;
-- custo medio;
-- custo por lote;
-- custo fiscal quando aplicavel;
-- custo de transferencia;
-- custo com frete/rateio quando aplicavel.
-
-### 10.2 Relacao com Pricing
-
-Pricing Service consome custo para:
-
-- calcular margem;
-- sugerir preco estimado;
-- validar venda abaixo do custo;
-- simular impacto de novo custo;
-- calcular Flex;
-- recalcular tabela quando compra recente alterar base.
-
-### 10.3 O que a UI deve mostrar
-
-Ao abrir um produto no inventario, o usuario deve conseguir ver:
-
-- custo atual;
-- preco de venda atual;
-- margem estimada;
-- ultima compra;
-- fornecedor da ultima compra;
-- variacao de custo no periodo;
-- ocorrencias que impactaram custo;
-- efeito esperado no preco sugerido;
-- alertas de venda abaixo da margem.
-
-### 10.4 Eventos que impactam custo/preco
-
-- compra com custo maior;
-- compra com custo menor;
-- frete rateado;
-- perda ou avaria;
-- vencimento proximo;
-- promocao para desova;
-- transferencia entre unidades;
-- campanha comercial;
-- ajuste de inventario;
-- devolucao.
+**Eventos que impactam custo/preço:** compra com custo maior/menor, frete rateado, perda ou avaria, vencimento próximo, promoção para desova, transferência entre unidades, campanha comercial, ajuste de inventário, devolução.
 
 ## 11. Processos principais
 
-### 11.1 Consultar produto no PDV
-
-1. Usuario busca produto.
-2. Search retorna produtos permitidos.
-3. Comercial solicita contexto de disponibilidade.
-4. Stock Engine retorna estoque por unidade, local, validade e chegada prevista.
-5. Pricing calcula preco, margem, comissao e Flex.
-6. UI exibe foto, codigo, marca, fornecedor, estoque e previsao.
-
-### 11.2 Reservar item para venda
-
-1. Carrinho adiciona item.
-2. Comercial solicita reserva.
-3. Stock Engine valida saldo disponivel.
-4. Reserva e criada com prazo.
-5. Evento atualiza read models de PDV, estoque e analytics.
-
-### 11.3 Separar item
-
-1. Venda aprovada gera tarefa de separacao.
-2. Stock Engine indica endereco e lote recomendado.
-3. Logistica/Warehouse confirma coleta.
-4. Reserva vira consumo ou separacao.
-5. Divergencia abre ocorrencia.
-
-### 11.4 Transferir entre unidades
-
-1. Unidade destino solicita transferencia.
-2. Stock Engine valida excedente na origem e risco de ruptura.
-3. BPO coordena aprovacao quando necessario.
-4. Fiscal Engine trata documento fiscal se aplicavel.
-5. Logistica executa transporte.
-6. Stock Engine registra saida, transito e recebimento.
-
-### 11.5 Inventario fisico
-
-1. Usuario cria sessao de inventario.
-2. Stock Engine cria snapshot de referencia.
-3. Equipe realiza contagem.
-4. Divergencias sao destacadas.
-5. Segunda contagem e solicitada quando necessario.
-6. Ajuste e aprovado.
-7. Fiscal e Financeiro recebem efeitos quando aplicavel.
-8. Inventario e encerrado com auditoria.
-
-### 11.6 Tratar produto vencendo
-
-1. Scheduler identifica produto proximo do vencimento.
-2. Stock Engine cria alerta.
-3. Pricing pode sugerir promocao controlada.
-4. Comercial recebe oportunidade.
-5. Se nao vendido, ocorrencia de perda/descarte pode ser aberta.
+1. **Consultar produto no PDV** — usuário busca → Search retorna produtos permitidos → Comercial solicita contexto de disponibilidade → Stock Engine retorna estoque por unidade/local/validade/chegada prevista → Pricing calcula preço/margem/comissão/Flex → UI exibe foto, código, marca, fornecedor, estoque e previsão.
+2. **Reservar item para venda** — carrinho adiciona item → Comercial solicita reserva → Stock Engine valida saldo disponível → reserva é criada com prazo → evento atualiza read models de PDV, estoque e analytics.
+3. **Separar item** — venda aprovada gera tarefa de separação → Stock Engine indica endereço e lote recomendado → Logística/Warehouse confirma coleta → reserva vira consumo ou separação → divergência abre ocorrência.
+4. **Transferir entre unidades** — unidade destino solicita → Stock Engine valida excedente na origem e risco de ruptura → BPO coordena aprovação quando necessário → Fiscal Engine trata documento fiscal se aplicável → Logística executa transporte → Stock Engine registra saída/trânsito/recebimento.
+5. **Inventário físico** — usuário cria sessão → Stock Engine cria snapshot de referência → equipe conta → divergências destacadas → segunda contagem quando necessário → ajuste aprovado → Fiscal/Financeiro recebem efeitos quando aplicável → inventário encerrado com auditoria.
+6. **Tratar produto vencendo** — Scheduler identifica proximidade de vencimento → Stock Engine cria alerta → Pricing pode sugerir promoção controlada → Comercial recebe oportunidade → se não vendido, ocorrência de perda/descarte pode ser aberta.
 
 ## 12. UI/UX operacional
 
-### 12.1 Tela de inventario
+**Tela de inventário** — leitura operacional: cards compactos, filtros por unidade/status/validade/categoria, tabela principal, modo cards quando útil, drawer completo, fila de atenção `!`, leitura operacional `?`, gráficos apenas quando ajudarem decisão.
 
-A tela deve priorizar leitura operacional:
+**Colunas na tabela:** código, produto, unidade, saldo, disponível, reservado, local, validade mais próxima, cobertura, giro, status, detalhes, ações.
 
-- cards compactos de estoque;
-- filtros por unidade, status, validade e categoria;
-- tabela principal;
-- modo cards quando util;
-- drawer completo;
-- fila de atencao com `!`;
-- leitura operacional com `?`;
-- graficos apenas quando ajudarem decisao.
+**No drawer:** custo histórico, preço de venda, margem estimada, fornecedor, lote completo, histórico de movimentos, ocorrências, auditoria, documentos fiscais, compras relacionadas, vendas relacionadas, forecast.
 
-### 12.2 Colunas visiveis na tabela
+**Drawer do produto** — leitura completa, moderna e acionável: resumo do produto, disponibilidade por unidade, mapa/localização, lote e validade, custo vs. preço de venda, movimentos recentes, ocorrências, compras, vendas, previsão de ruptura, recomendações.
 
-Colunas recomendadas:
+**Warehouse map** — separar ruas de racks com clareza, evitar sobreposição entre racks e ruas, desenhar rota apenas pelas ruas, destacar posição do produto e do operador quando informada, não cobrir o mapa com modal fixo, usar drawer/painel lateral para descrição.
 
-- codigo;
-- produto;
-- unidade;
-- saldo;
-- disponivel;
-- reservado;
-- local;
-- validade mais proxima;
-- cobertura;
-- giro;
-- status;
-- detalhes;
-- acoes.
-
-Campos que devem ir para drawer:
-
-- custo historico;
-- preco de venda;
-- margem estimada;
-- fornecedor;
-- lote completo;
-- historico de movimentos;
-- ocorrencias;
-- auditoria;
-- documentos fiscais;
-- compras relacionadas;
-- vendas relacionadas;
-- forecast.
-
-### 12.3 Drawer do produto
-
-O drawer deve ser uma leitura completa, moderna e acionavel.
-
-Blocos:
-
-- resumo do produto;
-- disponibilidade por unidade;
-- mapa/localizacao;
-- lote e validade;
-- custo vs preco de venda;
-- movimentos recentes;
-- ocorrencias;
-- compras;
-- vendas;
-- previsao de ruptura;
-- recomendacoes.
-
-### 12.4 Warehouse map
-
-Quando a pagina for visual, o mapa deve:
-
-- separar ruas de racks com clareza;
-- evitar sobreposicao entre racks e ruas;
-- desenhar rota apenas pelas ruas;
-- destacar posicao do produto;
-- destacar posicao atual do operador quando informada;
-- nao cobrir o mapa com modal fixo;
-- usar drawer ou painel lateral para descricao.
-
-### 12.5 Inventario fisico
-
-O fluxo deve parecer um processo unico, nao varias telas.
-
-Deve mostrar:
-
-- etapa atual;
-- progresso;
-- contagens pendentes;
-- divergencias;
-- impacto financeiro estimado;
-- responsavel;
-- proxima acao.
+**Inventário físico** — deve parecer processo único, não várias telas: etapa atual, progresso, contagens pendentes, divergências, impacto financeiro estimado, responsável, próxima ação.
 
 ## 13. APIs conceituais
 
 ```http
-GET /inventory/items
-GET /inventory/items/{product_id}
-GET /inventory/items/{product_id}/availability
-GET /inventory/items/{product_id}/movements
-GET /inventory/items/{product_id}/lots
-GET /inventory/items/{product_id}/cost
-GET /inventory/locations
-GET /inventory/locations/{location_id}
+GET  /inventory/items
+GET  /inventory/items/{product_id}
+GET  /inventory/items/{product_id}/availability
+GET  /inventory/items/{product_id}/movements
+GET  /inventory/items/{product_id}/lots
+GET  /inventory/items/{product_id}/cost
+GET  /inventory/locations
+GET  /inventory/locations/{location_id}
 POST /inventory/reservations
 POST /inventory/reservations/{reservation_id}/release
 POST /inventory/transfers
@@ -635,249 +154,65 @@ POST /inventory/adjustments
 
 ## 14. Eventos
 
-### 14.1 Eventos publicados
+**Publicados:** `inventory.stock_received, inventory.stock_moved, inventory.stock_reserved, inventory.stock_reservation_released, inventory.stock_consumed, inventory.stock_blocked/unblocked, inventory.stock_adjusted, inventory.transfer_requested/approved/in_transit/received, inventory.count_session_created, inventory.count_divergence_found, inventory.count_session_closed, inventory.occurrence_opened/resolved, inventory.lot_expiring, inventory.rupture_predicted, inventory.cost_snapshot_updated`
 
-```text
-inventory.stock_received
-inventory.stock_moved
-inventory.stock_reserved
-inventory.stock_reservation_released
-inventory.stock_consumed
-inventory.stock_blocked
-inventory.stock_unblocked
-inventory.stock_adjusted
-inventory.transfer_requested
-inventory.transfer_approved
-inventory.transfer_in_transit
-inventory.transfer_received
-inventory.count_session_created
-inventory.count_divergence_found
-inventory.count_session_closed
-inventory.occurrence_opened
-inventory.occurrence_resolved
-inventory.lot_expiring
-inventory.rupture_predicted
-inventory.cost_snapshot_updated
-```
+**Consumidos:** `commercial.cart_item_added, commercial.sale_closed/cancelled, purchase.invoice_received, fiscal.document.authorized/cancelled, financial.cost_allocated, logistics.separation_started, logistics.delivery_failed, pricing.policy_updated`
 
-### 14.2 Eventos consumidos
+## 15. Permissões
 
-```text
-commercial.cart_item_added
-commercial.sale_closed
-commercial.sale_cancelled
-purchase.invoice_received
-fiscal.document.authorized
-fiscal.document.cancelled
-financial.cost_allocated
-logistics.separation_started
-logistics.delivery_failed
-pricing.policy_updated
-```
+**Mínimas:** `inventory.item.view, inventory.balance.view, inventory.cost.view, inventory.location.view, inventory.reservation.create/release, inventory.transfer.create/approve/receive, inventory.count.create/submit/approve, inventory.adjustment.create/approve, inventory.occurrence.create/resolve, inventory.export`
 
-## 15. Permissoes
+**Sensíveis:** consultar custo, ajustar estoque, aprovar divergência, bloquear/desbloquear saldo, transferir entre unidades, descartar produto, exportar inventário.
 
-Permissoes minimas:
+## 16. Inteligência artificial
 
-- `inventory.item.view`
-- `inventory.balance.view`
-- `inventory.cost.view`
-- `inventory.location.view`
-- `inventory.reservation.create`
-- `inventory.reservation.release`
-- `inventory.transfer.create`
-- `inventory.transfer.approve`
-- `inventory.transfer.receive`
-- `inventory.count.create`
-- `inventory.count.submit`
-- `inventory.count.approve`
-- `inventory.adjustment.create`
-- `inventory.adjustment.approve`
-- `inventory.occurrence.create`
-- `inventory.occurrence.resolve`
-- `inventory.export`
+Copiloto de Inventário deve responder com dados de estoque, validade, giro, custo e venda, respeitando sempre permissão de custo.
 
-Permissoes sensiveis:
+**Perguntas esperadas:** "Onde está o produto PRD-0014?", "Esse produto vai faltar quando?", "Qual lote devo vender primeiro?", "Por que o preço sugerido subiu?", "Qual produto está parado há mais tempo?", "Vale transferir esse produto da Matriz para Ananindeua?", "Quais produtos vencem nos próximos 30 dias?", "Qual divergência tem maior impacto financeiro?"
 
-- consultar custo;
-- ajustar estoque;
-- aprovar divergencia;
-- bloquear/desbloquear saldo;
-- transferir entre unidades;
-- descartar produto;
-- exportar inventario.
+**Tools candidatas:** `inventory_get_product, inventory_get_availability, inventory_locate_product, inventory_get_lots, inventory_get_cost_history, inventory_get_movements, inventory_list_expiring, inventory_list_slow_moving, inventory_simulate_transfer, inventory_explain_divergence, inventory_predict_rupture`
 
-## 16. Inteligencia artificial
-
-O Copiloto de Inventario deve responder com dados de estoque, validade, giro, custo e venda, sempre respeitando permissao de custo.
-
-Perguntas esperadas:
-
-- "Onde esta o produto PRD-0014?"
-- "Esse produto vai faltar quando?"
-- "Qual lote devo vender primeiro?"
-- "Por que o preco sugerido subiu?"
-- "Qual produto esta parado ha mais tempo?"
-- "Vale transferir esse produto da Matriz para Ananindeua?"
-- "Quais produtos vencem nos proximos 30 dias?"
-- "Qual divergencia tem maior impacto financeiro?"
-
-Tools candidatas:
-
-```text
-inventory_get_product
-inventory_get_availability
-inventory_locate_product
-inventory_get_lots
-inventory_get_cost_history
-inventory_get_movements
-inventory_list_expiring
-inventory_list_slow_moving
-inventory_simulate_transfer
-inventory_explain_divergence
-inventory_predict_rupture
-```
-
-Resposta ruim:
-
-```text
-O modulo preditivo indica uma variavel sensivel no estoque.
-```
-
-Resposta melhor:
-
-```text
-O Filtro Diesel Blindado tem 18 unidades disponiveis na Matriz, mas a media de venda e 4,2 unidades por dia. A ruptura prevista e em 4 dias. Existem 32 unidades em Balsas com cobertura de 41 dias. Transferir 20 unidades reduz o risco na Matriz sem criar falta em Balsas.
-```
+**Qualidade de resposta** — evitar genérico ("O módulo preditivo indica uma variável sensível no estoque"); preferir específico e acionável:
+> "O Filtro Diesel Blindado tem 18 unidades disponíveis na Matriz, mas a média de venda é 4,2 unidades por dia. A ruptura prevista é em 4 dias. Existem 32 unidades em Balsas com cobertura de 41 dias. Transferir 20 unidades reduz o risco na Matriz sem criar falta em Balsas."
 
 ## 17. Indicadores
 
-Indicadores minimos:
-
-- valor total em estoque;
-- disponibilidade por unidade;
-- cobertura em dias;
-- produtos abaixo do minimo;
-- produtos acima do maximo;
-- produtos sem movimento;
-- produtos vencidos;
-- produtos vencendo;
-- giro de estoque;
-- acuracia do inventario;
-- taxa de divergencia;
-- custo da divergencia;
-- valor em perdas;
-- reservas abertas;
-- transferencias em andamento;
-- ruptura prevista;
-- capital parado;
-- estoque em transito.
+Valor total em estoque, disponibilidade por unidade, cobertura em dias, produtos abaixo do mínimo/acima do máximo, produtos sem movimento, produtos vencidos/vencendo, giro de estoque, acurácia do inventário, taxa de divergência, custo da divergência, valor em perdas, reservas abertas, transferências em andamento, ruptura prevista, capital parado, estoque em trânsito.
 
 ## 18. Auditoria
 
-Auditar:
+**Auditar:** ajuste de estoque, aprovação de divergência, contagem enviada, segunda contagem, bloqueio/desbloqueio, transferência, recebimento, consulta de custo, descarte, ocorrência, exportação, alteração de local, alteração de validade/lote.
 
-- ajuste de estoque;
-- aprovacao de divergencia;
-- contagem enviada;
-- segunda contagem;
-- bloqueio/desbloqueio;
-- transferencia;
-- recebimento;
-- consulta de custo;
-- descarte;
-- ocorrencia;
-- exportacao;
-- alteracao de local;
-- alteracao de validade/lote.
-
-Dados obrigatorios:
-
-- usuario;
-- unidade;
-- produto;
-- local;
-- lote;
-- quantidade anterior;
-- quantidade nova;
-- motivo;
-- documento de origem;
-- horario;
-- correlation id.
+**Dados obrigatórios:** `usuário, unidade, produto, local, lote, quantidade anterior, quantidade nova, motivo, documento de origem, horário, correlation_id`
 
 ## 19. Observabilidade
 
-Metricas:
+**Métricas:** `inventory_availability_query_latency_ms, inventory_reservation_latency_ms, inventory_reservation_failure_count, inventory_stockout_predicted_count, inventory_adjustment_count, inventory_count_divergence_rate, inventory_transfer_cycle_time_hours, inventory_expiring_lot_count, inventory_cost_snapshot_update_count, inventory_occurrence_open_count`
 
-```text
-inventory_availability_query_latency_ms
-inventory_reservation_latency_ms
-inventory_reservation_failure_count
-inventory_stockout_predicted_count
-inventory_adjustment_count
-inventory_count_divergence_rate
-inventory_transfer_cycle_time_hours
-inventory_expiring_lot_count
-inventory_cost_snapshot_update_count
-inventory_occurrence_open_count
-```
+**Alertas:** consulta de disponibilidade lenta no PDV, reserva falhando, ruptura prevista em item de alto giro, validade crítica, divergência acima do limite, ajuste manual fora do padrão, custo ausente para produto ativo, estoque negativo, transferência parada.
 
-Alertas:
+## 20. Regras de consistência
 
-- consulta de disponibilidade lenta no PDV;
-- reserva falhando;
-- ruptura prevista em item de alto giro;
-- validade critica;
-- divergencia acima do limite;
-- ajuste manual fora do padrao;
-- custo ausente para produto ativo;
-- estoque negativo;
-- transferencia parada.
+Saldo disponível não pode ficar negativo sem permissão explícita. Produto vencido não pode ser vendido sem regra formal. Reserva deve ter prazo de expiração. Ajuste deve exigir motivo. Divergência relevante exige aprovação. Movimento deve ter origem rastreável. Custo usado por Pricing deve ser versionado. Transferência precisa registrar origem, destino e trânsito. Estoque fiscal não deve ser sobrescrito por ajuste operacional sem processo fiscal. Download/exportação de inventário deve ser auditado.
 
-## 20. Regras de consistencia
+## 21. Critérios de aceite
 
-- Saldo disponivel nao pode ficar negativo sem permissao explicita.
-- Produto vencido nao pode ser vendido sem regra formal.
-- Reserva deve ter prazo de expiracao.
-- Ajuste deve exigir motivo.
-- Divergencia relevante deve exigir aprovacao.
-- Movimento deve ter origem rastreavel.
-- Custo usado por Pricing deve ser versionado.
-- Transferencia precisa registrar origem, destino e transito.
-- Estoque fiscal nao deve ser sobrescrito por ajuste operacional sem processo fiscal.
-- Download/exportacao de inventario deve ser auditado.
+- Stock Engine é fonte operacional de disponibilidade; PDV consome disponibilidade e reserva por contrato.
+- Produto tem posição, lote e validade quando aplicável; custo tem snapshot rastreável.
+- Pricing consome custo sem assumir estoque; inventário físico tem fluxo único.
+- Divergências geram eventos e auditoria; ajustes acionam Fiscal/Financeiro quando aplicável.
+- Warehouse map não mistura ruas e racks visualmente.
+- IA responde com contexto real de produto, unidade, lote e custo permitido.
+- Read models alimentam Analytics, Search e telas operacionais.
 
-## 21. Criterios de aceite
+## 22. Fora de escopo nesta versão
 
-Este Spec sera considerado implementado quando:
+Domínio completo de Compras, domínio completo de Logística, algoritmo final de roteamento interno, integração real com coletores externos, contabilidade fiscal completa do inventário, WMS avançado com picking wave completo.
 
-- Stock Engine for fonte operacional de disponibilidade.
-- PDV consumir disponibilidade e reserva por contrato.
-- Produto tiver posicao, lote e validade quando aplicavel.
-- Custo tiver snapshot rastreavel.
-- Pricing consumir custo sem assumir estoque.
-- Inventario fisico tiver fluxo unico.
-- Divergencias gerarem eventos e auditoria.
-- Ajustes acionarem Fiscal/Financeiro quando aplicavel.
-- Warehouse map nao misturar ruas e racks visualmente.
-- IA responder com contexto real de produto, unidade, lote e custo permitido.
-- Read models alimentarem Analytics, Search e telas operacionais.
+## 23. Próximos passos
 
-## 22. Fora de escopo nesta versao
-
-Nao sera definido agora:
-
-- Dominio completo de Compras.
-- Dominio completo de Logistica.
-- Algoritmo final de roteamento interno.
-- Integracao real com coletores externos.
-- Contabilidade fiscal completa do inventario.
-- WMS avancado com picking wave completo.
-
-## 23. Proximos passos
-
-1. Criar Spec do Dominio Logistica.
-2. Criar Spec do Dominio Compras.
-3. Criar Spec do Dominio Produto/Catalogo.
+1. Criar Spec do Domínio Logística.
+2. Criar Spec do Domínio Compras.
+3. Criar Spec do Domínio Produto/Catálogo.
 4. Mapear tela atual de `/inventario` contra este spec.
 5. Mapear tela atual de `/estoque` e warehouse map contra este spec.

@@ -1,63 +1,25 @@
 # Spec — Scheduler Service
 
-Versao: 0.1  
-Status: Proposta tecnica inicial  
-Data: 20/07/2026  
+Versão: 0.1
+Status: Proposta técnica inicial
+Data: 20/07/2026
 Base arquitetural: ADR-019A, ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md, Specs/platform-services/integration.md, Specs/platform-services/reporting-print.md
 
 ## 1. Objetivo
 
-Definir o Scheduler Service do Lub System.
+Definir o Scheduler Service do Lub System: Platform Service transversal responsável por agendar, executar, reexecutar, monitorar e auditar tarefas programadas ou diferidas.
 
-O Scheduler Service e um Platform Service transversal responsavel por agendar, executar, reexecutar, monitorar e auditar tarefas programadas ou diferidas.
-
-Ele deve atender:
-
-- Jobs recorrentes.
-- Jobs atrasados.
-- Jobs assíncronos.
-- Reprocessamentos.
-- Expiração de arquivos temporários.
-- Reindexação de busca.
-- Geração de relatórios agendados.
-- Retentativas de integração.
-- Rotinas fiscais.
-- Rotinas financeiras.
-- Alertas operacionais.
-- Sincronizações.
-- Tarefas disparadas pelo BPO.
+Atende: jobs recorrentes, jobs atrasados, jobs assíncronos, reprocessamentos, expiração de arquivos temporários, reindexação de busca, geração de relatórios agendados, retentativas de integração, rotinas fiscais e financeiras, alertas operacionais, sincronizações e tarefas disparadas pelo BPO.
 
 ## 2. Problema
 
-Sem um Scheduler central, cada módulo cria seus próprios `cron`, timers, filas e rotinas.
-
-Isso gera:
-
-- Jobs duplicados.
-- Rotinas invisíveis.
-- Falta de auditoria.
-- Reprocessamento manual inseguro.
-- Falhas silenciosas.
-- Execução fora de horário.
-- Concorrência indevida.
-- Dificuldade para saber o que rodou.
-- Processos críticos dependentes de código escondido.
+Sem um Scheduler central, cada módulo cria seus próprios `cron`, timers, filas e rotinas, gerando: jobs duplicados, rotinas invisíveis, falta de auditoria, reprocessamento manual inseguro, falhas silenciosas, execução fora de horário, concorrência indevida, dificuldade para saber o que rodou e processos críticos dependentes de código escondido.
 
 O Premium Lub precisa de um serviço central para tarefas programadas e assíncronas, com rastreabilidade operacional.
 
 ## 3. Decisão
 
-O Lub System deve implementar Scheduler Service como Platform Service.
-
-Stack inicial recomendada:
-
-```text
-Redis + BullMQ + Workers Node.js/TypeScript
-```
-
-O contrato deve permitir evolução futura para Temporal, NATS, RabbitMQ ou outro orquestrador se a complexidade justificar.
-
-Fluxo conceitual:
+Implementar Scheduler Service como Platform Service. Stack inicial recomendada: `Redis + BullMQ + Workers Node.js/TypeScript`. O contrato deve permitir evolução futura para Temporal, NATS, RabbitMQ ou outro orquestrador se a complexidade justificar.
 
 ```text
 Domínio / BPO / Platform Service
@@ -77,222 +39,77 @@ Falha pode gerar retry, alerta ou reprocessamento
 
 ## 4. Princípios
 
-### 4.1 Job deve ser visível
+**4.1 Job deve ser visível** — toda rotina relevante tem registro consultável; nenhuma tarefa crítica deve ficar escondida apenas em código.
 
-Toda rotina relevante deve ter registro consultável.
+**4.2 Job deve ser idempotente quando possível** — executar duas vezes não deve duplicar NF-e, cobrança, mensagem, baixa financeira ou arquivo.
 
-Nada de tarefas críticas escondidas apenas em código.
+**4.3 Reprocessamento deve ser controlado** — reprocessar job sensível exige permissão e auditoria.
 
-### 4.2 Job deve ser idempotente quando possível
+**4.4 Falha deve gerar estado** — falha não deve sumir no log; ela vira status, evento, métrica, alerta quando necessário, e possibilidade de reprocessamento.
 
-Executar duas vezes não deve duplicar NF-e, cobrança, mensagem, baixa financeira ou arquivo.
+**4.5 Scheduler não substitui BPO** — Scheduler executa quando e onde; BPO coordena o processo de negócio.
 
-### 4.3 Reprocessamento deve ser controlado
-
-Reprocessar job sensível exige permissão e auditoria.
-
-### 4.4 Falha deve gerar estado
-
-Falha não deve sumir no log.
-
-Ela deve virar:
-
-- Status.
-- Evento.
-- Métrica.
-- Alerta, quando necessário.
-- Possibilidade de reprocessamento.
-
-### 4.5 Scheduler não substitui BPO
-
-Scheduler executa quando e onde.
-
-BPO coordena processo de negócio.
-
-### 4.6 Scheduler não decide regra de negócio
-
-Regras ficam no domínio, BRE ou Platform Service responsável.
-
-Scheduler apenas dispara o handler certo no momento certo.
+**4.6 Scheduler não decide regra de negócio** — regras ficam no domínio, BRE ou Platform Service responsável; Scheduler apenas dispara o handler certo no momento certo.
 
 ## 5. Tipos de job
 
-### 5.1 One-off job
-
-Executado uma vez.
-
-Exemplos:
-
-- Gerar relatório.
-- Enviar documento.
-- Processar arquivo.
-- Reindexar entidade.
-
-### 5.2 Delayed job
-
-Executado depois de um atraso.
-
-Exemplos:
-
-- Reconsultar status de NF-e em 2 minutos.
-- Revalidar pagamento em 30 segundos.
-- Expirar orçamento em 7 dias.
-
-### 5.3 Recurring job
-
-Executado em agenda recorrente.
-
-Exemplos:
-
-- Conciliação bancária diária.
-- Verificar certificado próximo do vencimento.
-- Gerar relatório semanal.
-- Recalcular read models.
-
-### 5.4 Retry job
-
-Reexecutado após falha.
-
-Exemplos:
-
-- Integração externa com timeout.
-- Webhook temporariamente indisponível.
-- Geração de PDF falhou por indisponibilidade de storage.
-
-### 5.5 Manual reprocess job
-
-Reprocessamento disparado por usuário autorizado.
-
-Exemplos:
-
-- Reenviar integração.
-- Reprocessar arquivo CNAB.
-- Regerar DANFE.
-- Reindexar cliente.
+- **One-off** (executado uma vez): gerar relatório, enviar documento, processar arquivo, reindexar entidade.
+- **Delayed** (após atraso): reconsultar status de NF-e em 2min, revalidar pagamento em 30s, expirar orçamento em 7 dias.
+- **Recurring** (agenda recorrente): conciliação bancária diária, verificar certificado vencendo, relatório semanal, recalcular read models.
+- **Retry** (reexecutado após falha): integração externa com timeout, webhook temporariamente indisponível, PDF que falhou por indisponibilidade de storage.
+- **Manual reprocess** (disparado por usuário autorizado): reenviar integração, reprocessar CNAB, regerar DANFE, reindexar cliente.
 
 ## 6. Casos de uso iniciais
 
-### 6.1 Integração
-
-- Retentar envio fiscal.
-- Retentar webhook externo.
-- Reprocessar payload.
-- Verificar saúde de provider.
-- Reconsultar status de pagamento.
-
-### 6.2 Arquivos
-
-- Expirar upload temporário.
-- Processar PDF/XML/JSON.
-- Gerar thumbnail.
-- Indexar metadados.
-- Remover arquivo temporário vencido.
-
-### 6.3 Busca
-
-- Reindexar entidade.
-- Reindexar módulo.
-- Gerar embeddings.
-- Atualizar aliases.
-- Recalcular ranking.
-
-### 6.4 Relatórios
-
-- Gerar relatório assíncrono.
-- Agendar relatório recorrente.
-- Exportar dashboard.
-- Avisar usuário quando pronto.
-
-### 6.5 Fiscal
-
-- Validar pendências fiscais.
-- Verificar rejeições.
-- Reconsultar autorização.
-- Alertar certificado vencendo.
-- Atualizar calendário fiscal.
-
-### 6.6 Financeiro
-
-- Conciliar extrato.
-- Reprocessar retorno bancário.
-- Alertar vencimentos.
-- Atualizar inadimplência.
-- Gerar projeção de caixa.
-
-### 6.7 Analytics e IA
-
-- Atualizar projeções.
-- Recalcular read models.
-- Gerar insights programados.
-- Resumir fila de atenção.
-- Atualizar contexto semântico.
+- **Integração**: retentar envio fiscal, retentar webhook externo, reprocessar payload, verificar saúde de provider, reconsultar status de pagamento.
+- **Arquivos**: expirar upload temporário, processar PDF/XML/JSON, gerar thumbnail, indexar metadados, remover arquivo temporário vencido.
+- **Busca**: reindexar entidade/módulo, gerar embeddings, atualizar aliases, recalcular ranking.
+- **Relatórios**: gerar relatório assíncrono, agendar relatório recorrente, exportar dashboard, avisar usuário quando pronto.
+- **Fiscal**: validar pendências fiscais, verificar rejeições, reconsultar autorização, alertar certificado vencendo, atualizar calendário fiscal.
+- **Financeiro**: conciliar extrato, reprocessar retorno bancário, alertar vencimentos, atualizar inadimplência, gerar projeção de caixa.
+- **Analytics e IA**: atualizar projeções, recalcular read models, gerar insights programados, resumir fila de atenção, atualizar contexto semântico.
 
 ## 7. Contrato de job
 
-### 7.1 Request
-
+**Request:**
 ```json
 {
   "job_type": "integration.retry_request",
   "queue": "integration",
-  "schedule": {
-    "type": "delayed",
-    "run_at": "2026-07-20T13:10:00-03:00"
-  },
-  "resource": {
-    "type": "integration_request",
-    "id": "int_req_123"
-  },
-  "payload": {
-    "attempt_reason": "provider_timeout"
-  },
+  "schedule": { "type": "delayed", "run_at": "2026-07-20T13:10:00-03:00" },
+  "resource": { "type": "integration_request", "id": "int_req_123" },
+  "payload": { "attempt_reason": "provider_timeout" },
   "idempotency_key": "integration:int_req_123:retry:2",
   "correlation_id": "corr_abc",
-  "requested_by": {
-    "type": "system",
-    "id": "integration_service"
-  },
-  "options": {
-    "max_attempts": 5,
-    "priority": "normal"
-  }
+  "requested_by": { "type": "system", "id": "integration_service" },
+  "options": { "max_attempts": 5, "priority": "normal" }
 }
 ```
 
-### 7.2 Response
-
+**Response:**
 ```json
-{
-  "job_id": "job_123",
-  "status": "scheduled",
-  "queue": "integration",
-  "run_at": "2026-07-20T13:10:00-03:00"
-}
+{ "job_id": "job_123", "status": "scheduled", "queue": "integration", "run_at": "2026-07-20T13:10:00-03:00" }
 ```
 
-### 7.3 Resultado
-
+**Resultado:**
 ```json
 {
   "job_id": "job_123",
   "status": "completed",
   "started_at": "2026-07-20T13:10:00-03:00",
   "finished_at": "2026-07-20T13:10:04-03:00",
-  "result": {
-    "external_status": "accepted"
-  }
+  "result": { "external_status": "accepted" }
 }
 ```
 
-### 7.4 Falha
-
+**Falha:**
 ```json
 {
   "job_id": "job_123",
   "status": "failed",
   "error": {
     "code": "PROVIDER_TIMEOUT",
-    "message": "Provider externo não respondeu dentro do tempo limite.",
+    "message": "Provider externo nao respondeu dentro do tempo limite.",
     "retryable": true
   },
   "next_retry_at": "2026-07-20T13:20:00-03:00"
@@ -301,23 +118,11 @@ Exemplos:
 
 ## 8. Estados
 
-### 8.1 Estados de job
-
 ```text
-created
-scheduled
-queued
-running
-completed
-failed
-retry_scheduled
-cancelled
-expired
-dead_letter
+created, scheduled, queued, running, completed, failed, retry_scheduled, cancelled, expired, dead_letter
 ```
 
-### 8.2 Transições principais
-
+Transições principais:
 ```text
 created -> scheduled
 scheduled -> queued
@@ -333,126 +138,40 @@ scheduled -> expired
 
 ## 9. Filas
 
-### 9.1 Filas iniciais
+**Iniciais:** `default, integration, fiscal, finance, files, search, reports, analytics, ai, notifications, maintenance`
 
-```text
-default
-integration
-fiscal
-finance
-files
-search
-reports
-analytics
-ai
-notifications
-maintenance
-```
+**Prioridades:** `critical, high, normal, low, background`
 
-### 9.2 Prioridades
-
-```text
-critical
-high
-normal
-low
-background
-```
-
-### 9.3 Concorrência
-
-Cada fila deve ter limite de concorrência configurável.
-
-Exemplos:
-
-- Fiscal: baixa concorrência para evitar duplicidade e respeitar provider.
-- Search: concorrência maior em reindexações.
-- Reports: concorrência limitada para não pesar banco.
-- AI: limite por custo e provider.
+**Concorrência** configurável por fila — ex.: fiscal com baixa concorrência para evitar duplicidade e respeitar provider; search com concorrência maior em reindexações; reports limitada para não pesar banco; AI limitada por custo e provider.
 
 ## 10. Agenda recorrente
 
-### 10.1 Formatos
-
-Agenda pode usar:
-
-- Cron expression.
-- Intervalo fixo.
-- Data/hora específica.
-- Evento de negócio + delay.
-
-### 10.2 Exemplos
+Formatos: cron expression, intervalo fixo, data/hora específica, evento de negócio + delay.
 
 ```text
-0 7 * * * -> relatório diário às 07:00
+0 7 * * * -> relatorio diario as 07:00
 */15 * * * * -> checagem a cada 15 minutos
 delay: 30m -> executar 30 minutos depois do evento
 ```
 
-### 10.3 Timezone
-
-Toda agenda deve ter timezone explícito.
-
-Padrão inicial:
-
-```text
-America/Belem
-```
+Toda agenda deve ter timezone explícito. Padrão inicial: `America/Belem`.
 
 ## 11. APIs conceituais
 
-### 11.1 Criar job
-
 ```http
 POST /platform/scheduler/jobs
-```
-
-### 11.2 Consultar job
-
-```http
 GET /platform/scheduler/jobs/{job_id}
-```
-
-### 11.3 Cancelar job
-
-```http
 POST /platform/scheduler/jobs/{job_id}/cancel
-```
-
-### 11.4 Reprocessar job
-
-```http
 POST /platform/scheduler/jobs/{job_id}/retry
-```
-
-### 11.5 Listar filas
-
-```http
 GET /platform/scheduler/queues
-```
-
-### 11.6 Criar agenda recorrente
-
-```http
 POST /platform/scheduler/schedules
-```
-
-### 11.7 Pausar agenda
-
-```http
 POST /platform/scheduler/schedules/{schedule_id}/pause
-```
-
-### 11.8 Retomar agenda
-
-```http
 POST /platform/scheduler/schedules/{schedule_id}/resume
 ```
 
 ## 12. Modelo de dados sugerido
 
-### 12.1 Tabelas principais
-
+Tabelas principais:
 ```text
 platform.scheduler_jobs
 platform.scheduler_job_attempts
@@ -462,144 +181,29 @@ platform.scheduler_dead_letters
 platform.scheduler_queue_metrics
 ```
 
-### 12.2 `platform.scheduler_jobs`
+`scheduler_jobs`: `id, job_type, queue, status, priority, resource_type, resource_id, payload, idempotency_key, correlation_id, requested_by_type, requested_by_id, run_at, started_at, finished_at, attempt_count, max_attempts, error_code, created_at, updated_at`
 
-```text
-id
-job_type
-queue
-status
-priority
-resource_type
-resource_id
-payload
-idempotency_key
-correlation_id
-requested_by_type
-requested_by_id
-run_at
-started_at
-finished_at
-attempt_count
-max_attempts
-error_code
-created_at
-updated_at
-```
+`scheduler_job_attempts`: `id, job_id, attempt_number, status, worker_id, started_at, finished_at, duration_ms, error_code, error_message, logs_ref, created_at`
 
-### 12.3 `platform.scheduler_job_attempts`
+`scheduler_schedules`: `id, code, name, job_type, queue, cron_expression, timezone, payload_template, status, next_run_at, last_run_at, created_by, created_at, updated_at`
 
-```text
-id
-job_id
-attempt_number
-status
-worker_id
-started_at
-finished_at
-duration_ms
-error_code
-error_message
-logs_ref
-created_at
-```
-
-### 12.4 `platform.scheduler_schedules`
-
-```text
-id
-code
-name
-job_type
-queue
-cron_expression
-timezone
-payload_template
-status
-next_run_at
-last_run_at
-created_by
-created_at
-updated_at
-```
-
-### 12.5 `platform.scheduler_locks`
-
-```text
-id
-lock_key
-owner
-expires_at
-created_at
-```
+`scheduler_locks`: `id, lock_key, owner, expires_at, created_at`
 
 ## 13. Idempotência e locks
 
-### 13.1 Idempotência
+Jobs sensíveis exigem `idempotency_key`, ex.: `report:{report_id}:generate:v1`, `invoice:{invoice_id}:status_check:v1`, `file:{file_id}:process:v1`, `search:{entity_type}:{entity_id}:reindex:v1`.
 
-Jobs sensíveis devem exigir `idempotency_key`.
-
-Exemplos:
-
-```text
-report:{report_id}:generate:v1
-invoice:{invoice_id}:status_check:v1
-file:{file_id}:process:v1
-search:{entity_type}:{entity_id}:reindex:v1
-```
-
-### 13.2 Locks
-
-Locks evitam execução concorrente indevida.
-
-Exemplos:
-
-- Conciliar mesma conta bancária duas vezes.
-- Emitir a mesma nota duas vezes.
-- Reprocessar o mesmo arquivo ao mesmo tempo.
-- Reindexar o mesmo lote em paralelo.
-
-### 13.3 Expiração de locks
-
-Todo lock deve ter expiração para evitar travamento permanente.
+**Locks** evitam execução concorrente indevida (ex.: conciliar a mesma conta bancária duas vezes, emitir a mesma nota duas vezes, reprocessar o mesmo arquivo em paralelo, reindexar o mesmo lote em paralelo). Todo lock deve ter expiração para evitar travamento permanente.
 
 ## 14. Reprocessamento
 
-### 14.1 Tipos
+Tipos: `automatic_retry, manual_retry, bulk_reprocess, dead_letter_reprocess, scheduled_reprocess`
 
-```text
-automatic_retry
-manual_retry
-bulk_reprocess
-dead_letter_reprocess
-scheduled_reprocess
-```
+**Manual retry** deve validar permissão, estado do job, risco, idempotência e motivo informado.
 
-### 14.2 Manual retry
-
-Manual retry deve validar:
-
-- Permissão.
-- Estado do job.
-- Risco.
-- Idempotência.
-- Motivo informado.
-
-### 14.3 Dead letter
-
-Jobs que excedem tentativas devem ir para dead letter.
-
-Dead letter deve permitir:
-
-- Ver erro.
-- Ver payload mascarado.
-- Reprocessar.
-- Cancelar.
-- Marcar como resolvido.
+**Dead letter** — jobs que excedem tentativas vão para dead letter, permitindo ver erro, ver payload mascarado, reprocessar, cancelar ou marcar como resolvido.
 
 ## 15. Permissões
-
-### 15.1 Permissões recomendadas
 
 ```text
 scheduler.view
@@ -615,50 +219,17 @@ scheduler.view_sensitive_payload
 scheduler.manage_queue
 ```
 
-### 15.2 Dados sensíveis
-
-Nem todo usuário deve ver:
-
-- Payload de job.
-- Erro bruto.
-- Tokens ou headers.
-- Payload de integração.
-- Dados financeiros.
-- Dados fiscais.
-- Dados de RH.
+Dados sensíveis (acesso restrito): payload de job, erro bruto, tokens/headers, payload de integração, dados financeiros, fiscais ou de RH.
 
 ## 16. Auditoria
 
-### 16.1 Auditar
+Auditar: criação manual de job, cancelamento, reprocessamento, alteração de schedule, pausa/retomada de schedule, consulta de payload sensível, dead letter resolvido.
 
-- Criação manual de job.
-- Cancelamento.
-- Reprocessamento.
-- Alteração de schedule.
-- Pausa/retomada de schedule.
-- Consulta de payload sensível.
-- Dead letter resolvido.
-
-### 16.2 Campos
-
-```text
-id
-user_id
-action
-job_id
-schedule_id
-queue
-resource_type
-resource_id
-permission_decision_id
-created_at
-metadata
-```
+Campos: `id, user_id, action, job_id, schedule_id, queue, resource_type, resource_id, permission_decision_id, created_at, metadata`.
 
 ## 17. Eventos
 
-### 17.1 Eventos publicados
-
+**Publicados:**
 ```text
 scheduler.job.created
 scheduler.job.scheduled
@@ -674,8 +245,7 @@ scheduler.schedule.resumed
 scheduler.schedule.executed
 ```
 
-### 17.2 Eventos consumidos
-
+**Consumidos:**
 ```text
 integration.request.retry_scheduled
 file.upload.confirmed
@@ -690,106 +260,25 @@ analytics.refresh_requested
 
 ## 18. Integração com Platform Services
 
-### 18.1 Integration Service
-
-Scheduler executa:
-
-- Retentativas.
-- Reprocessamentos.
-- Checagem de provider.
-- Webhook retry.
-
-### 18.2 File Service
-
-Scheduler executa:
-
-- Expiração de upload temporário.
-- Processamento de arquivo.
-- Limpeza de temporários.
-- Retenção.
-
-### 18.3 Search Service
-
-Scheduler executa:
-
-- Reindexação.
-- Embeddings.
-- Atualização de índices.
-- Reprocessamento de documentos.
-
-### 18.4 Reporting Service
-
-Scheduler executa:
-
-- Relatórios assíncronos.
-- Relatórios recorrentes.
-- Jobs de impressão.
-
-### 18.5 AI Service
-
-Scheduler executa:
-
-- Insights programados.
-- Resumos.
-- Atualização de contexto.
-- Tarefas de baixo risco previamente autorizadas.
+- **Integration Service**: retentativas, reprocessamentos, checagem de provider, webhook retry.
+- **File Service**: expiração de upload temporário, processamento de arquivo, limpeza de temporários, retenção.
+- **Search Service**: reindexação, embeddings, atualização de índices, reprocessamento de documentos.
+- **Reporting Service**: relatórios assíncronos e recorrentes, jobs de impressão.
+- **AI Service**: insights programados, resumos, atualização de contexto, tarefas de baixo risco previamente autorizadas.
 
 ## 19. Observabilidade
 
-### 19.1 Métricas
+Métricas: `scheduler_job_created_count, scheduler_job_completed_count, scheduler_job_failed_count, scheduler_job_retry_count, scheduler_dead_letter_count, scheduler_queue_size, scheduler_queue_latency_ms, scheduler_job_duration_ms, scheduler_schedule_drift_ms, scheduler_worker_heartbeat_age_ms`.
 
-```text
-scheduler_job_created_count
-scheduler_job_completed_count
-scheduler_job_failed_count
-scheduler_job_retry_count
-scheduler_dead_letter_count
-scheduler_queue_size
-scheduler_queue_latency_ms
-scheduler_job_duration_ms
-scheduler_schedule_drift_ms
-scheduler_worker_heartbeat_age_ms
-```
-
-### 19.2 Alertas
-
-Alertar quando:
-
-- Fila crescer acima do normal.
-- Job crítico falhar.
-- Dead letters aumentarem.
-- Schedule não executar.
-- Worker ficar sem heartbeat.
-- Drift de agenda ficar alto.
-- Retry entrar em loop.
+Alertar quando: fila crescer acima do normal, job crítico falhar, dead letters aumentarem, schedule não executar, worker ficar sem heartbeat, drift de agenda ficar alto, retry entrar em loop.
 
 ## 20. Segurança
 
-### 20.1 Proteções
+Proteções: Permission Guard para ações manuais, payload mascarado por padrão, idempotência, locks, rate limit para criação manual, auditoria, separação por fila e escopo, cancelamento controlado.
 
-- Permission Guard para ações manuais.
-- Payload mascarado por padrão.
-- Idempotência.
-- Locks.
-- Rate limit para criação manual.
-- Auditoria.
-- Separação por fila e escopo.
-- Cancelamento controlado.
-
-### 20.2 Jobs disparados por IA
-
-IA pode sugerir ou solicitar job.
-
-Mas jobs sensíveis devem exigir:
-
-- Permissão.
-- Confirmação.
-- BPO, quando houver processo de negócio.
-- Auditoria.
+**Jobs disparados por IA** — a IA pode sugerir ou solicitar job, mas jobs sensíveis exigem permissão, confirmação, BPO (quando houver processo de negócio) e auditoria.
 
 ## 21. Performance
-
-### 21.1 Metas iniciais
 
 | Fluxo | Meta |
 |---|---:|
@@ -800,11 +289,7 @@ Mas jobs sensíveis devem exigir:
 | Reprocessar job | até 300ms p95 |
 | Detectar schedule atrasado | até 60s |
 
-### 21.2 Retenção de histórico
-
-Histórico completo pode crescer muito.
-
-Retenção inicial sugerida:
+**Retenção de histórico:**
 
 | Tipo | Retenção |
 |---|---|
@@ -827,31 +312,21 @@ Retenção inicial sugerida:
 
 ## 23. Fora de escopo nesta versão
 
-Não será definido agora:
-
-- Temporal como engine principal.
-- Kubernetes CronJobs.
-- UI final de administração de filas.
-- Linguagem visual de workflows.
-- Scheduler distribuído multi-região.
-- SLA definitivo por fila.
-- Auto-scaling de workers.
+Temporal como engine principal, Kubernetes CronJobs, UI final de administração de filas, linguagem visual de workflows, scheduler distribuído multi-região, SLA definitivo por fila, auto-scaling de workers.
 
 ## 24. Critérios de aceite
 
-Este Spec será considerado implementado quando:
-
-- Jobs puderem ser criados e consultados.
-- Jobs recorrentes puderem ser definidos.
-- Jobs atrasados puderem ser agendados.
-- Falhas gerarem estado persistente.
-- Retentativas forem configuráveis.
-- Dead letter existir.
-- Reprocessamento manual exigir permissão.
-- Jobs sensíveis usarem idempotência.
-- Filas tiverem métricas básicas.
-- Scheduler publicar eventos.
-- Integration, File, Search e Reporting puderem usar Scheduler.
+- Jobs podem ser criados e consultados.
+- Jobs recorrentes podem ser definidos.
+- Jobs atrasados podem ser agendados.
+- Falhas geram estado persistente.
+- Retentativas são configuráveis.
+- Dead letter existe.
+- Reprocessamento manual exige permissão.
+- Jobs sensíveis usam idempotência.
+- Filas têm métricas básicas.
+- Scheduler publica eventos.
+- Integration, File, Search e Reporting podem usar Scheduler.
 
 ## 25. Próximos passos
 

@@ -1,8 +1,8 @@
 # Spec — File & Storage Service
 
-Versao: 0.1  
-Status: Proposta tecnica inicial  
-Data: 20/07/2026  
+Versao: 0.1
+Status: Proposta tecnica inicial
+Data: 20/07/2026
 Base arquitetural: ADR-008, ADR-009, ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md, Specs/platform-services/search.md, Specs/platform-services/integration.md
 
 ## 1. Objetivo
@@ -11,42 +11,16 @@ Definir o File & Storage Service do Lub System.
 
 Este Spec cobre duas responsabilidades conectadas:
 
-- File Service: metadados, vinculos, permissoes, lifecycle, versoes e auditoria de arquivos.
-- Storage Service: armazenamento fisico dos bytes em storage compativel com S3.
+- **File Service** — metadados, vinculos, permissoes, lifecycle, versoes e auditoria de arquivos.
+- **Storage Service** — armazenamento fisico dos bytes em storage compativel com S3.
 
-O servico deve suportar:
-
-- XML de NF-e.
-- DANFE.
-- Recibos.
-- Comprovantes.
-- Contratos.
-- Anexos de venda.
-- Anexos de clientes, fornecedores e funcionarios.
-- Documentos de RH.
-- Imagens de produto.
-- Imagens de unidades.
-- Payloads brutos de integracao.
-- Relatorios gerados.
-- Arquivos importados.
-- Arquivos de retorno bancario.
+O servico deve suportar: XML de NF-e, DANFE, Recibos, Comprovantes, Contratos, Anexos de venda, Anexos de clientes/fornecedores/funcionarios, Documentos de RH, Imagens de produto, Imagens de unidades, Payloads brutos de integracao, Relatorios gerados, Arquivos importados, Arquivos de retorno bancario.
 
 ## 2. Problema
 
 Arquivos em ERP costumam ser tratados como anexos soltos.
 
-Isso gera:
-
-- Arquivo sem dono claro.
-- Link quebrado.
-- Duplicidade de arquivos.
-- Falta de permissao.
-- Falta de auditoria de download.
-- Dificuldade para buscar anexos.
-- XML e PDF espalhados em pastas.
-- Payload bruto de integracao exposto indevidamente.
-- Imagens de produto sem padrao.
-- Impossibilidade de versionar contrato ou documento.
+Isso gera: arquivo sem dono claro, link quebrado, duplicidade de arquivos, falta de permissao, falta de auditoria de download, dificuldade para buscar anexos, XML e PDF espalhados em pastas, payload bruto de integracao exposto indevidamente, imagens de produto sem padrao, impossibilidade de versionar contrato ou documento.
 
 O Premium Lub precisa de uma camada central para arquivos, sem misturar regra de negocio com armazenamento fisico.
 
@@ -82,34 +56,11 @@ Contrato: S3 compatible
 
 ### 4.1 Banco guarda metadados, storage guarda bytes
 
-PostgreSQL nao deve armazenar arquivos grandes diretamente.
-
-Ele deve armazenar:
-
-- Metadados.
-- Vinculos.
-- Permissoes.
-- Hash.
-- Status.
-- Versoes.
-- Referencia do objeto.
+PostgreSQL nao deve armazenar arquivos grandes diretamente. Ele deve armazenar: Metadados, Vinculos, Permissoes, Hash, Status, Versoes, Referencia do objeto.
 
 ### 4.2 Arquivo sempre tem dono ou vinculo
 
-Todo arquivo deve estar ligado a:
-
-- Documento.
-- Resource.
-- Transaction.
-- Evento.
-- Usuario.
-- Produto.
-- Unidade.
-- Integracao.
-- Relatorio.
-- Processo.
-
-Arquivo sem vinculo deve ser temporario e expirar.
+Todo arquivo deve estar ligado a: Documento, Resource, Transaction, Evento, Usuario, Produto, Unidade, Integracao, Relatorio, Processo. Arquivo sem vinculo deve ser temporario e expirar.
 
 ### 4.3 Permissao antes de download
 
@@ -117,76 +68,33 @@ Download, preview, compartilhamento e exportacao devem passar por Permission Gua
 
 ### 4.4 URL assinada, nao publica por padrao
 
-Arquivos internos nao devem ser publicos por padrao.
-
-Acesso deve usar URL assinada com expiracao ou stream controlado pelo backend.
+Arquivos internos nao devem ser publicos por padrao. Acesso deve usar URL assinada com expiracao ou stream controlado pelo backend.
 
 ### 4.5 Arquivo sensivel exige auditoria
 
-Downloads de arquivos sensiveis devem ser auditados.
-
-Exemplos:
-
-- XML.
-- DANFE.
-- Comprovante financeiro.
-- Contrato.
-- Documento pessoal.
-- Holerite.
-- Payload bruto de integracao.
+Downloads de arquivos sensiveis devem ser auditados. Exemplos: XML, DANFE, Comprovante financeiro, Contrato, Documento pessoal, Holerite, Payload bruto de integracao.
 
 ### 4.6 Conteudo de arquivo nao e instrucao para IA
 
-Arquivos podem conter dados uteis, mas devem ser tratados como conteudo nao confiavel.
-
-Se forem usados em IA/RAG, passam por Permission Guard, Search Service e sanitizacao.
+Arquivos podem conter dados uteis, mas devem ser tratados como conteudo nao confiavel. Se forem usados em IA/RAG, passam por Permission Guard, Search Service e sanitizacao.
 
 ## 5. Conceitos principais
 
 ### 5.1 File
 
-Registro logico do arquivo.
-
-Contem:
-
-- Nome.
-- Tipo.
-- Tamanho.
-- Hash.
-- MIME type.
-- Sensibilidade.
-- Dono.
-- Status.
-- Storage key.
+Registro logico do arquivo. Contem: Nome, Tipo, Tamanho, Hash, MIME type, Sensibilidade, Dono, Status, Storage key.
 
 ### 5.2 File Attachment
 
-Vinculo entre arquivo e entidade.
-
-Exemplos:
-
-- Arquivo anexado a cliente.
-- XML ligado a NF-e.
-- Comprovante ligado a transacao.
-- Foto ligada a produto.
-- Contrato ligado a fornecedor.
+Vinculo entre arquivo e entidade. Exemplos: Arquivo anexado a cliente, XML ligado a NF-e, Comprovante ligado a transacao, Foto ligada a produto, Contrato ligado a fornecedor.
 
 ### 5.3 File Version
 
-Versao de um arquivo ou documento.
-
-Usado para:
-
-- Contratos.
-- Documentos internos.
-- Relatorios.
-- Arquivos substituidos.
+Versao de um arquivo ou documento. Usado para: Contratos, Documentos internos, Relatorios, Arquivos substituidos.
 
 ### 5.4 Storage Object
 
-Objeto fisico no storage.
-
-Exemplo:
+Objeto fisico no storage. Exemplo:
 
 ```text
 s3://premium-lub-prod/fiscal/nfe/2026/07/inv_123/xml.xml
@@ -194,9 +102,7 @@ s3://premium-lub-prod/fiscal/nfe/2026/07/inv_123/xml.xml
 
 ### 5.5 Temporary Upload
 
-Upload ainda nao vinculado a uma entidade definitiva.
-
-Deve expirar.
+Upload ainda nao vinculado a uma entidade definitiva. Deve expirar.
 
 ## 6. Tipos de arquivo
 
@@ -325,15 +231,7 @@ Usuario acessa arquivo
 
 ### 8.3 Preview
 
-Preview pode ser permitido para:
-
-- PDF.
-- Imagens.
-- XML formatado.
-- JSON formatado.
-- CSV resumido.
-
-Preview deve respeitar permissao igual ao download.
+Preview pode ser permitido para: PDF, Imagens, XML formatado, JSON formatado, CSV resumido. Preview deve respeitar permissao igual ao download.
 
 ## 9. Modelo de dados sugerido
 
@@ -452,14 +350,7 @@ premium-lub-prod-public-assets
 
 ### 10.3 Arquivos publicos
 
-Somente arquivos explicitamente publicos podem ter acesso publico.
-
-Exemplos:
-
-- Imagens publicas da loja virtual.
-- Assets da landing page.
-
-Arquivos operacionais devem ser privados.
+Somente arquivos explicitamente publicos podem ter acesso publico. Exemplos: Imagens publicas da loja virtual, Assets da landing page. Arquivos operacionais devem ser privados.
 
 ## 11. Permissoes
 
@@ -484,33 +375,15 @@ file.manage_retention
 
 ### 11.2 Controle por entidade
 
-Permissao de arquivo deve considerar:
+Permissao de arquivo deve considerar: Permissao no arquivo, Permissao na entidade dona, Sensibilidade, Categoria, Unidade, Departamento, Usuario solicitante.
 
-- Permissao no arquivo.
-- Permissao na entidade dona.
-- Sensibilidade.
-- Categoria.
-- Unidade.
-- Departamento.
-- Usuario solicitante.
-
-Exemplo:
-
-Um usuario que pode ver uma venda pode nao poder baixar o comprovante financeiro ligado a ela.
+Exemplo: um usuario que pode ver uma venda pode nao poder baixar o comprovante financeiro ligado a ela.
 
 ## 12. Auditoria
 
 ### 12.1 Auditar
 
-- Upload.
-- Download sensivel.
-- Preview sensivel.
-- Exclusao.
-- Restauracao.
-- Mudanca de sensibilidade.
-- Alteracao de vinculo.
-- Acesso a payload bruto.
-- Geracao de URL assinada.
+Upload, Download sensivel, Preview sensivel, Exclusao, Restauracao, Mudanca de sensibilidade, Alteracao de vinculo, Acesso a payload bruto, Geracao de URL assinada.
 
 ### 12.2 Campos
 
@@ -566,73 +439,31 @@ Arquivo fiscal nao deve ser apagado fisicamente sem politica de retencao e permi
 
 ### 14.1 Jobs
 
-Jobs possiveis:
-
-- Gerar thumbnail.
-- Extrair texto de PDF.
-- Parsear XML.
-- Validar JSON.
-- Calcular hash.
-- Escanear malware, quando ferramenta estiver disponivel.
-- Indexar metadados.
-- Indexar conteudo autorizado.
-- Gerar embedding quando aplicavel.
+Jobs possiveis: Gerar thumbnail, Extrair texto de PDF, Parsear XML, Validar JSON, Calcular hash, Escanear malware (quando ferramenta estiver disponivel), Indexar metadados, Indexar conteudo autorizado, Gerar embedding quando aplicavel.
 
 ### 14.2 Saidas
 
-Processamento pode gerar:
-
-- Metadados.
-- Preview.
-- Texto extraido.
-- Search document.
-- Embedding.
-- Alerta.
-- Erro.
+Processamento pode gerar: Metadados, Preview, Texto extraido, Search document, Embedding, Alerta, Erro.
 
 ## 15. Integracao com Search Service
 
 ### 15.1 Indexar metadados
 
-Search Service deve indexar:
-
-- Nome.
-- Categoria.
-- Entidade vinculada.
-- Resumo.
-- Tipo.
-- Data.
-- Unidade.
+Search Service deve indexar: Nome, Categoria, Entidade vinculada, Resumo, Tipo, Data, Unidade.
 
 ### 15.2 Indexar conteudo
 
-Conteudo deve ser indexado apenas se:
-
-- Tipo for permitido.
-- Permissao permitir.
-- Sensibilidade permitir.
-- Politica de retencao permitir.
+Conteudo deve ser indexado apenas se: Tipo for permitido, Permissao permitir, Sensibilidade permitir, Politica de retencao permitir.
 
 ### 15.3 Busca e IA
 
-Para IA/RAG:
-
-- Search recupera arquivo permitido.
-- File Service fornece conteudo permitido ou resumo.
-- Prompt Builder recebe apenas dados autorizados.
+Para IA/RAG: Search recupera arquivo permitido; File Service fornece conteudo permitido ou resumo; Prompt Builder recebe apenas dados autorizados.
 
 ## 16. Integracao com Integration Service
 
 ### 16.1 Payload bruto
 
-Payloads brutos de integracao devem ser salvos como arquivos sensiveis.
-
-Exemplos:
-
-- Resposta da SEFAZ.
-- Webhook bancario.
-- Payload de marketplace.
-- Retorno de provedor fiscal.
+Payloads brutos de integracao devem ser salvos como arquivos sensiveis. Exemplos: Resposta da SEFAZ, Webhook bancario, Payload de marketplace, Retorno de provedor fiscal.
 
 ### 16.2 Referencia
 
@@ -640,52 +471,29 @@ Integration Service deve guardar `payload_ref` ou `response_ref`, nao payload gr
 
 ## 17. Integracao com Fiscal Engine
 
-Fiscal Engine usa File Service para:
-
-- Guardar XML.
-- Guardar DANFE.
-- Guardar eventos fiscais.
-- Guardar carta de correcao.
-- Baixar documento fiscal.
-- Anexar comprovantes.
+Fiscal Engine usa File Service para: Guardar XML, Guardar DANFE, Guardar eventos fiscais, Guardar carta de correcao, Baixar documento fiscal, Anexar comprovantes.
 
 ## 18. Integracao com dominios
 
 ### 18.1 Comercial
 
-- Orcamentos PDF.
-- Contratos.
-- Anexos de venda.
-- Comprovantes enviados pelo cliente.
+Orcamentos PDF, Contratos, Anexos de venda, Comprovantes enviados pelo cliente.
 
 ### 18.2 Financeiro
 
-- Comprovantes.
-- Boletos.
-- Retornos.
-- Remessas.
-- Extratos.
+Comprovantes, Boletos, Retornos, Remessas, Extratos.
 
 ### 18.3 Estoque
 
-- Fotos de produto.
-- Comprovantes de inventario.
-- Evidencias de avaria.
-- Documentos de lote.
+Fotos de produto, Comprovantes de inventario, Evidencias de avaria, Documentos de lote.
 
 ### 18.4 RH
 
-- Documentos pessoais.
-- Contratos.
-- Holerites.
-- eSocial.
-- Atestados.
+Documentos pessoais, Contratos, Holerites, eSocial, Atestados.
 
 ### 18.5 Suporte
 
-- Prints.
-- Logs anexados.
-- Evidencias de erro.
+Prints, Logs anexados, Evidencias de erro.
 
 ## 19. APIs conceituais
 
@@ -792,39 +600,17 @@ file_deleted_count
 
 ### 21.2 Alertas
 
-Alertar quando:
-
-- Upload falhar muitas vezes.
-- Storage indisponivel.
-- Bucket sem acesso.
-- Crescimento anormal de storage.
-- Muitos arquivos em quarentena.
-- URL assinada falhar.
-- Arquivo fiscal esperado nao for gerado.
+Alertar quando: Upload falhar muitas vezes, Storage indisponivel, Bucket sem acesso, Crescimento anormal de storage, Muitos arquivos em quarentena, URL assinada falhar, Arquivo fiscal esperado nao for gerado.
 
 ## 22. Retencao e exclusao
 
 ### 22.1 Retencao
 
-Politicas de retencao devem considerar:
-
-- Categoria.
-- Tipo documental.
-- Exigencia legal.
-- Empresa.
-- Sensibilidade.
-- Status do processo.
+Politicas de retencao devem considerar: Categoria, Tipo documental, Exigencia legal, Empresa, Sensibilidade, Status do processo.
 
 ### 22.2 Soft delete
 
-Exclusao deve ser logica por padrao.
-
-Exclusao fisica deve exigir:
-
-- Permissao especifica.
-- Politica de retencao permitindo.
-- Auditoria.
-- Processo administrativo.
+Exclusao deve ser logica por padrao. Exclusao fisica deve exigir: Permissao especifica, Politica de retencao permitindo, Auditoria, Processo administrativo.
 
 ### 22.3 Arquivos temporarios
 
@@ -834,22 +620,11 @@ Uploads temporarios devem expirar automaticamente.
 
 ### 23.1 Protecoes
 
-- URL assinada com expiracao.
-- Bucket privado.
-- Criptografia em repouso.
-- Criptografia em transito.
-- Hash SHA-256.
-- Validacao de MIME type.
-- Limite de tamanho.
-- Bloqueio de extensoes perigosas.
-- Auditoria de downloads sensiveis.
-- Mascara de payload bruto.
+URL assinada com expiracao, Bucket privado, Criptografia em repouso, Criptografia em transito, Hash SHA-256, Validacao de MIME type, Limite de tamanho, Bloqueio de extensoes perigosas, Auditoria de downloads sensiveis, Mascara de payload bruto.
 
 ### 23.2 Antivirus/malware
 
-Na fase inicial, pode ser manual ou integrado posteriormente.
-
-Arquitetura deve prever estado `quarantined`.
+Na fase inicial, pode ser manual ou integrado posteriormente. Arquitetura deve prever estado `quarantined`.
 
 ## 24. Performance
 
@@ -891,14 +666,7 @@ file_generate_signed_url
 
 ### 25.2 Restrições
 
-IA nao deve receber arquivo bruto sensivel sem necessidade.
-
-Preferir:
-
-- Resumo autorizado.
-- Trechos relevantes.
-- Facts estruturados.
-- Metadados.
+IA nao deve receber arquivo bruto sensivel sem necessidade. Preferir: Resumo autorizado, Trechos relevantes, Facts estruturados, Metadados.
 
 ### 25.3 Acoes sensiveis
 
@@ -916,33 +684,13 @@ Gerar link de download, baixar payload bruto ou acessar documento pessoal exige 
 | Payload bruto exposto | Categoria sensivel e permissao especifica |
 | Excluir arquivo fiscal indevidamente | Retencao, soft delete e auditoria |
 
-## 27. Fora de escopo nesta versao
+## 27. Fora de escopo nesta versão
 
-Nao sera definido agora:
-
-- Provedor final entre Cloudflare R2 e AWS S3.
-- Antivirus definitivo.
-- OCR completo.
-- CDN publica detalhada.
-- Assinatura digital.
-- DLP avancado.
-- Retencao legal completa por tipo fiscal/RH.
+Nao sera definido agora: Provedor final entre Cloudflare R2 e AWS S3, Antivirus definitivo, OCR completo, CDN publica detalhada, Assinatura digital, DLP avancado, Retencao legal completa por tipo fiscal/RH.
 
 ## 28. Criterios de aceite
 
-Este Spec sera considerado implementado quando:
-
-- Arquivos forem armazenados em storage S3 compatible.
-- Metadados ficarem no PostgreSQL.
-- Upload usar URL assinada ou fluxo controlado.
-- Download validar permissao antes de gerar acesso.
-- Arquivos tiverem categoria, sensibilidade e dono/vinculo.
-- XML, DANFE, recibos e comprovantes forem anexaveis.
-- Payload bruto de integracao for armazenado com protecao.
-- Search Service puder indexar metadados.
-- IA receber apenas conteudo autorizado.
-- Downloads sensiveis forem auditados.
-- Arquivos temporarios expirarem.
+Este Spec sera considerado implementado quando: Arquivos forem armazenados em storage S3 compatible; Metadados ficarem no PostgreSQL; Upload usar URL assinada ou fluxo controlado; Download validar permissao antes de gerar acesso; Arquivos tiverem categoria, sensibilidade e dono/vinculo; XML, DANFE, recibos e comprovantes forem anexaveis; Payload bruto de integracao for armazenado com protecao; Search Service puder indexar metadados; IA receber apenas conteudo autorizado; Downloads sensiveis forem auditados; Arquivos temporarios expirarem.
 
 ## 29. Proximos passos
 

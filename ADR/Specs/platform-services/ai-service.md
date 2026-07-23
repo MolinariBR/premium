@@ -1,38 +1,21 @@
 # Spec — AI Service
 
-Versao: 0.1  
-Status: Proposta tecnica inicial  
-Data: 20/07/2026  
+Versao: 0.1
+Status: Proposta tecnica inicial
+Data: 20/07/2026
 Base arquitetural: ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md, Specs/platform-services/search.md
 
 ## 1. Objetivo
 
-Definir o AI Service do Lub System.
+Definir o AI Service do Lub System. O AI Service e um Platform Service transversal responsavel por oferecer inteligencia contextual para usuarios, telas, dashboards, processos, documentos e ferramentas internas.
 
-O AI Service e um Platform Service transversal responsavel por oferecer inteligencia contextual para usuarios, telas, dashboards, processos, documentos e ferramentas internas.
-
-Ele deve permitir:
-
-- Chat Lub AI.
-- Copiloto contextual por tela.
-- Copiloto de Analytics.
-- Explicacao de indicadores.
-- Comparacao de cenarios.
-- Previsoes assistidas.
-- Recomendacoes de acao.
-- Relatorios assistidos.
-- Uso seguro de MCP tools.
-- RAG com pgvector.
-- Auditoria de uso da IA.
+Ele deve permitir: Chat Lub AI, Copiloto contextual por tela, Copiloto de Analytics, Explicacao de indicadores, Comparacao de cenarios, Previsoes assistidas, Recomendacoes de acao, Relatorios assistidos, Uso seguro de MCP tools, RAG com pgvector, Auditoria de uso da IA.
 
 ## 2. Problema
 
 IA em ERP nao pode ser apenas um chat generico.
 
-Se a IA nao tiver contexto estruturado, ela responde de forma vaga.  
-Se tiver contexto demais, pode poluir a experiencia ou vazar dados.  
-Se puder usar ferramentas sem controle, vira risco operacional.  
-Se nao registrar auditoria, nao serve para ambiente empresarial.
+Se a IA nao tiver contexto estruturado, ela responde de forma vaga. Se tiver contexto demais, pode poluir a experiencia ou vazar dados. Se puder usar ferramentas sem controle, vira risco operacional. Se nao registrar auditoria, nao serve para ambiente empresarial.
 
 O Premium Lub precisa de uma IA que funcione como camada de inteligencia operacional, respeitando permissao, escopo, rastreabilidade e UX de cada aplicacao.
 
@@ -54,62 +37,29 @@ Audit Trail
 Provider Adapter
 ```
 
-A LLM nao sera fonte de verdade.
-
-Ela deve consumir contexto autorizado, chamar ferramentas autorizadas e produzir respostas explicaveis dentro da experiencia definida pela aplicacao.
+A LLM nao sera fonte de verdade. Ela deve consumir contexto autorizado, chamar ferramentas autorizadas e produzir respostas explicaveis dentro da experiencia definida pela aplicacao.
 
 ## 4. Principios
 
 ### 4.1 IA nao substitui regras de negocio
 
-Regras comerciais, fiscais, financeiras e operacionais continuam nos dominios, no BRE, no BPO e nos Platform Services.
-
-A IA pode explicar, sugerir e simular. Ela nao deve alterar estado operacional sem ferramenta autorizada e trilha de auditoria.
+Regras comerciais, fiscais, financeiras e operacionais continuam nos dominios, no BRE, no BPO e nos Platform Services. A IA pode explicar, sugerir e simular. Ela nao deve alterar estado operacional sem ferramenta autorizada e trilha de auditoria.
 
 ### 4.2 IA sempre recebe contexto estruturado
 
-Toda interacao deve montar contexto a partir de:
-
-- Usuario.
-- Permissoes.
-- Unidade.
-- Empresa.
-- Tela atual.
-- Modulo atual.
-- Entidade selecionada.
-- Periodo.
-- Filtros ativos.
-- Read models.
-- Search Service.
-- Historico de conversa, quando aplicavel.
+Toda interacao deve montar contexto a partir de: Usuario, Permissoes, Unidade, Empresa, Tela atual, Modulo atual, Entidade selecionada, Periodo, Filtros ativos, Read models, Search Service, Historico de conversa (quando aplicavel).
 
 ### 4.3 Dados proibidos nao entram no prompt
 
-Nao basta pedir para a LLM ignorar dados proibidos.
-
-O AI Service deve impedir que dados nao autorizados entrem no contexto enviado ao modelo.
+Nao basta pedir para a LLM ignorar dados proibidos. O AI Service deve impedir que dados nao autorizados entrem no contexto enviado ao modelo.
 
 ### 4.4 Ferramentas precisam de contrato
 
-Toda tool usada pela IA deve declarar:
-
-- Nome.
-- Descricao.
-- Entrada.
-- Saida.
-- Permissao exigida.
-- Escopo.
-- Risco.
-- Se le dados.
-- Se escreve dados.
-- Se exige aprovacao.
-- Se exige auditoria.
+Toda tool usada pela IA deve declarar: Nome, Descricao, Entrada, Saida, Permissao exigida, Escopo, Risco, Se le dados, Se escreve dados, Se exige aprovacao, Se exige auditoria.
 
 ### 4.5 UX pertence a aplicacao
 
-A IA pode retornar texto, fatos, sugestoes, acoes e dados estruturados.
-
-Mas a aplicacao decide como renderizar.
+A IA pode retornar texto, fatos, sugestoes, acoes e dados estruturados. Mas a aplicacao decide como renderizar.
 
 Regra importante:
 
@@ -117,14 +67,7 @@ Regra importante:
 O chat do Analytics nao deve renderizar OpenUI livre.
 ```
 
-No Analytics, a IA deve atualizar estado controlado da tela, como:
-
-- Dados previstos no grafico.
-- Destaques visuais.
-- Insights laterais.
-- Explicacao textual.
-- Recomendacoes.
-- Simulacoes aplicadas.
+No Analytics, a IA deve atualizar estado controlado da tela, como: Dados previstos no grafico, Destaques visuais, Insights laterais, Explicacao textual, Recomendacoes, Simulacoes aplicadas.
 
 Nao deve inserir componentes arbitrarios dentro do chat.
 
@@ -136,192 +79,65 @@ Consultas sensiveis, tools, simulacoes, relatorios e acoes devem ser auditados.
 
 ### 5.1 AI Gateway
 
-Ponto de entrada unico para chamadas de IA.
-
-Responsavel por:
-
-- Receber mensagens.
-- Identificar canal.
-- Validar usuario.
-- Aplicar rate limit.
-- Definir tipo de tarefa.
-- Encaminhar para o fluxo correto.
-- Padronizar resposta.
+Ponto de entrada unico para chamadas de IA. Responsavel por: Receber mensagens, Identificar canal, Validar usuario, Aplicar rate limit, Definir tipo de tarefa, Encaminhar para o fluxo correto, Padronizar resposta.
 
 ### 5.2 Context Manager
 
-Responsavel por construir o contexto da interacao.
-
-Contextos possiveis:
-
-- Empresa inteira.
-- Unidade.
-- Modulo.
-- Tela.
-- Dashboard.
-- Widget.
-- Documento.
-- Cliente.
-- Produto.
-- Venda.
-- Transacao.
-- Nota fiscal.
-- Funcionario.
+Responsavel por construir o contexto da interacao. Contextos possiveis: Empresa inteira, Unidade, Modulo, Tela, Dashboard, Widget, Documento, Cliente, Produto, Venda, Transacao, Nota fiscal, Funcionario.
 
 ### 5.3 Prompt Builder
 
-Responsavel por transformar contexto autorizado em prompt.
-
-Deve:
-
-- Inserir apenas dados permitidos.
-- Evitar contexto excessivo.
-- Priorizar facts estruturados.
-- Incluir objetivo da tarefa.
-- Incluir formato de resposta esperado.
-- Incluir restricoes de seguranca.
-- Incluir idioma padrao: portugues do Brasil.
+Responsavel por transformar contexto autorizado em prompt. Deve: Inserir apenas dados permitidos, Evitar contexto excessivo, Priorizar facts estruturados, Incluir objetivo da tarefa, Incluir formato de resposta esperado, Incluir restricoes de seguranca, Incluir idioma padrao (portugues do Brasil).
 
 ### 5.4 Retrieval Service
 
-Responsavel por recuperar informacoes relevantes.
-
-Fontes:
-
-- Search Service.
-- Read Models.
-- Projections.
-- Documentos indexados.
-- pgvector.
-- Historico autorizado.
-- Dados de contexto da tela.
+Responsavel por recuperar informacoes relevantes. Fontes: Search Service, Read Models, Projections, Documentos indexados, pgvector, Historico autorizado, Dados de contexto da tela.
 
 ### 5.5 Tool Router
 
-Responsavel por escolher e executar tools.
-
-Pode acionar:
-
-- MCP tools.
-- APIs internas.
-- Platform Services.
-- Domain Engines.
-- BPO, para processos compostos.
+Responsavel por escolher e executar tools. Pode acionar: MCP tools, APIs internas, Platform Services, Domain Engines, BPO (para processos compostos).
 
 ### 5.6 Permission Guard
 
-Responsavel por validar acesso antes de:
-
-- Recuperar dados.
-- Executar tool.
-- Gerar relatorio.
-- Simular cenario sensivel.
-- Executar acao.
+Responsavel por validar acesso antes de: Recuperar dados, Executar tool, Gerar relatorio, Simular cenario sensivel, Executar acao.
 
 ### 5.7 Conversation Store
 
-Responsavel por armazenar conversas, quando necessario.
-
-Deve armazenar:
-
-- Mensagens.
-- Contexto resumido.
-- Escopo.
-- Usuario.
-- Canal.
-- Ferramentas usadas.
-- Fontes.
-- Decisoes.
-- Custos aproximados.
+Responsavel por armazenar conversas, quando necessario. Deve armazenar: Mensagens, Contexto resumido, Escopo, Usuario, Canal, Ferramentas usadas, Fontes, Decisoes, Custos aproximados.
 
 Nao deve armazenar dados sensiveis completos quando um resumo seguro for suficiente.
 
 ### 5.8 Recommendation Service
 
-Responsavel por transformar analises em recomendacoes acionaveis.
-
-Exemplos:
-
-- "Repor produto X na unidade Y."
-- "Revisar margem do fornecedor Z."
-- "Priorizar cobranca de transacoes vencidas."
-- "Oferecer produto complementar no PDV."
-- "Abrir aprovacao para desconto acima do limite."
+Responsavel por transformar analises em recomendacoes acionaveis. Exemplos: "Repor produto X na unidade Y.", "Revisar margem do fornecedor Z.", "Priorizar cobranca de transacoes vencidas.", "Oferecer produto complementar no PDV.", "Abrir aprovacao para desconto acima do limite."
 
 ### 5.9 Simulation Service
 
-Responsavel por simular cenarios sem alterar dados reais.
-
-Exemplos:
-
-- Transferir estoque entre unidades.
-- Alterar preco.
-- Aplicar desconto.
-- Mudar campanha.
-- Ajustar meta.
-- Projetar ruptura.
-- Projetar recompra.
+Responsavel por simular cenarios sem alterar dados reais. Exemplos: Transferir estoque entre unidades, Alterar preco, Aplicar desconto, Mudar campanha, Ajustar meta, Projetar ruptura, Projetar recompra.
 
 ### 5.10 Provider Adapter
 
-Camada que isola provedores de LLM.
-
-O sistema nao deve ficar preso a um unico provedor.
+Camada que isola provedores de LLM. O sistema nao deve ficar preso a um unico provedor.
 
 ## 6. Tipos de experiencia
 
 ### 6.1 Chat Lub AI
 
-Experiencia mais aberta.
-
-Pode:
-
-- Responder perguntas gerais do ERP.
-- Ajudar em navegacao.
-- Buscar documentos.
-- Explicar processos.
-- Acionar tools permitidas.
-- Gerar relatorios.
+Experiencia mais aberta. Pode: Responder perguntas gerais do ERP, Ajudar em navegacao, Buscar documentos, Explicar processos, Acionar tools permitidas, Gerar relatorios.
 
 ### 6.2 Copiloto contextual
 
-Experiencia lateral ou embutida em telas especificas.
-
-Deve saber automaticamente:
-
-- Tela atual.
-- Filtros.
-- Registro selecionado.
-- Modulo.
-- Unidade.
-- Periodo.
+Experiencia lateral ou embutida em telas especificas. Deve saber automaticamente: Tela atual, Filtros, Registro selecionado, Modulo, Unidade, Periodo.
 
 ### 6.3 Copiloto de Analytics
 
-Experiencia especializada em indicadores, graficos e cenarios.
-
-Deve permitir:
-
-- Analisar.
-- Explicar.
-- Comparar.
-- Prever.
-- Simular.
-- Sugerir acoes.
+Experiencia especializada em indicadores, graficos e cenarios. Deve permitir: Analisar, Explicar, Comparar, Prever, Simular, Sugerir acoes.
 
 Ele deve alterar dados de visualizacao de forma controlada, nao criar UI arbitraria.
 
 ### 6.4 IA em processos
 
-IA pode apoiar processos do BPO.
-
-Exemplos:
-
-- Classificar prioridade.
-- Sugerir aprovador.
-- Resumir documento.
-- Detectar anomalia.
-- Sugerir regra.
+IA pode apoiar processos do BPO. Exemplos: Classificar prioridade, Sugerir aprovador, Resumir documento, Detectar anomalia, Sugerir regra.
 
 Mas a execucao final continua sob BPO, BRE, Permission Service e auditoria.
 
@@ -574,39 +390,15 @@ owner_service
 
 ### 10.3 Tools de escrita
 
-Tools que alteram estado devem ser tratadas como risco maior.
+Tools que alteram estado devem ser tratadas como risco maior. Exemplos: Aplicar desconto, Baixar transacao, Cancelar nota, Enviar mensagem, Criar tarefa, Abrir aprovacao, Alterar preco.
 
-Exemplos:
-
-- Aplicar desconto.
-- Baixar transacao.
-- Cancelar nota.
-- Enviar mensagem.
-- Criar tarefa.
-- Abrir aprovacao.
-- Alterar preco.
-
-Essas tools devem passar por:
-
-- Permission Guard.
-- Validacao de entrada.
-- BPO, quando houver processo composto.
-- Auditoria.
-- Idempotencia.
+Essas tools devem passar por: Permission Guard, Validacao de entrada, BPO (quando houver processo composto), Auditoria, Idempotencia.
 
 ## 11. MCP
 
 ### 11.1 Papel do MCP
 
-MCP e a camada de exposicao de ferramentas para a IA.
-
-Ele nao deve substituir:
-
-- APIs oficiais.
-- Permission Service.
-- Search Service.
-- Audit Service.
-- BPO.
+MCP e a camada de exposicao de ferramentas para a IA. Ele nao deve substituir: APIs oficiais, Permission Service, Search Service, Audit Service, BPO.
 
 ### 11.2 Regra de acesso
 
@@ -622,20 +414,9 @@ MCP Tool -> Banco direto sem permissao
 
 ### 11.3 Separacao por experiencia
 
-O mesmo backend de IA pode atender experiencias diferentes:
+O mesmo backend de IA pode atender experiencias diferentes: Chat Lub AI, Copiloto Analytics, Copiloto Vendas, Copiloto Fiscal.
 
-- Chat Lub AI.
-- Copiloto Analytics.
-- Copiloto Vendas.
-- Copiloto Fiscal.
-
-Mas cada experiencia deve ter:
-
-- Escopo proprio.
-- Tools permitidas.
-- Formato de resposta.
-- Limite de risco.
-- Politica de auditoria.
+Mas cada experiencia deve ter: Escopo proprio, Tools permitidas, Formato de resposta, Limite de risco, Politica de auditoria.
 
 ## 12. Prompt Builder
 
@@ -656,13 +437,7 @@ User message
 
 ### 12.2 Evitar respostas genericas
 
-O Prompt Builder deve obrigar a resposta a usar:
-
-- Modulo atual.
-- Pergunta real do usuario.
-- Dados recuperados.
-- Indicador ou entidade selecionada.
-- Recomendacao concreta quando houver base.
+O Prompt Builder deve obrigar a resposta a usar: Modulo atual, Pergunta real do usuario, Dados recuperados, Indicador ou entidade selecionada, Recomendacao concreta quando houver base.
 
 Resposta ruim:
 
@@ -690,26 +465,13 @@ A ruptura projetada do Filtro Diesel caiu de 4 para 2 dias porque a unidade Matr
 
 ### 13.2 O que nao guardar sem criterio
 
-- Senhas.
-- Tokens.
-- Dados bancarios completos.
-- Dados pessoais desnecessarios.
-- XML fiscal completo no prompt.
-- Conversas sensiveis sem retencao definida.
+Senhas, Tokens, Dados bancarios completos, Dados pessoais desnecessarios, XML fiscal completo no prompt, Conversas sensiveis sem retencao definida.
 
 ## 14. Auditoria e custos
 
 ### 14.1 O que auditar
 
-- Perguntas com dados sensiveis.
-- Uso de tools.
-- Simulacoes.
-- Relatorios.
-- Exportacoes.
-- Acoes bloqueadas.
-- Acoes executadas.
-- Erros do provider.
-- Mudancas de configuracao de IA.
+Perguntas com dados sensiveis, Uso de tools, Simulacoes, Relatorios, Exportacoes, Acoes bloqueadas, Acoes executadas, Erros do provider, Mudancas de configuracao de IA.
 
 ### 14.2 Campos de auditoria
 
@@ -737,23 +499,13 @@ metadata
 
 ### 14.3 Controle de custo
 
-O AI Service deve permitir:
-
-- Limite por usuario.
-- Limite por modulo.
-- Limite por tipo de tarefa.
-- Cache de contexto.
-- Resumo de conversa.
-- Uso de modelo menor para tarefas simples.
-- Bloqueio de operacoes caras sem aprovacao.
+O AI Service deve permitir: Limite por usuario, Limite por modulo, Limite por tipo de tarefa, Cache de contexto, Resumo de conversa, Uso de modelo menor para tarefas simples, Bloqueio de operacoes caras sem aprovacao.
 
 ## 15. Provider Adapter
 
 ### 15.1 Objetivo
 
-Isolar a aplicacao do provedor de LLM.
-
-O contrato interno deve permitir trocar ou combinar provedores.
+Isolar a aplicacao do provedor de LLM. O contrato interno deve permitir trocar ou combinar provedores.
 
 ### 15.2 Capacidades necessarias
 
@@ -771,38 +523,15 @@ O contrato interno deve permitir trocar ou combinar provedores.
 
 ### 16.1 Estados visuais
 
-Toda experiencia de IA deve prever:
-
-- Idle.
-- Pensando.
-- Buscando contexto.
-- Usando ferramenta.
-- Simulando.
-- Respondendo.
-- Bloqueado por permissao.
-- Erro.
+Toda experiencia de IA deve prever: Idle, Pensando, Buscando contexto, Usando ferramenta, Simulando, Respondendo, Bloqueado por permissao, Erro.
 
 ### 16.2 Copiloto Analytics
 
-O Copiloto Analytics deve ter:
-
-- Modo painel.
-- Modo chat.
-- Contexto automatico por widget.
-- Acoes rapidas: analisar, explicar, comparar, prever.
-- Resposta humana e especifica por modulo.
-- Atualizacao visual controlada do grafico.
-- Historico curto da conversa.
+O Copiloto Analytics deve ter: Modo painel, Modo chat, Contexto automatico por widget, Acoes rapidas (analisar, explicar, comparar, prever), Resposta humana e especifica por modulo, Atualizacao visual controlada do grafico, Historico curto da conversa.
 
 ### 16.3 Evitar poluicao visual
 
-Nao exibir detalhes tecnicos permanentes como:
-
-- Nome interno da tool.
-- Lista de MCPs.
-- Prompt bruto.
-- Escopo tecnico completo.
-- IDs internos desnecessarios.
+Nao exibir detalhes tecnicos permanentes como: Nome interno da tool, Lista de MCPs, Prompt bruto, Escopo tecnico completo, IDs internos desnecessarios.
 
 Essas informacoes podem existir em modo debug/admin, nao na UX principal.
 
@@ -822,9 +551,7 @@ Essas informacoes podem existir em modo debug/admin, nao na UX principal.
 
 ### 17.2 Conteudo nao confiavel
 
-Dados vindos de documentos, clientes, fornecedores, notas e mensagens devem ser tratados como conteudo nao confiavel.
-
-Eles podem informar fatos, mas nao podem sobrescrever instrucoes do sistema.
+Dados vindos de documentos, clientes, fornecedores, notas e mensagens devem ser tratados como conteudo nao confiavel. Eles podem informar fatos, mas nao podem sobrescrever instrucoes do sistema.
 
 ## 18. API conceitual
 
@@ -930,19 +657,7 @@ ai_hallucination_report_count
 
 ### 21.2 Logs
 
-Logs devem conter:
-
-- `request_id`
-- `correlation_id`
-- `conversation_id`
-- `message_id`
-- `user_id`
-- `module`
-- `tool_name`
-- `provider`
-- `model`
-- `latency_ms`
-- `audit_required`
+Logs devem conter: `request_id`, `correlation_id`, `conversation_id`, `message_id`, `user_id`, `module`, `tool_name`, `provider`, `model`, `latency_ms`, `audit_required`.
 
 ## 22. Performance
 
@@ -958,39 +673,15 @@ Logs devem conter:
 
 ### 22.2 Streaming
 
-Streaming deve ser usado quando melhorar percepcao de velocidade.
-
-Mas respostas com tool, simulacao ou acao sensivel podem precisar aguardar validacoes antes de exibir conclusao.
+Streaming deve ser usado quando melhorar percepcao de velocidade. Mas respostas com tool, simulacao ou acao sensivel podem precisar aguardar validacoes antes de exibir conclusao.
 
 ## 23. Criterios de aceite
 
-Este Spec sera considerado implementado quando:
-
-- Existir AI Gateway.
-- Context Manager montar contexto por tela/modulo/widget.
-- Prompt Builder receber apenas dados autorizados.
-- Retrieval Service usar Search Service.
-- MCP tools passarem pelo Permission Guard.
-- Tools declararem permissao, risco e auditoria.
-- Chat Lub AI e Copiloto Analytics puderem compartilhar backend sem compartilhar UX.
-- Copiloto Analytics atualizar graficos de forma controlada.
-- Conversas sensiveis gerarem auditoria.
-- Custos e tokens forem medidos.
-- Respostas bloqueadas por permissao forem claras.
-- Acoes sensiveis passarem pelo BPO ou Approval Engine.
+Este Spec sera considerado implementado quando: Existir AI Gateway; Context Manager montar contexto por tela/modulo/widget; Prompt Builder receber apenas dados autorizados; Retrieval Service usar Search Service; MCP tools passarem pelo Permission Guard; Tools declararem permissao, risco e auditoria; Chat Lub AI e Copiloto Analytics puderem compartilhar backend sem compartilhar UX; Copiloto Analytics atualizar graficos de forma controlada; Conversas sensiveis gerarem auditoria; Custos e tokens forem medidos; Respostas bloqueadas por permissao forem claras; Acoes sensiveis passarem pelo BPO ou Approval Engine.
 
 ## 24. Fora de escopo nesta versao
 
-Nao sera definido agora:
-
-- Provedor final unico de LLM.
-- Fine-tuning.
-- Agentes autonomos de longa duracao.
-- Execucao automatica sem confirmacao humana.
-- Renderizacao OpenUI livre no Analytics.
-- Voz.
-- Visao computacional.
-- Treinamento proprietario.
+Nao sera definido agora: Provedor final unico de LLM, Fine-tuning, Agentes autonomos de longa duracao, Execucao automatica sem confirmacao humana, Renderizacao OpenUI livre no Analytics, Voz, Visao computacional, Treinamento proprietario.
 
 ## 25. Proximos passos
 

@@ -1,60 +1,25 @@
 # Spec — Reporting & Print Service
 
-Versao: 0.1  
-Status: Proposta tecnica inicial  
-Data: 20/07/2026  
+Versão: 0.1
+Status: Proposta técnica inicial
+Data: 20/07/2026
 Base arquitetural: ADR-008, ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md, Specs/platform-services/files-storage.md, Specs/platform-services/search.md
 
 ## 1. Objetivo
 
-Definir o Reporting & Print Service do Lub System.
+Definir o Reporting & Print Service do Lub System: capacidade transversal responsável por gerar, exportar, armazenar, imprimir e auditar saídas formais do sistema.
 
-O servico e uma capacidade transversal responsavel por gerar, exportar, armazenar, imprimir e auditar saidas formais do sistema.
-
-Ele deve atender:
-
-- Relatorios operacionais.
-- Relatorios executivos.
-- PDFs de orcamento.
-- Recibos.
-- DANFE.
-- Espelhos de NF-e.
-- Extratos.
-- Comprovantes.
-- Listagens.
-- Etiquetas.
-- Romaneios.
-- Separacao de estoque.
-- Relatorios fiscais.
-- Relatorios financeiros.
-- Exportacoes CSV/XLSX.
-- Impressao local ou remota.
-- Relatorios assistidos por IA.
+Atende: relatórios operacionais e executivos, PDFs de orçamento, recibos, DANFE, espelhos de NF-e, extratos, comprovantes, listagens, etiquetas, romaneios, separação de estoque, relatórios fiscais e financeiros, exportações CSV/XLSX, impressão local ou remota e relatórios assistidos por IA.
 
 ## 2. Problema
 
-Sem um servico central de relatorios e impressao, cada modulo tende a gerar seus proprios PDFs, exports e layouts.
+Sem um serviço central de relatórios e impressão, cada módulo tende a gerar seus próprios PDFs, exports e layouts, causando: layout inconsistente, exportação sem permissão, PDF sem auditoria, DANFE e recibo espalhados, relatórios lentos travando tela, duplicidade de template, dificuldade para reemitir documento, arquivos gerados sem retenção, impressão sem rastreabilidade e IA gerando relatório sem fonte ou escopo.
 
-Isso causa:
+O Reporting & Print Service padroniza a camada de saída do ERP.
 
-- Layout inconsistente.
-- Exportacao sem permissao.
-- PDF sem auditoria.
-- DANFE e recibo espalhados.
-- Relatorios lentos travando tela.
-- Duplicidade de template.
-- Dificuldade para reemitir documento.
-- Arquivos gerados sem retencao.
-- Impressao sem rastreabilidade.
-- IA gerando relatorio sem fonte ou escopo.
+## 3. Decisão
 
-O Reporting & Print Service padroniza a camada de saida do ERP.
-
-## 3. Decisao
-
-O Lub System deve implementar Reporting & Print Service como Platform Service transversal.
-
-Fluxo conceitual:
+Implementar Reporting & Print Service como Platform Service transversal.
 
 ```text
 Aplicacao / Dominio / BPO / AI Service
@@ -74,177 +39,65 @@ Print Adapter imprime quando necessario
 Eventos, auditoria e metricas sao registrados
 ```
 
-## 4. Principios
+## 4. Princípios
 
-### 4.1 Relatorio nao deve consultar banco operacional bruto
+**4.1 Relatório não deve consultar banco operacional bruto** — relatórios consomem read models, projections, APIs internas, views otimizadas e dados estruturados de domínio, evitando joins pesados em tabelas transacionais durante uso da tela.
 
-Relatorios devem consumir:
+**4.2 Exportar é uma permissão sensível** — ver uma tela não significa poder exportar tudo; exportação tem permissão própria.
 
-- Read models.
-- Projections.
-- APIs internas.
-- Views otimizadas.
-- Dados estruturados de dominio.
+**4.3 Template é contrato** — templates têm versão, dono, parâmetros e escopo; um PDF gerado hoje deve poder ser reemitido ou auditado depois.
 
-Evitar joins pesados em tabelas transacionais durante uso da tela.
+**4.4 Geração pesada deve ser assíncrona** — relatórios grandes não devem travar a UI; devem gerar job e notificar quando pronto.
 
-### 4.2 Exportar e uma permissao sensivel
+**4.5 Arquivo gerado deve ser armazenado** — PDFs, XLSX, CSV e documentos formais são guardados via File Service quando houver valor operacional, fiscal, financeiro ou jurídico.
 
-Ver uma tela nao significa poder exportar tudo.
-
-Exportacao deve ter permissao propria.
-
-### 4.3 Template e contrato
-
-Templates devem ter versao, dono, parametros e escopo.
-
-Um PDF gerado hoje deve poder ser reemitido ou auditado depois.
-
-### 4.4 Geração pesada deve ser assíncrona
-
-Relatorios grandes nao devem travar a UI.
-
-Devem gerar job e notificar quando pronto.
-
-### 4.5 Arquivo gerado deve ser armazenado
-
-PDFs, XLSX, CSV e documentos formais devem ser guardados via File Service quando houver valor operacional, fiscal, financeiro ou juridico.
-
-### 4.6 Impressao deve ser rastreavel
-
-Quando o ERP acionar impressao, deve registrar:
-
-- Quem imprimiu.
-- O que imprimiu.
-- Quando.
-- Impressora.
-- Resultado.
-- Numero de copias.
+**4.6 Impressão deve ser rastreável** — registrar quem imprimiu, o quê, quando, em qual impressora, resultado e número de cópias.
 
 ## 5. Conceitos principais
 
-### 5.1 Report
+**Report** — definição lógica de relatório (ex.: vendas por vendedor, transações por vencimento, estoque por validade, produtos sem NCM, clientes sem compra, margem por categoria).
 
-Definicao logica de um relatorio.
+**Document Output** — saída formal ligada a um processo (orçamento PDF, recibo, DANFE, comprovante, romaneio, etiqueta).
 
-Exemplos:
+**Template** — modelo visual/estrutural usado para gerar saída em PDF, HTML (preview), CSV, XLSX, TXT ou ZPL/EPL (etiqueta).
 
-- Vendas por vendedor.
-- Transacoes por vencimento.
-- Estoque por validade.
-- Produtos sem NCM.
-- Clientes sem compra.
-- Margem por categoria.
+**Render Job** — job de geração usado para relatórios grandes, PDFs com muitas páginas, exportação pesada ou geração em lote.
 
-### 5.2 Document Output
+**Print Job** — job de impressão usado para etiqueta, recibo, romaneio, DANFE ou separação.
 
-Saida formal ligada a um processo.
+## 6. Tipos de saída
 
-Exemplos:
-
-- Orcamento PDF.
-- Recibo.
-- DANFE.
-- Comprovante.
-- Romaneio.
-- Etiqueta.
-
-### 5.3 Template
-
-Modelo visual ou estrutural usado para gerar saida.
-
-Pode gerar:
-
-- PDF.
-- HTML para preview.
-- CSV.
-- XLSX.
-- TXT.
-- ZPL/EPL para etiqueta.
-
-### 5.4 Render Job
-
-Job de geracao de relatorio ou documento.
-
-Usado para:
-
-- Relatorios grandes.
-- PDF com muitas paginas.
-- Exportacao pesada.
-- Geração de lote.
-
-### 5.5 Print Job
-
-Job de impressao.
-
-Usado para:
-
-- Etiqueta.
-- Recibo.
-- Romaneio.
-- DANFE.
-- Separacao.
-
-## 6. Tipos de saida
-
-### 6.1 Formatos
+**Formatos:**
 
 | Formato | Uso |
 |---|---|
-| PDF | Documentos formais, recibos, orcamentos, DANFE, relatorios |
+| PDF | Documentos formais, recibos, orçamentos, DANFE, relatórios |
 | HTML | Preview controlado |
-| CSV | Exportacao simples |
-| XLSX | Exportacao com multiplas abas e formatacao |
+| CSV | Exportação simples |
+| XLSX | Exportação com múltiplas abas e formatação |
 | JSON | Consumo por API ou IA |
-| TXT | CNAB/remessa/retorno ou layouts especificos |
+| TXT | CNAB/remessa/retorno ou layouts específicos |
 | ZPL/EPL | Etiquetas |
 
-### 6.2 Categorias
+**Categorias:**
 
 | Categoria | Exemplos | Sensibilidade |
 |---|---|---|
-| fiscal | DANFE, espelho de NF-e, relatorio de rejeicoes | Alta |
-| financeiro | extrato, conciliacao, transacoes, inadimplencia | Alta |
-| comercial | orcamento, pedido, recibo, pipeline | Media |
-| estoque | inventario, separacao, validade, etiquetas | Media |
-| rh | folha, eSocial, documentos de funcionario | Critica |
-| analytics | dashboard exportado, relatorio executivo | Variavel |
-| suporte | historico de chamado, evidencias | Variavel |
+| fiscal | DANFE, espelho de NF-e, relatório de rejeições | Alta |
+| financeiro | extrato, conciliação, transações, inadimplência | Alta |
+| comercial | orçamento, pedido, recibo, pipeline | Média |
+| estoque | inventário, separação, validade, etiquetas | Média |
+| rh | folha, eSocial, documentos de funcionário | Crítica |
+| analytics | dashboard exportado, relatório executivo | Variável |
+| suporte | histórico de chamado, evidências | Variável |
 
 ## 7. Templates
 
-### 7.1 Campos obrigatorios
+Campos obrigatórios: `id, code, name, category, output_format, version, status, owner_service, required_permissions, parameters_schema, layout_ref, created_at, updated_at`
 
-```text
-id
-code
-name
-category
-output_format
-version
-status
-owner_service
-required_permissions
-parameters_schema
-layout_ref
-created_at
-updated_at
-```
+**Versionamento** — templates são versionados; ao gerar um documento formal, guardar template usado, versão, parâmetros, dados de origem (ou hash do snapshot) e arquivo final.
 
-### 7.2 Versionamento
-
-Templates devem ser versionados.
-
-Quando um documento formal for gerado, guardar:
-
-- Template usado.
-- Versao do template.
-- Parametros.
-- Dados de origem ou hash do snapshot.
-- Arquivo final.
-
-### 7.3 Templates iniciais
-
+**Templates iniciais:**
 ```text
 sales.quote_pdf
 sales.receipt_pdf
@@ -262,62 +115,40 @@ analytics.dashboard_export_pdf
 
 ## 8. Entradas
 
-### 8.1 Request de relatorio
-
+**Request de relatório:**
 ```json
 {
   "template_code": "finance.transaction_report_xlsx",
   "output_format": "xlsx",
-  "scope": {
-    "company_id": "cmp_001",
-    "unit_id": "unit_matriz"
-  },
-  "parameters": {
-    "date_from": "2026-07-01",
-    "date_to": "2026-07-20",
-    "status": "pending"
-  },
-  "delivery": {
-    "mode": "file",
-    "notify_user": true
-  }
+  "scope": { "company_id": "cmp_001", "unit_id": "unit_matriz" },
+  "parameters": { "date_from": "2026-07-01", "date_to": "2026-07-20", "status": "pending" },
+  "delivery": { "mode": "file", "notify_user": true }
 }
 ```
 
-### 8.2 Request de documento
-
+**Request de documento:**
 ```json
 {
   "template_code": "sales.quote_pdf",
-  "resource": {
-    "type": "quote",
-    "id": "quote_123"
-  },
+  "resource": { "type": "quote", "id": "quote_123" },
   "output_format": "pdf",
-  "delivery": {
-    "mode": "download"
-  }
+  "delivery": { "mode": "download" }
 }
 ```
 
-### 8.3 Request de impressao
-
+**Request de impressão:**
 ```json
 {
   "template_code": "inventory.label_zpl",
-  "resource": {
-    "type": "product",
-    "id": "prd_0014"
-  },
+  "resource": { "type": "product", "id": "prd_0014" },
   "printer_id": "printer_stock_01",
   "copies": 2
 }
 ```
 
-## 9. Saidas
+## 9. Saídas
 
-### 9.1 Job aceito
-
+**Job aceito:**
 ```json
 {
   "job_id": "rpt_job_123",
@@ -326,8 +157,7 @@ analytics.dashboard_export_pdf
 }
 ```
 
-### 9.2 Arquivo gerado
-
+**Arquivo gerado:**
 ```json
 {
   "job_id": "rpt_job_123",
@@ -342,8 +172,7 @@ analytics.dashboard_export_pdf
 }
 ```
 
-### 9.3 Erro normalizado
-
+**Erro normalizado:**
 ```json
 {
   "status": "failed",
@@ -356,41 +185,13 @@ analytics.dashboard_export_pdf
 
 ## 10. Fontes de dados
 
-### 10.1 Fontes permitidas
+**Permitidas:** Read Models, Projections, APIs internas, Search Service, File Service, dados de domínio via contrato.
 
-Reporting Service pode consumir:
+**Evitadas:** query direta em tabelas transacionais brutas, query duplicada por template, montagem manual no frontend, dados sem escopo de permissão.
 
-- Read Models.
-- Projections.
-- APIs internas.
-- Search Service.
-- File Service.
-- Dados de dominio via contrato.
+**Snapshot** — para documentos formais (orçamento, recibo, DANFE, contrato, relatório financeiro fechado), guardar snapshot ou hash dos dados usados.
 
-### 10.2 Fontes evitadas
-
-Evitar:
-
-- Query direta em tabelas transacionais brutas.
-- Query duplicada por template.
-- Montagem manual no frontend.
-- Dados sem escopo de permissao.
-
-### 10.3 Snapshot
-
-Para documentos formais, guardar snapshot ou hash dos dados usados.
-
-Exemplos:
-
-- Orcamento.
-- Recibo.
-- DANFE.
-- Contrato.
-- Relatorio financeiro fechado.
-
-## 11. Permissoes
-
-### 11.1 Permissoes recomendadas
+## 11. Permissões
 
 ```text
 report.view
@@ -406,71 +207,25 @@ print.manage_printer
 print.reprint
 ```
 
-### 11.2 Permissao por formato
+CSV/XLSX geralmente são mais sensíveis que visualização em tela, por facilitarem cópia massiva — exportar exige permissão própria.
 
-CSV/XLSX geralmente sao mais sensiveis que visualizacao em tela, porque facilitam copia massiva.
-
-Exportar deve exigir permissao propria.
-
-### 11.3 Mascaramento
-
-Quando permitido, relatorios podem mascarar:
-
-- CPF/CNPJ.
-- Telefone.
-- E-mail.
-- Valor financeiro.
-- Dados bancarios.
-- Dados de RH.
+Quando permitido, relatórios podem mascarar: CPF/CNPJ, telefone, e-mail, valor financeiro, dados bancários, dados de RH.
 
 ## 12. APIs conceituais
 
-### 12.1 Gerar relatorio
-
 ```http
 POST /platform/reports/generate
-```
-
-### 12.2 Consultar job
-
-```http
 GET /platform/reports/jobs/{job_id}
-```
-
-### 12.3 Baixar resultado
-
-```http
 GET /platform/reports/jobs/{job_id}/download
-```
-
-### 12.4 Listar templates
-
-```http
 GET /platform/reports/templates
-```
-
-### 12.5 Preview
-
-```http
 POST /platform/reports/preview
-```
-
-### 12.6 Imprimir
-
-```http
 POST /platform/print/jobs
-```
-
-### 12.7 Reimprimir
-
-```http
 POST /platform/print/jobs/{job_id}/reprint
 ```
 
 ## 13. Modelo de dados sugerido
 
-### 13.1 Tabelas principais
-
+Tabelas principais:
 ```text
 platform.report_templates
 platform.report_template_versions
@@ -483,158 +238,37 @@ platform.print_jobs
 platform.print_attempts
 ```
 
-### 13.2 `platform.report_templates`
+`report_templates`: `id, code, name, category, owner_service, default_format, status, required_permission, created_at, updated_at`
 
-```text
-id
-code
-name
-category
-owner_service
-default_format
-status
-required_permission
-created_at
-updated_at
-```
+`report_template_versions`: `id, template_id, version, layout_ref, parameters_schema, engine, status, created_at, published_at`
 
-### 13.3 `platform.report_template_versions`
+`report_jobs`: `id, template_id, template_version_id, requested_by, company_id, unit_id, status, parameters, source_snapshot_hash, output_format, file_id, error_code, created_at, started_at, finished_at`
 
-```text
-id
-template_id
-version
-layout_ref
-parameters_schema
-engine
-status
-created_at
-published_at
-```
+`print_jobs`: `id, printer_id, template_id, resource_type, resource_id, requested_by, copies, status, file_id, error_code, created_at, finished_at`
 
-### 13.4 `platform.report_jobs`
+## 14. Impressão
 
-```text
-id
-template_id
-template_version_id
-requested_by
-company_id
-unit_id
-status
-parameters
-source_snapshot_hash
-output_format
-file_id
-error_code
-created_at
-started_at
-finished_at
-```
+**Impressoras** previstas: local por unidade, de etiqueta, fiscal (se aplicável), via navegador, via agente local futuro.
 
-### 13.5 `platform.print_jobs`
+**Print Adapter** isola a tecnologia de impressão: browser print, PDF download, agent local, fila de impressão, ZPL/EPL para etiqueta.
 
-```text
-id
-printer_id
-template_id
-resource_type
-resource_id
-requested_by
-copies
-status
-file_id
-error_code
-created_at
-finished_at
-```
+**Reimpressão** deve registrar auditoria; em documentos fiscais, não deve alterar lifecycle fiscal.
 
-## 14. Impressao
+## 15. Integração com File Service
 
-### 14.1 Impressoras
+Todo output persistente (PDF de orçamento, recibo, DANFE, relatório financeiro, exportação XLSX) vira arquivo no File Service.
 
-Tipos previstos:
+Categoria do arquivo é derivada do template: fiscal, financeiro, comercial, estoque, rh, analytics.
 
-- Impressora local configurada por unidade.
-- Impressora de etiqueta.
-- Impressora fiscal, se aplicavel.
-- Impressao via navegador.
-- Impressao via agente local futuro.
+## 16. Integração com Search Service
 
-### 14.2 Print Adapter
+Search Service indexa: nome do relatório, categoria, entidade vinculada, data de geração, usuário gerador e resumo autorizado. Conteúdo do relatório só é indexado quando permitido.
 
-Print Adapter deve isolar a tecnologia de impressao.
+## 17. Integração com AI Service
 
-Possibilidades:
+AI Service pode solicitar: resumo executivo, explicação de indicadores, comparação de períodos, narrativa de relatório, sugestão de ações — sempre dentro do escopo permitido, sem burlar permissão.
 
-- Browser print.
-- PDF download.
-- Agent local.
-- Fila de impressao.
-- ZPL/EPL para etiqueta.
-
-### 14.3 Reimpressao
-
-Reimpressao deve registrar auditoria.
-
-Em documentos fiscais, reimpressao nao deve alterar lifecycle fiscal.
-
-## 15. Integracao com File Service
-
-### 15.1 Resultado armazenado
-
-Todo output persistente deve virar arquivo no File Service.
-
-Exemplos:
-
-- PDF de orcamento.
-- Recibo.
-- DANFE.
-- Relatorio financeiro.
-- Exportacao XLSX.
-
-### 15.2 Categoria
-
-Categoria do arquivo deve ser derivada do template:
-
-- fiscal.
-- financeiro.
-- comercial.
-- estoque.
-- rh.
-- analytics.
-
-## 16. Integracao com Search Service
-
-Search Service deve indexar:
-
-- Nome do relatorio.
-- Categoria.
-- Entidade vinculada.
-- Data de geracao.
-- Usuario gerador.
-- Resumo autorizado.
-
-Conteudo do relatorio so deve ser indexado quando permitido.
-
-## 17. Integracao com AI Service
-
-### 17.1 Relatorios assistidos
-
-AI Service pode solicitar:
-
-- Resumo executivo.
-- Explicacao de indicadores.
-- Comparacao de periodos.
-- Narrativa de relatorio.
-- Sugestao de acoes.
-
-### 17.2 IA nao deve burlar permissao
-
-AI Service deve gerar relatorios apenas dentro do escopo permitido.
-
-### 17.3 Tools candidatas
-
+Tools candidatas:
 ```text
 report_generate
 report_preview
@@ -646,8 +280,7 @@ print_execute
 
 ## 18. Eventos
 
-### 18.1 Eventos publicados
-
+**Publicados:**
 ```text
 report.job.created
 report.job.started
@@ -662,8 +295,7 @@ print.job.failed
 print.job.reprinted
 ```
 
-### 18.2 Eventos consumidos
-
+**Consumidos:**
 ```text
 invoice.issued
 sale.closed
@@ -676,168 +308,80 @@ file.available
 
 ## 19. Auditoria
 
-### 19.1 Auditar
+Auditar: geração de relatório sensível, download, exportação, reimpressão, mudança de template, agendamento, relatório gerado por IA, falha de permissão.
 
-- Geracao de relatorio sensivel.
-- Download.
-- Exportacao.
-- Reimpressao.
-- Mudanca de template.
-- Agendamento.
-- Relatorio gerado por IA.
-- Falha de permissao.
-
-### 19.2 Campos
-
-```text
-id
-user_id
-action
-template_code
-job_id
-file_id
-resource_type
-resource_id
-format
-permission_decision_id
-created_at
-metadata
-```
+Campos: `id, user_id, action, template_code, job_id, file_id, resource_type, resource_id, format, permission_decision_id, created_at, metadata`.
 
 ## 20. Observabilidade
 
-### 20.1 Metricas
+Métricas: `report_generation_latency_ms, report_generation_failed_count, report_queue_size, report_export_count, report_sensitive_export_count, report_download_count, print_job_count, print_failure_count, template_render_error_count`.
 
-```text
-report_generation_latency_ms
-report_generation_failed_count
-report_queue_size
-report_export_count
-report_sensitive_export_count
-report_download_count
-print_job_count
-print_failure_count
-template_render_error_count
-```
-
-### 20.2 Alertas
-
-Alertar quando:
-
-- Fila de relatorios crescer.
-- Template falhar repetidamente.
-- Exportacoes sensiveis aumentarem fora do padrao.
-- Impressora ficar indisponivel.
-- File Service falhar ao salvar output.
+Alertar quando: fila de relatórios crescer, template falhar repetidamente, exportações sensíveis aumentarem fora do padrão, impressora ficar indisponível, File Service falhar ao salvar output.
 
 ## 21. Performance
 
-### 21.1 Metas iniciais
-
 | Fluxo | Meta |
 |---|---:|
-| Preview simples | ate 1000ms p95 |
-| Gerar PDF pequeno | ate 3000ms p95 |
-| Gerar XLSX medio | ate 5000ms p95 |
-| Relatorio grande | assincrono |
-| Criar print job | ate 300ms p95 |
+| Preview simples | até 1000ms p95 |
+| Gerar PDF pequeno | até 3000ms p95 |
+| Gerar XLSX médio | até 5000ms p95 |
+| Relatório grande | assíncrono |
+| Criar print job | até 300ms p95 |
 
-### 21.2 Assincrono
+Relatórios acima de limite viram job assíncrono: muitos registros, múltiplas abas, PDF com muitas páginas, consulta analítica pesada, geração com IA.
 
-Relatorios acima de limite devem virar job.
+## 22. Retenção
 
-Critérios:
-
-- Muitos registros.
-- Multiplas abas.
-- PDF com muitas paginas.
-- Consulta analitica pesada.
-- Geração com IA.
-
-## 22. Retencao
-
-Relatorios e documentos gerados devem ter retencao por categoria:
-
-| Categoria | Retencao inicial sugerida |
+| Categoria | Retenção inicial sugerida |
 |---|---|
-| Fiscal | Conforme obrigacao legal |
-| Financeiro | Conforme politica financeira/legal |
+| Fiscal | Conforme obrigação legal |
+| Financeiro | Conforme política financeira/legal |
 | Comercial | 2 a 5 anos |
 | Estoque | 1 a 3 anos |
-| RH | Conforme obrigacao legal |
+| RH | Conforme obrigação legal |
 | Analytics | 90 dias a 1 ano, conforme sensibilidade |
 
 ## 23. Segurança
 
-### 23.1 Protecoes
+**Proteções:** Permission Guard antes de gerar e antes de baixar, mascaramento por escopo, auditoria de exportação, URLs assinadas, watermark em relatórios sensíveis quando necessário, limite de linhas por exportação, bloqueio de exportação massiva sem permissão.
 
-- Permission Guard antes de gerar.
-- Permission Guard antes de baixar.
-- Mascaramento por escopo.
-- Auditoria de exportacao.
-- URLs assinadas.
-- Watermark em relatorios sensiveis, quando necessario.
-- Limite de linhas por exportacao.
-- Bloqueio de exportacao massiva sem permissao.
-
-### 23.2 Watermark
-
-Relatorios sensiveis podem conter:
-
-```text
-Gerado por: usuario
-Data/hora
-Unidade
-Confidencial
-ID do relatorio
-```
+**Watermark** em relatórios sensíveis pode conter: gerado por (usuário), data/hora, unidade, "Confidencial", ID do relatório.
 
 ## 24. Riscos
 
-| Risco | Mitigacao |
+| Risco | Mitigação |
 |---|---|
-| Exportacao vazar dados | Permissao especifica, mascaramento e auditoria |
-| Relatorio travar tela | Jobs assincronos |
+| Exportação vazar dados | Permissão específica, mascaramento e auditoria |
+| Relatório travar tela | Jobs assíncronos |
 | Layout duplicado | Template central versionado |
 | Documento formal sem rastreabilidade | Snapshot, template version e File Service |
-| IA gerar relatorio fora do escopo | Permission Guard e dados autorizados |
-| Impressao sem controle | Print jobs auditados |
-| CSV/XLSX massivo | Limite, job e permissao elevada |
+| IA gerar relatório fora do escopo | Permission Guard e dados autorizados |
+| Impressão sem controle | Print jobs auditados |
+| CSV/XLSX massivo | Limite, job e permissão elevada |
 
-## 25. Fora de escopo nesta versao
+## 25. Fora de escopo nesta versão
 
-Nao sera definido agora:
+Engine visual definitiva de templates, BI completo, designer visual de relatórios, agente local de impressão, impressora fiscal específica, assinatura digital, SPED completo, DLP avançado em exports.
 
-- Engine visual definitiva de templates.
-- BI completo.
-- Designer visual de relatorios.
-- Agente local de impressao.
-- Impressora fiscal especifica.
-- Assinatura digital.
-- SPED completo.
-- DLP avancado em exports.
+## 26. Critérios de aceite
 
-## 26. Criterios de aceite
+- Existe cadastro de templates versionados.
+- Relatórios são gerados por contrato central.
+- Exportação valida permissão específica.
+- Relatórios grandes são processados assincronamente.
+- Outputs persistentes são salvos no File Service.
+- Downloads sensíveis são auditados.
+- DANFE, recibo e orçamento podem ser gerados por template.
+- Print jobs são registrados.
+- Search Service pode indexar metadados permitidos.
+- AI Service pode solicitar relatório sem burlar permissão.
 
-Este Spec sera considerado implementado quando:
+## 27. Próximos passos
 
-- Existir cadastro de templates versionados.
-- Relatorios forem gerados por contrato central.
-- Exportacao validar permissao especifica.
-- Relatorios grandes forem processados assincronamente.
-- Outputs persistentes forem salvos no File Service.
-- Downloads sensiveis forem auditados.
-- DANFE, recibo e orcamento puderem ser gerados por template.
-- Print jobs forem registrados.
-- Search Service puder indexar metadados permitidos.
-- AI Service puder solicitar relatorio sem burlar permissao.
-
-## 27. Proximos passos
-
-1. Definir engine inicial de renderizacao de PDF.
-2. Definir templates iniciais: orcamento, recibo, DANFE e relatorio financeiro.
+1. Definir engine inicial de renderização de PDF.
+2. Definir templates iniciais: orçamento, recibo, DANFE e relatório financeiro.
 3. Criar contrato OpenAPI de jobs, templates, download e print.
-4. Definir limites de exportacao por perfil.
+4. Definir limites de exportação por perfil.
 5. Integrar Reporting Service ao File Service.
-6. Definir estrategia de impressao inicial via browser/PDF.
+6. Definir estratégia de impressão inicial via browser/PDF.
 7. Criar Spec complementar de `scheduler.md`.

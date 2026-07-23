@@ -1,8 +1,8 @@
 # Spec — Cache Service
 
-Versao: 1.0  
-Status: proposta operacional  
-Data: 20/07/2026  
+Versao: 1.0
+Status: proposta operacional
+Data: 20/07/2026
 Base arquitetural: ADR-006, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md, Specs/platform-services/audit.md, Specs/platform-services/observability.md, Specs/platform-services/search.md
 
 ## 1. Objetivo
@@ -11,27 +11,11 @@ Definir o Cache Service do Lub System.
 
 Este Platform Service e responsavel por cache operacional, politicas de TTL, invalidacao, locks distribuidos, idempotencia de curto prazo, rate limit, cache de permissoes, cache de read models, cache de consultas frequentes e suporte a operacoes assíncronas com Redis/BullMQ quando aplicavel.
 
-Ele atende:
-
-- sessoes;
-- permissoes resolvidas;
-- escopos organizacionais;
-- busca global;
-- dashboards;
-- projections;
-- read models;
-- filas operacionais;
-- locks de concorrencia;
-- deduplicacao;
-- rate limit;
-- contexto temporario de IA;
-- status de processos em andamento.
+Ele atende: sessoes, permissoes resolvidas, escopos organizacionais, busca global, dashboards, projections, read models, filas operacionais, locks de concorrencia, deduplicacao, rate limit, contexto temporario de IA, status de processos em andamento.
 
 ## 2. Limite de responsabilidade
 
-Cache Service acelera leitura e coordena estado temporario.
-
-Ele nao e fonte da verdade.
+Cache Service acelera leitura e coordena estado temporario. Ele nao e fonte da verdade.
 
 | Responsabilidade | Dono |
 |---|---|
@@ -49,20 +33,7 @@ Ele nao e fonte da verdade.
 
 Sem uma camada formal de cache, cada modulo tende a criar sua propria estrategia.
 
-Isso gera:
-
-- dados desatualizados;
-- permissao cacheada incorretamente;
-- chaves inconsistentes;
-- ausencia de TTL;
-- invalidações esquecidas;
-- locks duplicados;
-- corrida em fechamento de venda;
-- fila operacional sem padrao;
-- read model lento;
-- dashboard pesado;
-- IA recebendo contexto antigo;
-- dificuldade para investigar erro de performance.
+Isso gera: dados desatualizados, permissao cacheada incorretamente, chaves inconsistentes, ausencia de TTL, invalidações esquecidas, locks duplicados, corrida em fechamento de venda, fila operacional sem padrao, read model lento, dashboard pesado, IA recebendo contexto antigo, dificuldade para investigar erro de performance.
 
 Cache Service deve padronizar cache sem enfraquecer a verdade transacional do ERP.
 
@@ -96,33 +67,15 @@ Todo dado cacheado deve poder ser reconstruido ou buscado na fonte autoritativa.
 
 ### 5.2 Todo cache precisa de dono
 
-Cada cache key deve declarar:
-
-- dominio dono;
-- tipo de dado;
-- escopo;
-- TTL;
-- politica de invalidacao;
-- sensibilidade;
-- dependencia de permissao.
+Cada cache key deve declarar: dominio dono, tipo de dado, escopo, TTL, politica de invalidacao, sensibilidade, dependencia de permissao.
 
 ### 5.3 Permissao nao pode vazar por cache
 
-Cache de dados sensiveis deve considerar:
-
-- usuario;
-- papel;
-- unidade;
-- escopo;
-- tenant/grupo;
-- permissao aplicada;
-- versao da politica de permissao.
+Cache de dados sensiveis deve considerar: usuario, papel, unidade, escopo, tenant/grupo, permissao aplicada, versao da politica de permissao.
 
 ### 5.4 Invalidacao deve ser orientada a eventos
 
-Eventos de negocio devem invalidar cache relacionado.
-
-Exemplo:
+Eventos de negocio devem invalidar cache relacionado. Exemplo:
 
 ```text
 inventory.stock_moved
@@ -137,118 +90,39 @@ Dados financeiros, estoque, permissao e contexto de IA devem ter TTL conservador
 
 ### 5.6 Lock nao substitui transacao
 
-Lock distribuido ajuda a evitar concorrencia operacional.
-
-Consistencia final deve continuar protegida por transacao no banco, constraints e idempotencia.
+Lock distribuido ajuda a evitar concorrencia operacional. Consistencia final deve continuar protegida por transacao no banco, constraints e idempotencia.
 
 ## 6. Capacidades
 
 ### 6.1 Cache operacional
 
-Deve permitir cachear:
-
-- dados de sessao;
-- permissoes resolvidas;
-- escopos organizacionais;
-- configuracoes frequentes;
-- read models de dashboards;
-- resultado de busca;
-- disponibilidade de produto;
-- resumo de carrinho;
-- fila de atencao;
-- contadores de notificacao;
-- contexto temporario de IA.
+Deve permitir cachear: dados de sessao, permissoes resolvidas, escopos organizacionais, configuracoes frequentes, read models de dashboards, resultado de busca, disponibilidade de produto, resumo de carrinho, fila de atencao, contadores de notificacao, contexto temporario de IA.
 
 ### 6.2 Politicas
 
-Deve permitir configurar:
-
-- namespace;
-- key pattern;
-- TTL;
-- stale-while-revalidate;
-- invalidacao por evento;
-- invalidacao por tag;
-- invalidacao por escopo;
-- cache publico interno;
-- cache por usuario;
-- cache por unidade;
-- cache por permissao;
-- compressao quando aplicavel.
+Deve permitir configurar: namespace, key pattern, TTL, stale-while-revalidate, invalidacao por evento, invalidacao por tag, invalidacao por escopo, cache publico interno, cache por usuario, cache por unidade, cache por permissao, compressao quando aplicavel.
 
 ### 6.3 Invalidacao
 
-Deve suportar:
-
-- invalidacao por chave;
-- invalidacao por prefixo controlado;
-- invalidacao por tag;
-- invalidacao por evento;
-- invalidacao por versao;
-- invalidacao por recurso;
-- invalidacao por usuario;
-- invalidacao por unidade;
-- invalidação por mudanca de permissao.
+Deve suportar: invalidacao por chave, invalidacao por prefixo controlado, invalidacao por tag, invalidacao por evento, invalidacao por versao, invalidacao por recurso, invalidacao por usuario, invalidacao por unidade, invalidação por mudanca de permissao.
 
 ### 6.4 Locks
 
-Deve suportar locks para:
+Deve suportar locks para: fechamento de venda, baixa financeira, reserva de estoque, emissao fiscal, aprovacao concorrente, processamento de webhook, reprocessamento de evento, job agendado, geracao de relatorio pesado.
 
-- fechamento de venda;
-- baixa financeira;
-- reserva de estoque;
-- emissao fiscal;
-- aprovacao concorrente;
-- processamento de webhook;
-- reprocessamento de evento;
-- job agendado;
-- geracao de relatorio pesado.
-
-Lock deve ter:
-
-- TTL;
-- owner;
-- correlation_id;
-- renovacao controlada;
-- liberacao segura;
-- fallback em caso de expiracao.
+Lock deve ter: TTL, owner, correlation_id, renovacao controlada, liberacao segura, fallback em caso de expiracao.
 
 ### 6.5 Idempotencia de curto prazo
 
-Deve ajudar a evitar duplicidade em:
-
-- clique duplo de venda;
-- envio repetido de NF-e;
-- reprocessamento de webhook;
-- retry de pagamento;
-- envio de mensagem;
-- execucao de tool de IA;
-- aprovacao repetida.
+Deve ajudar a evitar duplicidade em: clique duplo de venda, envio repetido de NF-e, reprocessamento de webhook, retry de pagamento, envio de mensagem, execucao de tool de IA, aprovacao repetida.
 
 ### 6.6 Rate limit
 
-Deve suportar rate limit por:
-
-- usuario;
-- IP;
-- rota;
-- API key;
-- cliente externo;
-- tool de IA;
-- webhook;
-- modulo.
+Deve suportar rate limit por: usuario, IP, rota, API key, cliente externo, tool de IA, webhook, modulo.
 
 ### 6.7 Filas operacionais
 
-Quando usado com BullMQ, deve apoiar:
-
-- filas de job;
-- retry;
-- backoff;
-- dead letter;
-- prioridade;
-- concorrencia;
-- status temporario.
+Quando usado com BullMQ, deve apoiar: filas de job, retry, backoff, dead letter, prioridade, concorrencia, status temporario.
 
 Fila duravel e contrato de job pertencem ao Scheduler Service.
 
@@ -262,19 +136,21 @@ Representa politica declarada.
 
 Campos minimos:
 
-- `id`
-- `name`
-- `namespace`
-- `key_pattern`
-- `owner_service`
-- `ttl_seconds`
-- `stale_seconds`
-- `sensitivity`
-- `permission_scoped`
-- `invalidation_strategy`
-- `event_dependencies`
-- `created_at`
-- `updated_at`
+```text
+id
+name
+namespace
+key_pattern
+owner_service
+ttl_seconds
+stale_seconds
+sensitivity
+permission_scoped
+invalidation_strategy
+event_dependencies
+created_at
+updated_at
+```
 
 ### 7.2 cache_entry_metadata
 
@@ -282,18 +158,20 @@ Representa metadado observavel de entrada cacheada.
 
 Campos minimos:
 
-- `key`
-- `namespace`
-- `owner_service`
-- `tags`
-- `resource_type`
-- `resource_id`
-- `organization_scope`
-- `permission_scope_hash`
-- `created_at`
-- `expires_at`
-- `last_hit_at`
-- `hit_count`
+```text
+key
+namespace
+owner_service
+tags
+resource_type
+resource_id
+organization_scope
+permission_scope_hash
+created_at
+expires_at
+last_hit_at
+hit_count
+```
 
 ### 7.3 distributed_lock
 
@@ -301,15 +179,17 @@ Representa lock distribuido.
 
 Campos minimos:
 
-- `key`
-- `owner`
-- `resource_type`
-- `resource_id`
-- `correlation_id`
-- `trace_id`
-- `acquired_at`
-- `expires_at`
-- `renewed_at`
+```text
+key
+owner
+resource_type
+resource_id
+correlation_id
+trace_id
+acquired_at
+expires_at
+renewed_at
+```
 
 ### 7.4 idempotency_record
 
@@ -317,16 +197,18 @@ Representa deduplicacao temporaria.
 
 Campos minimos:
 
-- `key`
-- `operation`
-- `actor_id`
-- `resource_type`
-- `resource_id`
-- `request_hash`
-- `response_hash`
-- `status`
-- `created_at`
-- `expires_at`
+```text
+key
+operation
+actor_id
+resource_type
+resource_id
+request_hash
+response_hash
+status
+created_at
+expires_at
+```
 
 ## 8. Namespaces iniciais
 
@@ -444,60 +326,23 @@ cache.metrics.view
 cache.admin
 ```
 
-Regras:
-
-- Apenas administradores tecnicos devem listar chaves.
-- Valor sensivel cacheado nao deve ser exposto em painel administrativo.
-- Invalidacao manual deve ser auditada.
-- Liberacao manual de lock deve exigir justificativa.
-- Alteracao de politica de cache deve passar por auditoria.
+Regras: Apenas administradores tecnicos devem listar chaves. Valor sensivel cacheado nao deve ser exposto em painel administrativo. Invalidacao manual deve ser auditada. Liberacao manual de lock deve exigir justificativa. Alteracao de politica de cache deve passar por auditoria.
 
 ## 13. UI/UX esperada
 
 Cache Service nao precisa de tela operacional para usuarios comuns.
 
-Interfaces administrativas devem mostrar:
+Interfaces administrativas devem mostrar: saude do Redis, uso de memoria, hit ratio, chaves por namespace, locks ativos, filas relacionadas, politicas, invalidacoes recentes, alertas de degradacao.
 
-- saude do Redis;
-- uso de memoria;
-- hit ratio;
-- chaves por namespace;
-- locks ativos;
-- filas relacionadas;
-- politicas;
-- invalidacoes recentes;
-- alertas de degradacao.
-
-Padrao visual:
-
-- cards tecnicos compactos;
-- tabela com namespace, dono, TTL e status;
-- drawer para detalhe de politica;
-- drawer para lock ativo;
-- acoes perigosas em menu secundario;
-- confirmacao para invalidacao ampla.
+Padrao visual: cards tecnicos compactos, tabela com namespace/dono/TTL/status, drawer para detalhe de politica, drawer para lock ativo, acoes perigosas em menu secundario, confirmacao para invalidacao ampla.
 
 ## 14. IA e MCP
 
 ### 14.1 Papel da IA
 
-IA pode:
+IA pode: explicar lentidao por baixa taxa de cache hit, sugerir TTL, apontar cache obsoleto, explicar invalidacao, correlacionar erro de read model com evento pendente, auxiliar em diagnostico de locks, resumir impacto de indisponibilidade do Redis.
 
-- explicar lentidao por baixa taxa de cache hit;
-- sugerir TTL;
-- apontar cache obsoleto;
-- explicar invalidacao;
-- correlacionar erro de read model com evento pendente;
-- auxiliar em diagnostico de locks;
-- resumir impacto de indisponibilidade do Redis.
-
-IA nao deve:
-
-- expor valores sensiveis cacheados;
-- liberar lock sem permissao;
-- invalidar namespace amplo sem confirmacao;
-- alterar TTL de producao sem aprovacao quando politica exigir;
-- tratar cache como fonte da verdade.
+IA nao deve: expor valores sensiveis cacheados, liberar lock sem permissao, invalidar namespace amplo sem confirmacao, alterar TTL de producao sem aprovacao quando politica exigir, tratar cache como fonte da verdade.
 
 ### 14.2 Tools conceituais
 
@@ -515,71 +360,23 @@ cache_diagnose_performance
 
 ## 15. Observabilidade
 
-Metricas minimas:
+Metricas minimas: hit ratio por namespace, miss ratio por namespace, latencia de leitura, latencia de escrita, memoria usada, chaves por namespace, expiracoes, invalidacoes, locks ativos, locks expirados, falhas de acquire lock, idempotency hits, rate limit exceeded, conexoes Redis, erros Redis, jobs BullMQ em espera/ativos/falhos.
 
-- hit ratio por namespace;
-- miss ratio por namespace;
-- latencia de leitura;
-- latencia de escrita;
-- memoria usada;
-- chaves por namespace;
-- expiracoes;
-- invalidacoes;
-- locks ativos;
-- locks expirados;
-- falhas de acquire lock;
-- idempotency hits;
-- rate limit exceeded;
-- conexoes Redis;
-- erros Redis;
-- jobs BullMQ em espera, ativos e falhos.
-
-Logs minimos:
-
-- invalidacao manual;
-- alteracao de politica;
-- lock adquirido;
-- lock expirado;
-- lock liberado manualmente;
-- rate limit excedido;
-- erro Redis;
-- fallback para fonte autoritativa;
-- cache bypass por permissao.
+Logs minimos: invalidacao manual, alteracao de politica, lock adquirido, lock expirado, lock liberado manualmente, rate limit excedido, erro Redis, fallback para fonte autoritativa, cache bypass por permissao.
 
 ## 16. Auditoria
 
-Deve auditar:
+Deve auditar: alteracao de politica, invalidacao manual ampla, visualizacao de metadado sensivel, liberacao manual de lock, alteracao de rate limit, acao administrativa de cache em producao.
 
-- alteracao de politica;
-- invalidacao manual ampla;
-- visualizacao de metadado sensivel;
-- liberacao manual de lock;
-- alteracao de rate limit;
-- acao administrativa de cache em producao.
-
-Nao deve auditar todo cache hit/miss como evento de negocio.
-
-Hit/miss pertence a observabilidade.
+Nao deve auditar todo cache hit/miss como evento de negocio. Hit/miss pertence a observabilidade.
 
 ## 17. Relacao com frontend
 
 Frontend web usa TanStack Query para cache de cliente.
 
-Esse cache:
+Esse cache: melhora experiencia local, reduz loading, sincroniza requests, nao substitui Cache Service, nao decide permissao, nao persiste verdade de negocio.
 
-- melhora experiencia local;
-- reduz loading;
-- sincroniza requests;
-- nao substitui Cache Service;
-- nao decide permissao;
-- nao persiste verdade de negocio.
-
-Regras:
-
-- Mutations devem invalidar queries relacionadas.
-- Dados sensiveis devem respeitar logout e troca de usuario.
-- Revalidacao deve acontecer ao voltar foco quando o dado for critico.
-- Fechamento de venda, baixa financeira e emissao fiscal devem revalidar no servidor.
+Regras: Mutations devem invalidar queries relacionadas. Dados sensiveis devem respeitar logout e troca de usuario. Revalidacao deve acontecer ao voltar foco quando o dado for critico. Fechamento de venda, baixa financeira e emissao fiscal devem revalidar no servidor.
 
 ## 18. Criterios de aceite
 
@@ -596,18 +393,7 @@ Regras:
 
 ## 19. Fora do escopo
 
-Nao pertence ao Cache Service:
-
-- definir regra comercial;
-- manter fonte da verdade;
-- substituir PostgreSQL;
-- substituir Event Bus;
-- substituir Scheduler;
-- substituir Search;
-- substituir read models;
-- executar workflow;
-- decidir permissao final;
-- armazenar documento ou arquivo.
+Nao pertence ao Cache Service: definir regra comercial, manter fonte da verdade, substituir PostgreSQL, substituir Event Bus, substituir Scheduler, substituir Search, substituir read models, executar workflow, decidir permissao final, armazenar documento ou arquivo.
 
 ## 20. Riscos
 
