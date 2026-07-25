@@ -1,56 +1,71 @@
 # Spec — Search Service
 
-Versão: 0.1 · Status: Proposta técnica inicial · Data: 20/07/2026
-Base: ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md
+Versão: 0.1
+Status: Proposta técnica inicial
+Data: 20/07/2026
+Base arquitetural: ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md
 
 ## 1. Objetivo
 
-Search Service: Platform Service transversal para localizar informação em todo o ERP — segura, rápida, contextual, reutilizável.
+Definir o Search Service do Lub System: Platform Service transversal responsável por localizar informações em todo o ERP de forma segura, rápida, contextual e reutilizável.
 
-Cobre: busca global (topbar), por módulo, produtos/serviços, clientes/fornecedores/funcionários, notas fiscais/recibos/documentos, transações financeiras, estoque/endereçamento, Analytics, IA/RAG, ferramentas MCP.
+Atende: busca global da topbar, busca por módulo, busca de produtos e serviços, busca de clientes/fornecedores/funcionários, busca de notas fiscais/recibos/documentos, busca de transações financeiras, busca de estoque e endereçamento, busca para Analytics, busca para IA/RAG e busca por ferramentas MCP.
 
 ## 2. Problema
 
-Cada módulo criando sua própria busca gera: resultados inconsistentes, código duplicado, falta de padrão visual, falhas de permissão, lentidão, IA com contexto incompleto, dificuldade de localizar documentos/eventos, ranking ruim, dependência de queries diretas ao banco operacional.
+Em um ERP grande, cada módulo tende a criar sua própria busca, gerando: resultados inconsistentes, duplicidade de código, falta de padrão visual, falha de permissão, busca lenta, IA recebendo contexto incompleto, dificuldade para localizar documentos e eventos, ranking ruim de resultados e dependência de consultas diretas ao banco operacional.
 
-O Premium Lub precisa de busca única como **capacidade de plataforma**, não recurso isolado por tela.
+O Premium Lub precisa de uma busca única como capacidade de plataforma, não como recurso isolado de cada tela.
 
 ## 3. Decisão
+
+Usar um Search Service baseado em:
 
 ```text
 PostgreSQL Full Text Search + pg_trgm + pgvector + Read Models + Permission Guard
 ```
 
-Fase inicial não adota Elasticsearch, OpenSearch ou banco vetorial externo — avaliar futuramente se volume/latência justificar.
+Na fase inicial, não serão adotados Elasticsearch, OpenSearch ou banco vetorial externo — podem ser avaliados futuramente se volume, latência ou recursos justificarem a complexidade.
 
 ## 4. Princípios
 
-1. **Respeita permissão** — nenhum resultado sem passar por escopo/permissão (via Permission & Security Service).
-2. **Não consulta tudo diretamente** — usa índices, read models e documentos indexados; sem joins profundos a cada digitação.
-3. **Textual e semântica são complementares** — texto exato para código de produto, nº de nota, CPF/CNPJ, ID de transação, placa, SKU, código interno; semântica para perguntas naturais, contexto de IA, descrição de problema, similaridade de produtos, histórico de cliente, documentos.
-4. **Explicável** — deve indicar por que um resultado apareceu (match exato, similaridade textual/semântica, relevância recente, entidade favorita/frequente, mesmo cliente/unidade/produto/processo).
-5. **Auditável quando sensível** — nem toda busca precisa auditoria pesada, mas registrar evento para: financeiro, fiscal, dados pessoais, limite de crédito, salários/RH, consultas por IA, exportações, consultas por MCP.
+**4.1 Busca deve respeitar permissão** — nenhum resultado é retornado sem passar por escopo e permissão, consultando ou aplicando regras derivadas do Permission & Security Service.
+
+**4.2 Busca não consulta tudo diretamente** — usa índices, read models e documentos indexados, sem depender de joins profundos no banco operacional a cada digitação.
+
+**4.3 Busca textual e semântica são complementares** — texto exato importa para código de produto, número de nota, CPF/CNPJ, ID de transação, placa, SKU, código interno; busca semântica importa para perguntas naturais, contexto de IA, descrição de problema, similaridade entre produtos, histórico de cliente e documentos/anexos.
+
+**4.4 Resultados devem ser explicáveis** — o sistema explica por que um resultado apareceu: match exato, similaridade textual/semântica, relevância recente, entidade favorita/frequente, ou mesmo cliente/unidade/produto/processo.
+
+**4.5 Busca deve ser auditável quando sensível** — nem toda busca precisa de auditoria pesada, mas buscas sobre financeiro, fiscal, dados pessoais, limite de crédito, salários/RH, consultas por IA, exportações e consultas por MCP devem registrar evento.
 
 ## 5. Escopos de busca
 
-| Escopo | Descrição | Exemplos |
-|---|---|---|
-| Global (topbar) | Localização rápida cross-módulo | usuários, clientes, fornecedores, produtos, serviços, notas, transações, vendas, orçamentos, departamentos, unidades, relatórios, dashboards |
-| Por módulo | Dentro de tela específica | Vendas: produtos/serviços/clientes/orçamentos/vendas · Financeiro: transações/notas/contas/empresas/centros de resultado · Fiscal: NF-e/XML/DANFE/eventos/rejeições/clientes · Estoque: produto/lote/validade/rua/rack/coluna/fornecedor · Pessoas+: funcionário/cargo/folha/eSocial/documentos |
-| Operacional | Alto uso, baixa latência | produto/cliente no PDV, localização no estoque, transação para baixa |
-| Analítica | Read models, indicadores, dashboards | "margem baixa por vendedor", "produtos com ruptura", "despesas de fornecedor acima de 5 mil este mês", "clientes atacado sem compra há 40 dias" |
-| IA/RAG | Contexto para AI Service antes de responder | deve obedecer permissão, escopo do módulo, contexto da tela, entidades selecionadas, período, unidade, nível de risco |
+**Busca global** (topbar) — localiza usuários, clientes, fornecedores, produtos, serviços, notas, transações, vendas, orçamentos, departamentos, unidades, relatórios e dashboards.
+
+**Busca por módulo** — ex.: em Vendas (produtos, serviços, clientes, orçamentos, vendas); em Financeiro (transações, notas, contas bancárias, empresas, centros de resultado); em Fiscal (NF-e, XML, DANFE, eventos, rejeições, clientes); em Estoque (produto, lote, validade, rua, rack, coluna, fornecedor); em Pessoas+ (funcionário, cargo, folha, eSocial, documentos).
+
+**Busca operacional** (alto uso, baixa latência) — buscar produto/cliente no PDV, localização no estoque, transação para baixa.
+
+**Busca analítica** — sobre read models e indicadores, ex.: "margem baixa por vendedor", "produtos com ruptura", "despesas de fornecedor acima de 5 mil este mês", "clientes atacado sem compra há 40 dias".
+
+**Busca para IA/RAG** — usada pelo AI Service para recuperar contexto antes de responder, obedecendo permissão do usuário, escopo do módulo, contexto atual da tela, entidades selecionadas, período, unidade e nível de risco da resposta.
 
 ## 6. Tipos de busca
 
-- **Match exato** (prioridade máxima): ID, SKU, código interno, CPF/CNPJ, nº nota, chave NF-e, número único, placa, telefone.
-- **Parcial** (durante digitação): `ILIKE` controlado (campos pequenos), `pg_trgm` (similaridade), prefix search em read models.
-- **Full Text Search**: `to_tsvector`, `plainto_tsquery`, `websearch_to_tsquery`, `unaccent`, ranking com `ts_rank`.
-- **Semântica** (`pgvector`) — texto natural/incompleto/conceitual: "cliente com risco de não recomprar", "produto parecido com óleo diesel premium", "nota com problema de rejeição fiscal", "despesas recorrentes de fornecedor".
-- **Híbrida** (padrão para busca global e IA):
+**Match exato** (prioridade máxima) — ID, SKU, código interno, CPF/CNPJ, número de nota, chave NF-e, número único, placa, telefone.
+
+**Busca parcial** (durante digitação) — `ILIKE` controlado para campos pequenos, `pg_trgm` para similaridade, prefix search em read models.
+
+**Full Text Search** (texto estruturado/semiestruturado) — `to_tsvector`, `plainto_tsquery`, `websearch_to_tsquery`, `unaccent`, ranking com `ts_rank`.
+
+**Busca semântica** (texto natural, incompleto ou conceitual) — via `pgvector`. Ex.: "cliente com risco de não recomprar", "produto parecido com óleo diesel premium", "nota com problema de rejeição fiscal", "despesas recorrentes de fornecedor".
+
+**Busca híbrida** — combina:
 ```text
 score_final = match_exato + score_textual + score_semantico + score_recencia + score_contexto + score_frequencia
 ```
+Deve ser o padrão para busca global e IA.
 
 ## 7. Entidades indexáveis
 
@@ -69,45 +84,94 @@ score_final = match_exato + score_textual + score_semantico + score_recencia + s
 | dashboard | indicadores e widgets | Média |
 | document | arquivos e anexos | Variável |
 
-**Campos comuns:** `id, entity_type, entity_id, title, subtitle, summary, search_text, metadata, company_id, unit_id, department_id, owner_id, visibility_scope, sensitivity, status, created_at, updated_at, indexed_at`
+Campos comuns do índice: `id, entity_type, entity_id, title, subtitle, summary, search_text, metadata, company_id, unit_id, department_id, owner_id, visibility_scope, sensitivity, status, created_at, updated_at, indexed_at`
 
-**Textual:** `search_vector, normalized_text, keywords, aliases, codes`
+Campos para busca textual: `search_vector, normalized_text, keywords, aliases, codes`
 
-**Semântica:** `embedding, embedding_model, embedding_source_hash, embedded_at`
+Campos para busca semântica: `embedding, embedding_model, embedding_source_hash, embedded_at`
 
-## 8. Modelo de dados
+## 8. Modelo de dados sugerido
 
-**Tabelas:** `platform.search_documents`, `search_aliases`, `search_events`, `search_reindex_jobs`, `search_feedback`, `search_saved_queries`
-
-**`search_documents`:** `id, entity_type, entity_id, title, subtitle, summary, search_text, search_vector, embedding, metadata, company_id, unit_id, department_id, owner_id, visibility_scope, sensitivity, status, source_version, created_at, updated_at, indexed_at`
-
-**Índices:**
-```sql
-CREATE INDEX idx_search_documents_entity ON platform.search_documents (entity_type, entity_id);
-CREATE INDEX idx_search_documents_scope ON platform.search_documents (company_id, unit_id, department_id);
-CREATE INDEX idx_search_documents_status ON platform.search_documents (status);
-CREATE INDEX idx_search_documents_vector ON platform.search_documents USING GIN (search_vector);
-CREATE INDEX idx_search_documents_embedding ON platform.search_documents USING ivfflat (embedding vector_cosine_ops);
+Tabelas:
+```text
+platform.search_documents
+platform.search_aliases
+platform.search_events
+platform.search_reindex_jobs
+platform.search_feedback
+platform.search_saved_queries
 ```
-*(ajustar índice pgvector conforme volume, dimensão do embedding e tipo de consulta)*
+
+`search_documents`: `id, entity_type, entity_id, title, subtitle, summary, search_text, search_vector, embedding, metadata, company_id, unit_id, department_id, owner_id, visibility_scope, sensitivity, status, source_version, created_at, updated_at, indexed_at`
+
+Índices recomendados:
+```sql
+CREATE INDEX idx_search_documents_entity
+ON platform.search_documents (entity_type, entity_id);
+
+CREATE INDEX idx_search_documents_scope
+ON platform.search_documents (company_id, unit_id, department_id);
+
+CREATE INDEX idx_search_documents_status
+ON platform.search_documents (status);
+
+CREATE INDEX idx_search_documents_vector
+ON platform.search_documents
+USING GIN (search_vector);
+
+CREATE INDEX idx_search_documents_embedding
+ON platform.search_documents
+USING ivfflat (embedding vector_cosine_ops);
+```
+
+Observação: índices de pgvector devem ser ajustados conforme volume, dimensão do embedding e tipo de consulta.
 
 ## 9. Indexação
 
-**Fluxo:** Domínio altera entidade → transação grava fonte de verdade → outbox publica evento → Search Indexer consome → monta documento indexável → atualiza `search_documents` → gera embedding quando necessário → publica `search.document.indexed`.
+```text
+Dominio altera entidade
+↓
+Transacao grava fonte de verdade
+↓
+Outbox publica evento
+↓
+Search Indexer consome evento
+↓
+Monta documento indexavel
+↓
+Atualiza search_documents
+↓
+Gera embedding quando necessario
+↓
+Publica search.document.indexed
+```
 
-**Eventos:** `search.document.index_requested / indexed / removed / embedding_requested / embedding_generated / reindex_requested / reindex_completed / reindex_failed`
+Eventos de indexação:
+```text
+search.document.index_requested
+search.document.indexed
+search.document.removed
+search.document.embedding_requested
+search.document.embedding_generated
+search.document.reindex_requested
+search.document.reindex_completed
+search.document.reindex_failed
+```
 
-**Síncrona vs assíncrona:** síncrona para dados pequenos/imediatos (ex.: produto no PDV); assíncrona para documentos, embeddings, anexos, notas, histórico, read models.
+| Tipo | Uso |
+|---|---|
+| Sincrônica | Dados pequenos e necessários imediatamente, como produto no PDV |
+| Assíncrona | Documentos, embeddings, anexos, notas, histórico e read models |
 
-**Reindexação necessária para:** mudança de schema do índice, mudança de ranking, mudança de embedding model, correção de dados, reprocessamento de entidade, importação inicial.
+Reindexação deve existir para: mudança de schema do índice, mudança de ranking, mudança de embedding model, correção de dados, reprocessamento de entidade, importação inicial.
 
 ## 10. Permissão e segurança
 
-**Duas etapas:** pre-filter (reduz universo pelo escopo do usuário) → post-filter (valida cada resultado sensível antes de retornar).
+Aplicada em duas etapas: **pre-filter** (reduz universo consultado pelo escopo do usuário) e **post-filter** (valida cada resultado sensível antes de retornar).
 
-**Sensibilidade alta** (exige permissão explícita): transação financeira, limite de crédito, salário, dados fiscais, documentos pessoais, dados bancários, relatórios executivos.
+Itens com sensibilidade alta exigem permissão explícita: transação financeira, limite de crédito, salário, dados fiscais, documentos pessoais, dados bancários, relatórios executivos.
 
-**Resultado mascarado** — quando o usuário sabe que existe algo mas não pode ver detalhes:
+Quando o usuário pode saber que existe algo mas não pode ver detalhes, o resultado pode ser mascarado:
 ```json
 {
   "type": "transaction",
@@ -118,21 +182,21 @@ CREATE INDEX idx_search_documents_embedding ON platform.search_documents USING i
 }
 ```
 
-**IA e busca:** AI Service envia usuário, escopo atual, módulo, widgets/entidades selecionadas, ação pretendida, nível de risco. Search Service retorna apenas contexto permitido.
+O AI Service envia ao Search Service: usuário, escopo atual, módulo atual, widgets/entidades selecionadas, ação pretendida e nível de risco. O Search Service retorna apenas contexto permitido.
 
 ## 11. API conceitual
 
 ```http
-GET  /platform/search?q=texto&scope=global
-GET  /platform/search/modules/{module}?q=texto
-GET  /platform/search/entities/{entity_type}?q=texto
+GET /platform/search?q=texto&scope=global
+GET /platform/search/modules/{module}?q=texto
+GET /platform/search/entities/{entity_type}?q=texto
 POST /platform/search/semantic
 POST /platform/search/hybrid
-GET  /platform/search/suggest?q=oleo&module=sales
+GET /platform/search/suggest?q=oleo&module=sales
 POST /platform/search/feedback
 ```
 
-**Payload semântica:**
+**Payload busca semântica:**
 ```json
 {
   "query": "clientes atacado com risco de churn",
@@ -143,21 +207,26 @@ POST /platform/search/feedback
 }
 ```
 
-**Payload híbrida:**
+**Payload busca híbrida:**
 ```json
 {
   "query": "despesas de fornecedor acima de 5 mil este mes",
   "entity_types": ["transaction", "party"],
   "filters": { "amount_gt": 5000, "period": "current_month", "nature": "expense" },
-  "ranking": { "text_weight": 0.45, "semantic_weight": 0.35, "recency_weight": 0.1, "context_weight": 0.1 }
+  "ranking": {
+    "text_weight": 0.45,
+    "semantic_weight": 0.35,
+    "recency_weight": 0.1,
+    "context_weight": 0.1
+  }
 }
 ```
 
-**Feedback** cobre: resultado aberto, ignorado, marcado irrelevante, usado pela IA na resposta.
+`POST /platform/search/feedback` registra: usuário abriu resultado, ignorou resultado, marcou como irrelevante, ou IA usou resultado na resposta.
 
 ## 12. Formato de resultado
 
-**Padrão:**
+**Resultado padrão:**
 ```json
 {
   "id": "srch_123",
@@ -174,7 +243,7 @@ POST /platform/search/feedback
 }
 ```
 
-**Para IA:**
+**Resultado para IA:**
 ```json
 {
   "entity_type": "dashboard",
@@ -193,102 +262,164 @@ POST /platform/search/feedback
 
 ## 13. Ranking
 
-**Componentes:** `exact_score` (código/ID/CPF-CNPJ/número/chave) · `text_score` (relevância textual) · `semantic_score` (similaridade vetorial) · `recency_score` (atualidade) · `context_score` (aderência ao módulo/tela) · `permission_score` (preferência por itens plenamente acessíveis) · `frequency_score` (uso frequente pelo usuário) · `business_score` (peso por importância operacional).
+| Componente | Descrição |
+|---|---|
+| exact_score | Match por código, ID, CPF/CNPJ, número ou chave |
+| text_score | Relevância textual |
+| semantic_score | Similaridade vetorial |
+| recency_score | Atualidade do registro |
+| context_score | Aderência ao módulo/tela atual |
+| permission_score | Preferência por itens plenamente acessíveis |
+| frequency_score | Uso frequente pelo usuário |
+| business_score | Peso por importância operacional |
 
-**Por contexto:** PDV → produto/cliente ganham peso; Financeiro → transação/conta bancária/empresa; Fiscal → nota/chave/XML/cliente/rejeição; Analytics → dashboards/widgets/métricas/read models.
+Ranking por contexto: no PDV, produto e cliente ganham peso maior; no Financeiro, transação/conta bancária/empresa; no Fiscal, nota/chave/XML/cliente/rejeição; no Analytics, dashboards/widgets/métricas/read models.
 
 ## 14. Busca natural estruturada
 
-Exemplos a interpretar: "despesas de fornecedor acima de 5 mil esse mês", "clientes atacado sem compra há 40 dias", "produtos com validade vencendo em 30 dias", "notas rejeitadas da unidade matriz", "vendas com margem abaixo de 20%", "boletos vencidos do fornecedor x".
+O Search Service deve interpretar frases operacionais, ex.: "despesas de fornecedor acima de 5 mil esse mês", "clientes atacado sem compra há 40 dias", "produtos com validade vencendo em 30 dias", "notas rejeitadas da unidade matriz", "vendas com margem abaixo de 20%", "boletos vencidos do fornecedor x".
 
-**Interpretação por:** parser simples (filtros comuns), AI Service (frases complexas), regras por módulo. Search Service deve sempre receber filtros estruturados quando possível.
+A interpretação pode ser feita por parser simples para filtros comuns, AI Service para frases complexas, ou regras configuradas por módulo — mas o Search Service deve receber filtros estruturados sempre que possível.
 
 ## 15. Search Service e MCP
 
-**Tools candidatas:** `buscar_global, buscar_entidade, buscar_contexto_para_ia, buscar_documentos_relacionados, buscar_metricas_relacionadas, buscar_produtos_similares, buscar_clientes_em_risco, buscar_transacoes_por_linguagem_natural`
+Tools candidatas:
+```text
+buscar_global
+buscar_entidade
+buscar_contexto_para_ia
+buscar_documentos_relacionados
+buscar_metricas_relacionadas
+buscar_produtos_similares
+buscar_clientes_em_risco
+buscar_transacoes_por_linguagem_natural
+```
 
-**Metadados obrigatórios por tool:** `required_permission, entity_types, risk_level, reads_data, writes_data, audit_required, returns_sensitive_data`
+Cada tool deve declarar: `required_permission, entity_types, risk_level, reads_data, writes_data, audit_required, returns_sensitive_data`.
 
-**MCP não acessa banco diretamente** — deve chamar APIs/serviços internos autorizados, sem furar Permission Guard, Audit Service, Search Service ou Read Models.
+Ferramentas MCP devem chamar APIs ou serviços internos autorizados — o MCP não deve furar Permission Guard, Audit Service, Search Service ou Read Models.
 
 ## 16. Search Service e IA
 
-**RAG controlado:** usuário pergunta → AI Service identifica intenção/contexto → Permission Guard define escopo → Search Service recupera documentos permitidos → Prompt Builder monta contexto → LLM responde → resposta registra fontes e auditoria quando necessário.
+**RAG controlado:**
+```text
+Usuario pergunta
+↓
+AI Service identifica intencao e contexto
+↓
+Permission Guard define escopo
+↓
+Search Service recupera documentos permitidos
+↓
+Prompt Builder monta contexto
+↓
+LLM responde
+↓
+Resposta registra fontes e auditoria quando necessario
+```
 
-**Evitar contexto excessivo** — retornar poucos resultados relevantes, facts estruturados, fonte do dado, score, sensibilidade, ações permitidas.
+O Search Service deve retornar poucos resultados relevantes, facts estruturados quando possível, fonte do dado, score, sensibilidade e ações permitidas — evitando contexto excessivo.
 
-**Dados proibidos nunca vão ao prompt** — regra de arquitetura, não apenas instrução de prompt.
+Dados proibidos não devem ser enviados para a LLM — isso é regra de arquitetura, não apenas instrução de prompt.
 
 ## 17. Eventos
 
-**Publicados:** `search.query.executed, search.result.opened, search.result.feedback_received, search.document.indexed, search.document.removed, search.embedding.generated, search.reindex.completed, search.reindex.failed`
+**Publicados:**
+```text
+search.query.executed
+search.result.opened
+search.result.feedback_received
+search.document.indexed
+search.document.removed
+search.embedding.generated
+search.reindex.completed
+search.reindex.failed
+```
 
-**Consumidos:** `party.created/updated, product.created/updated, sale.created/updated, invoice.issued/updated, transaction.created/updated, inventory.updated, document.attached, dashboard.widget.updated`
+**Consumidos:**
+```text
+party.created
+party.updated
+product.created
+product.updated
+sale.created
+sale.updated
+invoice.issued
+invoice.updated
+transaction.created
+transaction.updated
+inventory.updated
+document.attached
+dashboard.widget.updated
+```
 
 ## 18. Observabilidade
 
-**Métricas:** `search_latency_ms, search_result_count, search_zero_results_count, search_permission_filtered_count, search_semantic_latency_ms, search_embedding_queue_size, search_reindex_duration_ms, search_click_through_rate, search_ai_context_usage_count`
+Métricas: `search_latency_ms, search_result_count, search_zero_results_count, search_permission_filtered_count, search_semantic_latency_ms, search_embedding_queue_size, search_reindex_duration_ms, search_click_through_rate, search_ai_context_usage_count`.
 
-**Logs:** `query_id, user_id, module, scope, entity_types, latency_ms, result_count, filtered_count, audit_required`
+Logs contêm: `query_id, user_id, module, scope, entity_types, latency_ms, result_count, filtered_count, audit_required`.
 
-**Tracing:** `request_id, correlation_id, query_id`
+Toda busca relevante carrega: `request_id, correlation_id, query_id`.
 
 ## 19. Frontend
 
-**Busca global (topbar):** digitar sem fechar dropdown, scroll funcional, agrupar por tipo, resultado compacto, ação primária, evitar poluir com dado sensível, navegar para detalhe.
+**Busca global** (topbar) — digitar mantém foco sem fechar dropdown; dropdown com scroll funcional; agrupar resultados por tipo; exibir resultado compacto; permitir ação primária; evitar poluir com informação sensível; navegar para detalhe quando aplicável.
 
-**Por módulo** — ex. Vendas: cliente > produto > serviço > orçamento > venda; Estoque: produto > lote > validade > rua > rack > coluna.
+**Busca em módulo** — cada módulo ajusta entidades e ranking. Ex. Vendas: prioridade cliente, produto, serviço, orçamento, venda. Ex. Estoque: prioridade produto, lote, validade, rua, rack, coluna.
 
 **Estados visuais obrigatórios:** idle, digitando, carregando, sem resultados, resultado restrito, erro, resultado selecionado.
 
 ## 20. Performance
 
-| Tipo | Meta (p95) |
+| Tipo | Meta |
 |---|---:|
-| Autocomplete | 150ms |
-| Busca global | 400ms |
-| Busca módulo | 300ms |
-| Busca semântica | 1200ms |
-| Busca para IA | 1500ms |
+| Autocomplete | até 150ms p95 |
+| Busca global | até 400ms p95 |
+| Busca módulo | até 300ms p95 |
+| Busca semântica | até 1200ms p95 |
+| Busca para IA | até 1500ms p95 |
 
-**Cache permitido:** sugestões comuns, resultados públicos de baixa sensibilidade, permissões efetivas, embeddings, consultas frequentes por módulo.
-
-**Não cachear sem cuidado:** dados financeiros, pessoais, fiscais sensíveis, respostas dependentes de permissão granular.
+**Cache** — pode haver para sugestões comuns, resultados públicos de baixa sensibilidade, permissões efetivas, embeddings e consultas frequentes por módulo. Não cachear sem cuidado: dados financeiros, dados pessoais, dados fiscais sensíveis, respostas dependentes de permissão granular.
 
 ## 21. Riscos
 
 | Risco | Mitigação |
 |---|---|
-| Vazamento entre unidades | Pre-filter por escopo + post-filter por permissão |
-| Busca lenta | Read models, índices, reindexação assíncrona |
-| IA recebendo dados demais | Limite, ranking, facts, Permission Guard |
-| Resultado irrelevante | Feedback, ranking por contexto, aliases |
+| Vazamento de dados entre unidades | Pre-filter por escopo e post-filter por permissão |
+| Busca lenta | Read models, índices e reindexação assíncrona |
+| IA receber dados demais | Limite, ranking, facts e Permission Guard |
+| Resultado irrelevante | Feedback, ranking por contexto e aliases |
 | Duplicidade de busca por módulo | Search Service como contrato único |
-| Custo alto de embeddings | Gerar apenas para entidades que precisam |
-| Dados obsoletos no índice | Eventos, source_version, reindexação |
+| Custo alto de embeddings | Gerar embeddings apenas para entidades que precisam |
+| Dados obsoletos no índice | Eventos, source_version e reindexação |
 
 ## 22. Fora de escopo nesta versão
 
-Elasticsearch, OpenSearch, banco vetorial externo, UI administrativa final de ranking, modelo definitivo de embeddings, sincronização multi-região, busca offline mobile, OCR completo para documentos escaneados. Podem virar Specs próprios ou decisões futuras.
+Elasticsearch, OpenSearch, banco vetorial externo, UI administrativa final de ranking, modelo definitivo de embeddings, sincronização multi-região, busca offline mobile, OCR completo para documentos escaneados. Esses temas podem virar Specs próprios ou decisões futuras.
 
 ## 23. Critérios de aceite
 
-- Índice central de busca existe; busca global usa o Search Service.
-- Busca por módulo limita entidades; permissão aplicada antes do retorno.
+- Existe índice central de busca.
+- Busca global usa o Search Service.
+- Busca por módulo pode limitar entidades.
+- Permissão é aplicada antes do retorno.
 - Busca textual funciona para códigos, nomes, documentos e IDs.
-- Busca semântica funciona para contexto de IA; híbrida combina texto, vetor, contexto e recência.
-- Entidades principais indexadas por eventos; reindexação executável.
+- Busca semântica funciona para contexto de IA.
+- Busca híbrida combina texto, vetor, contexto e recência.
+- Entidades principais são indexadas por eventos.
+- Reindexação pode ser executada.
 - MCP tools usam Search Service sem acessar banco diretamente.
 - AI Service recupera contexto permitido pelo Search Service.
-- Consultas sensíveis são auditadas; métricas básicas de busca são coletadas.
+- Consultas sensíveis são auditadas.
+- Métricas básicas de busca são coletadas.
 
 ## 24. Próximos passos
 
-1. Schema Prisma/PostgreSQL de `platform.search_documents`.
-2. Contrato OpenAPI (global, módulo, semântica, híbrida).
+1. Definir schema Prisma/PostgreSQL de `platform.search_documents`.
+2. Definir contrato OpenAPI de busca global, módulo, semântica e híbrida.
 3. Mapear entidades indexáveis por domínio.
 4. Definir eventos de indexação por entidade.
-5. Estratégia inicial de embeddings com pgvector.
-6. Permission Guard integrado ao Search Service.
-7. Spec complementar `ai-service.md`.
-8. Protótipo de busca natural para Financeiro e Vendas.
+5. Criar estratégia inicial de embeddings com pgvector.
+6. Definir Permission Guard integrado ao Search Service.
+7. Criar Spec complementar de `ai-service.md`.
+8. Criar protótipo de busca natural para Financeiro e Vendas.

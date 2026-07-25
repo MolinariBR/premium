@@ -1,71 +1,43 @@
-# Spec — Dominio Marketing
+# Spec — Domínio Marketing
 
-Versao: 1.0  
-Status: proposta operacional  
-Data: 20/07/2026  
+Versão: 1.0
+Status: proposta operacional
+Data: 20/07/2026
 Base arquitetural: ADR-002, ADR-007, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/domains/crm.md, Specs/domains/commercial.md, Specs/domains/product-catalog.md, Specs/platform-services/permission-security.md
 
 ## 1. Objetivo
 
-Definir o Dominio Marketing do Lub System.
+Definir o Domínio Marketing do Lub System: responsável por campanhas, audiências, origem de clientes, canais, atribuição, custo de aquisição, ROI, ROAS, promoção, automações comerciais, calendário de campanhas e leitura de impacto sobre vendas, recompra e relacionamento.
 
-Este dominio e responsavel por campanhas, audiencias, origem de clientes, canais, atribuicao, custo de aquisicao, ROI, ROAS, promocao, automacoes comerciais, calendario de campanhas e leitura de impacto sobre vendas, recompra e relacionamento.
-
-Ele responde:
-
-- Qual campanha esta ativa?
-- Para quem a campanha deve ir?
-- Qual canal usar?
-- Qual produto, categoria ou servico promover?
-- Qual cliente foi originado por qual canal?
-- Quanto custou adquirir ou reativar clientes?
-- Qual campanha gerou venda?
-- Qual campanha destruiu margem?
-- Qual retorno financeiro existe?
-- Qual audiencia esta performando?
-- Qual acao deve ser pausada, reforcada ou revista?
+Responde: qual campanha está ativa, para quem deve ir, qual canal usar, qual produto/categoria/serviço promover, qual cliente veio de qual canal, quanto custou adquirir ou reativar clientes, qual campanha gerou venda ou destruiu margem, qual retorno financeiro existe, qual audiência está performando e qual ação deve ser pausada, reforçada ou revista.
 
 ## 2. Limite de responsabilidade
 
-Marketing nao deve assumir CRM, venda, preco, comunicacao tecnica ou financeiro.
+Marketing não assume CRM, venda, preço, comunicação técnica ou financeiro.
 
 | Responsabilidade | Dono |
 |---|---|
-| Campanhas, audiencias, origem, atribuicao, ROI, ROAS e automacoes promocionais | Dominio Marketing / Marketing Engine |
+| Campanhas, audiências, origem, atribuição, ROI, ROAS e automações promocionais | Domínio Marketing / Marketing Engine |
 | Cliente, carteira, relacionamento, RFM, LTV, churn e recompra | CRM / Relationship Engine |
-| Venda, orcamento, pedido, conversao e PDV | Commercial Engine |
-| Preco, desconto, margem, comissao, Flex e politica de preco | Pricing Service |
+| Venda, orçamento, pedido, conversão e PDV | Commercial Engine |
+| Preço, desconto, margem, comissão, Flex e política de preço | Pricing Service |
 | Envio por WhatsApp, e-mail, SMS ou canal externo | Communication Service |
-| Integracoes com Meta, Google, marketplace, e-commerce e pixels | Integration Service |
+| Integrações com Meta, Google, marketplace, e-commerce e pixels | Integration Service |
 | Custos financeiros, pagamentos e despesas | Financial Engine |
-| Produto, servico, categoria, imagem e atributos | Catalog Engine |
-| Permissao, consentimento operacional e escopo | Permission & Security |
+| Produto, serviço, categoria, imagem e atributos | Catalog Engine |
+| Permissão, consentimento operacional e escopo | Permission & Security |
 | Auditoria | Audit Service |
-| Relatorios e exports | Reporting & Print |
+| Relatórios e exports | Reporting & Print |
 
 ## 3. Problema
 
-Marketing em ERP geralmente aparece como relatorio ou campo de origem, e nao como processo conectado a cliente, venda, margem e recompra.
+Marketing em ERP geralmente aparece como relatório ou campo de origem, não como processo conectado a cliente, venda, margem e recompra. Isso gera: campanhas sem atribuição confiável, origem de cliente preenchida manualmente e esquecida, ROI/ROAS calculados fora do ERP, campanhas gerando venda sem medir margem, audiência montada sem respeitar carteira/unidade/consentimento, vendedores sem saber qual campanha trouxe o cliente, CRM identificando oportunidade sem Marketing acionar, promoções criadas sem impacto claro em estoque e pricing, e dificuldade para pausar campanhas que trazem venda ruim.
 
-Isso gera:
+Marketing deve ser um domínio de inteligência comercial, não apenas disparo de mensagem.
 
-- campanhas sem atribuicao confiavel;
-- origem de cliente preenchida manualmente e esquecida;
-- ROI e ROAS calculados fora do ERP;
-- campanhas gerando venda sem medir margem;
-- audiencia montada sem respeitar carteira, unidade e consentimento;
-- vendedores sem saber qual campanha trouxe o cliente;
-- CRM identificando oportunidade, mas Marketing nao acionando;
-- promoções criadas sem impacto claro em estoque e pricing;
-- dificuldade para pausar campanhas que trazem venda ruim.
+## 4. Decisão
 
-Marketing deve ser um dominio de inteligencia comercial, nao apenas disparo de mensagem.
-
-## 4. Decisao
-
-O Lub System deve implementar um Marketing Engine como motor especializado para campanhas, audiencias, atribuicao e impacto.
-
-Fluxo conceitual:
+Implementar um Marketing Engine como motor especializado para campanhas, audiências, atribuição e impacto.
 
 ```text
 CRM identifica segmento, oportunidade ou risco
@@ -89,203 +61,39 @@ Marketing calcula atribuicao, CAC, ROI e ROAS
 Analytics, CRM, Comercial e IA recebem read models
 ```
 
-Marketing nao deve enviar mensagem diretamente. Ele orquestra campanha e delega envio ao Communication Service ou Integration Service.
+Marketing não envia mensagem diretamente — orquestra campanha e delega envio ao Communication Service ou Integration Service.
 
-## 5. Principios
+## 5. Princípios
 
-### 5.1 Campanha precisa de objetivo
+**5.1 Campanha precisa de objetivo** — aquisição, reativação, recompra, upsell, cross-sell, liquidação, desova de estoque, lançamento, pós-venda, relacionamento ou institucional.
 
-Toda campanha deve ter objetivo claro:
+**5.2 Audiência vem de contexto autorizado** — pode usar dados de CRM, Comercial, Produto, Estoque e Financeiro, sempre respeitando Permission.
 
-- aquisicao;
-- reativacao;
-- recompra;
-- upsell;
-- cross-sell;
-- liquidacao;
-- desova de estoque;
-- lancamento;
-- pos-venda;
-- relacionamento;
-- institucional.
+**5.3 Marketing não decide preço sozinho** — campanha pode solicitar desconto, oferta, cupom ou condição; o Pricing Service valida margem, limite, Flex e impacto.
 
-### 5.2 Audiencia vem de contexto autorizado
+**5.4 Origem precisa ser rastreável** — lead, cliente, venda e oportunidade preservam origem: campanha, canal, criativo, vendedor, unidade, landing page, cupom, UTM, referral, atendimento.
 
-Audiencia pode usar dados de CRM, Comercial, Produto, Estoque e Financeiro, mas sempre respeitando Permission.
+**5.5 Resultado precisa considerar margem** — campanha boa não é só a que vende; precisa considerar receita, margem, custo, ticket, recompra, inadimplência quando relevante, impacto em estoque e efeito em relacionamento.
 
-### 5.3 Marketing nao decide preco sozinho
-
-Campanha pode solicitar desconto, oferta, cupom ou condicao.
-
-Pricing Service valida margem, limite, Flex e impacto.
-
-### 5.4 Origem precisa ser rastreavel
-
-Lead, cliente, venda e oportunidade devem preservar origem:
-
-- campanha;
-- canal;
-- criativo;
-- vendedor;
-- unidade;
-- landing page;
-- cupom;
-- UTM;
-- referral;
-- atendimento.
-
-### 5.5 Resultado precisa considerar margem
-
-Campanha boa nao e apenas campanha que vende.
-
-Ela precisa considerar:
-
-- receita;
-- margem;
-- custo;
-- ticket;
-- recompra;
-- inadimplencia quando relevante;
-- impacto em estoque;
-- efeito em relacionamento.
-
-### 5.6 Consentimento e preferencia importam
-
-Marketing deve respeitar:
-
-- canal preferido;
-- opt-in;
-- opt-out;
-- frequencia maxima;
-- horario permitido;
-- carteira;
-- unidade;
-- restricoes legais e internas.
+**5.6 Consentimento e preferência importam** — respeitar canal preferido, opt-in/opt-out, frequência máxima, horário permitido, carteira, unidade e restrições legais/internas.
 
 ## 6. Capacidades
 
-### 6.1 Campanhas
+**6.1 Campanhas** — criar, definir objetivo/período/unidade/responsável/canais/audiência/produtos/oferta/verba/metas, aprovar, ativar, pausar, encerrar, medir resultado.
 
-Deve permitir:
+**6.2 Audiências** — criar manual, por regra, por CRM, por recompra, por risco de churn, por categoria comprada, por cidade/região, por unidade, por vendedor/carteira; excluir bloqueados e opt-out; simular tamanho e impacto.
 
-- criar campanha;
-- definir objetivo;
-- definir periodo;
-- definir unidade;
-- definir responsavel;
-- definir canais;
-- definir audiencia;
-- definir produtos/categorias;
-- definir oferta;
-- definir verba;
-- definir metas;
-- aprovar;
-- ativar;
-- pausar;
-- encerrar;
-- medir resultado.
+**6.3 Ofertas e promoções** — associar produto/categoria/serviço/combo; solicitar desconto, preço promocional ou cupom; definir validade e limites por cliente/unidade; validar margem com Pricing; bloquear oferta quando destruir margem.
 
-### 6.2 Audiencias
+**6.4 Atribuição** — registrar origem de lead/cliente/oportunidade/venda; associar campanha a venda, reativação ou recompra; calcular atribuição direta e assistida; preservar UTM ou código de campanha.
 
-Deve permitir:
+**6.5 Canais** — WhatsApp, e-mail, SMS quando aplicável, telefone, balcão, e-commerce, marketplace, redes sociais, visita do vendedor, landing page, cupom impresso. O envio técnico pertence a Communication/Integration.
 
-- criar audiencia manual;
-- criar audiencia por regra;
-- criar audiencia por CRM;
-- criar audiencia por recompra;
-- criar audiencia por risco de churn;
-- criar audiencia por categoria comprada;
-- criar audiencia por cidade/regiao;
-- criar audiencia por unidade;
-- criar audiencia por vendedor/carteira;
-- excluir clientes bloqueados;
-- excluir opt-out;
-- simular tamanho e impacto.
+**6.6 Calendário** — calendário de campanhas, sazonalidade, campanhas por unidade/categoria/data comercial, bloqueio de conflito, previsão de estoque e equipe necessária.
 
-### 6.3 Ofertas e promocoes
-
-Deve permitir:
-
-- associar produto;
-- associar categoria;
-- associar servico;
-- associar combo;
-- solicitar desconto;
-- solicitar preco promocional;
-- solicitar cupom;
-- definir validade;
-- definir limite por cliente;
-- definir limite por unidade;
-- validar margem com Pricing;
-- bloquear oferta quando destruir margem.
-
-### 6.4 Atribuicao
-
-Deve permitir:
-
-- registrar origem do lead;
-- registrar origem do cliente;
-- registrar origem da oportunidade;
-- registrar origem da venda;
-- associar campanha a venda;
-- associar campanha a reativacao;
-- associar campanha a recompra;
-- calcular atribuicao direta;
-- calcular atribuicao assistida;
-- preservar UTM ou codigo de campanha.
-
-### 6.5 Canais
-
-Deve permitir campanhas por:
-
-- WhatsApp;
-- e-mail;
-- SMS quando aplicavel;
-- telefone;
-- balcão;
-- e-commerce;
-- marketplace;
-- redes sociais;
-- visita do vendedor;
-- landing page;
-- cupom impresso.
-
-Envio tecnico pertence a Communication/Integration.
-
-### 6.6 Calendario
-
-Deve permitir:
-
-- calendario de campanhas;
-- sazonalidade;
-- campanhas por unidade;
-- campanhas por categoria;
-- campanhas por data comercial;
-- bloqueio de conflito;
-- previsao de estoque necessario;
-- previsao de equipe necessaria.
-
-### 6.7 Performance
-
-Deve permitir:
-
-- medir alcance;
-- medir abertura;
-- medir clique;
-- medir resposta;
-- medir conversao;
-- medir receita;
-- medir margem;
-- medir custo;
-- medir CAC;
-- medir ROI;
-- medir ROAS;
-- medir recompra;
-- medir churn evitado.
+**6.7 Performance** — medir alcance, abertura, clique, resposta, conversão, receita, margem, custo, CAC, ROI, ROAS, recompra, churn evitado.
 
 ## 7. Entidades principais
-
-### 7.1 Entidades do dominio
 
 ```text
 marketing_campaign
@@ -308,293 +116,67 @@ marketing_source
 marketing_opt_out
 ```
 
-### 7.2 Entidades reutilizadas
+Entidades reutilizadas:
 
 | Entidade | Origem |
 |---|---|
 | Cliente, segmento, RFM, LTV e churn | CRM |
-| Venda, orcamento e conversao | Comercial |
-| Produto, categoria e imagem | Produto/Catalogo |
-| Preco, desconto, margem e Flex | Pricing Service |
+| Venda, orçamento e conversão | Comercial |
+| Produto, categoria e imagem | Produto/Catálogo |
+| Preço, desconto, margem e Flex | Pricing Service |
 | Saldo e validade | Estoque |
 | Despesa/custo de campanha | Financeiro |
 | Mensagem e template | Communication Service |
 | Canais externos | Integration Service |
-| Usuario, vendedor e equipe | Pessoas+ |
+| Usuário, vendedor e equipe | Pessoas+ |
 
 ## 8. Lifecycles
 
-### 8.1 Campanha
+**Campanha:** `draft → planning → pending_approval → approved → active → closed`
+Estados alternativos: `paused, rejected, cancelled, expired, archived`
 
-```text
-draft
-↓
-planning
-↓
-pending_approval
-↓
-approved
-↓
-active
-↓
-closed
-```
+**Audiência:** `draft → building → ready → used`
+Estados alternativos: `invalid, expired, restricted, archived`
 
-Estados alternativos:
+**Oferta:** `draft → pricing_validation → approved → active → expired`
+Estados alternativos: `rejected_by_margin, paused, cancelled, exhausted`
 
-```text
-paused
-rejected
-cancelled
-expired
-archived
-```
+**Experimento:** `draft → running → measuring → completed`
+Estados alternativos: `stopped, inconclusive, winner_selected`
 
-### 8.2 Audiencia
+## 9. Métricas
 
-```text
-draft
-↓
-building
-↓
-ready
-↓
-used
-```
+**CAC** considera: custo total da campanha, clientes novos atribuídos, período, unidade, canal, segmento.
 
-Estados alternativos:
+**ROI** considera: receita atribuída, margem atribuída quando permitida, custo de campanha, custo operacional quando disponível.
 
-```text
-invalid
-expired
-restricted
-archived
-```
+**ROAS** considera: receita atribuída, gasto de mídia, canal, campanha, período.
 
-### 8.3 Oferta
-
-```text
-draft
-↓
-pricing_validation
-↓
-approved
-↓
-active
-↓
-expired
-```
-
-Estados alternativos:
-
-```text
-rejected_by_margin
-paused
-cancelled
-exhausted
-```
-
-### 8.4 Experimento
-
-```text
-draft
-↓
-running
-↓
-measuring
-↓
-completed
-```
-
-Estados alternativos:
-
-```text
-stopped
-inconclusive
-winner_selected
-```
-
-## 9. Metricas
-
-### 9.1 CAC
-
-CAC deve considerar:
-
-- custo total da campanha;
-- clientes novos atribuídos;
-- periodo;
-- unidade;
-- canal;
-- segmento.
-
-### 9.2 ROI
-
-ROI deve considerar:
-
-- receita atribuida;
-- margem atribuida quando permitida;
-- custo de campanha;
-- custo operacional quando disponivel.
-
-### 9.3 ROAS
-
-ROAS deve considerar:
-
-- receita atribuida;
-- gasto de midia;
-- canal;
-- campanha;
-- periodo.
-
-### 9.4 Conversao
-
-Conversao deve poder ser medida por:
-
-- lead para cliente;
-- cliente impactado para compra;
-- oportunidade para venda;
-- clique para orcamento;
-- cupom para venda;
-- cliente em risco para reativado.
+**Conversão** pode ser medida por: lead para cliente, cliente impactado para compra, oportunidade para venda, clique para orçamento, cupom para venda, cliente em risco para reativado.
 
 ## 10. Processos principais
 
-### 10.1 Criar campanha de recompra
+**Campanha de recompra:** CRM identifica clientes em janela de recompra → Marketing cria audiência → Permission valida escopo/dados → Catálogo define itens elegíveis → Pricing valida oferta → Communication agenda envio → Comercial recebe oportunidades qualificadas → Marketing acompanha conversão e recompra.
 
-1. CRM identifica clientes em janela de recompra.
-2. Marketing cria audiencia.
-3. Permission valida escopo e dados.
-4. Produto/Catalogo define itens elegiveis.
-5. Pricing valida oferta.
-6. Communication agenda envio.
-7. Comercial recebe oportunidades qualificadas.
-8. Marketing acompanha conversao e recompra.
+**Campanha de desova de estoque:** Estoque identifica produto parado ou vencendo → Marketing cria campanha de liquidação → Pricing simula desconto e margem → CRM define audiência mais aderente → campanha é aprovada → resultados alimentam estoque, pricing e analytics.
 
-### 10.2 Campanha de desova de estoque
+**Registrar origem de cliente:** cliente entra por canal → Marketing registra origem → CRM cria/atualiza perfil → Comercial acompanha conversão → atribuição é calculada quando houver venda.
 
-1. Estoque identifica produto parado ou vencendo.
-2. Marketing cria campanha de liquidacao.
-3. Pricing simula desconto e margem.
-4. CRM define audiencia mais aderente.
-5. Campanha e aprovada.
-6. Resultados alimentam estoque, pricing e analytics.
+**Pausar campanha ruim:** Analytics detecta ROAS baixo ou margem negativa → Marketing Engine abre alerta → usuário revisa campanha → campanha é pausada ou ajustada → auditoria registra decisão.
 
-### 10.3 Registrar origem de cliente
-
-1. Cliente entra por canal.
-2. Marketing registra origem.
-3. CRM cria ou atualiza perfil.
-4. Comercial acompanha conversao.
-5. Atribuicao e calculada quando houver venda.
-
-### 10.4 Pausar campanha ruim
-
-1. Analytics detecta ROAS baixo ou margem negativa.
-2. Marketing Engine abre alerta.
-3. Usuario revisa campanha.
-4. Campanha e pausada ou ajustada.
-5. Auditoria registra decisao.
-
-### 10.5 Experimento A/B
-
-1. Usuario cria duas variantes.
-2. Audiencia e dividida.
-3. Communication/Integration executa envios.
-4. Resultados sao medidos.
-5. Variante vencedora e marcada.
-6. Campanha pode continuar com melhor criativo/oferta.
+**Experimento A/B:** usuário cria duas variantes → audiência é dividida → Communication/Integration executa envios → resultados são medidos → variante vencedora é marcada → campanha pode continuar com melhor criativo/oferta.
 
 ## 11. UI/UX operacional
 
-### 11.1 Pagina Marketing
+**Página Marketing** contém: campanhas ativas e planejadas, audiências, calendário, performance por canal, origem de clientes, ROI/ROAS/CAC, oportunidades vindas de CRM, fila de atenção `!` e leitura de marketing `?`.
 
-Deve conter:
+**Tabela de campanhas** — colunas: campanha, objetivo, audiência, canal, período, verba, retorno, status, detalhes, ações. Drawer: regras de audiência, criativos, ofertas, produtos, validação de pricing, origem, atribuição, custo, vendas atribuídas, margem, timeline, auditoria.
 
-- campanhas ativas;
-- campanhas planejadas;
-- audiencias;
-- calendario;
-- performance por canal;
-- origem de clientes;
-- ROI/ROAS/CAC;
-- oportunidades vindas de CRM;
-- fila de atencao `!`;
-- leitura de marketing `?`.
+**Drawer de campanha** — blocos: resumo, objetivo, audiência, canais, oferta, calendário, verba, performance, atribuição, impacto em vendas/margem/estoque, recomendações, auditoria.
 
-### 11.2 Tabela de campanhas
+**Fila de atenção `!`** — campanha com margem negativa, ROAS baixo, audiência com opt-out alto, campanha vencendo, campanha sem atribuição, verba acima do planejado, campanha aprovada sem estoque suficiente, origem de cliente indefinida, oportunidade CRM sem campanha.
 
-Colunas recomendadas:
-
-- campanha;
-- objetivo;
-- audiencia;
-- canal;
-- periodo;
-- verba;
-- retorno;
-- status;
-- detalhes;
-- acoes.
-
-Campos para drawer:
-
-- regras de audiencia;
-- criativos;
-- ofertas;
-- produtos;
-- validacao de pricing;
-- origem;
-- atribuicao;
-- custo;
-- vendas atribuídas;
-- margem;
-- timeline;
-- auditoria.
-
-### 11.3 Drawer de campanha
-
-Blocos:
-
-- resumo;
-- objetivo;
-- audiencia;
-- canais;
-- oferta;
-- calendario;
-- verba;
-- performance;
-- atribuicao;
-- impacto em vendas;
-- impacto em margem;
-- impacto em estoque;
-- recomendacoes;
-- auditoria.
-
-### 11.4 Fila de atencao
-
-Botao compacto `!` abre drawer com:
-
-- campanha com margem negativa;
-- campanha com ROAS baixo;
-- audiencia com opt-out alto;
-- campanha vencendo;
-- campanha sem atribuicao;
-- verba acima do planejado;
-- campanha aprovada sem estoque suficiente;
-- origem de cliente indefinida;
-- oportunidade CRM sem campanha.
-
-### 11.5 Leitura de marketing
-
-Botao compacto `?` explica:
-
-- por que uma campanha performou;
-- por que ROAS caiu;
-- qual audiencia respondeu melhor;
-- qual canal trouxe clientes;
-- qual campanha gerou recompra;
-- qual oferta afetou margem;
-- o que pausar ou reforcar.
+**Leitura de marketing `?`** — explica por que uma campanha performou, por que ROAS caiu, qual audiência respondeu melhor, qual canal trouxe clientes, qual campanha gerou recompra, qual oferta afetou margem, e o que pausar ou reforçar.
 
 ## 12. APIs conceituais
 
@@ -622,8 +204,7 @@ GET /marketing/performance
 
 ## 13. Eventos
 
-### 13.1 Eventos publicados
-
+**Publicados:**
 ```text
 marketing.campaign_created
 marketing.campaign_submitted
@@ -642,8 +223,7 @@ marketing.performance_snapshot_updated
 marketing.campaign_alert_created
 ```
 
-### 13.2 Eventos consumidos
-
+**Consumidos:**
 ```text
 crm.customer_segment_updated
 crm.customer_repurchase_signal_created
@@ -661,57 +241,19 @@ communication.message_failed
 integration.ad_platform_metric_received
 ```
 
-## 14. Permissoes
+## 14. Permissões
 
-Permissoes minimas:
+Mínimas: `marketing.campaign.view, marketing.campaign.create, marketing.campaign.update, marketing.campaign.approve, marketing.campaign.activate, marketing.campaign.pause, marketing.campaign.close, marketing.audience.view, marketing.audience.create, marketing.audience.refresh, marketing.offer.view, marketing.offer.create, marketing.offer.validate, marketing.attribution.view, marketing.performance.view, marketing.spend.view, marketing.export`.
 
-- `marketing.campaign.view`
-- `marketing.campaign.create`
-- `marketing.campaign.update`
-- `marketing.campaign.approve`
-- `marketing.campaign.activate`
-- `marketing.campaign.pause`
-- `marketing.campaign.close`
-- `marketing.audience.view`
-- `marketing.audience.create`
-- `marketing.audience.refresh`
-- `marketing.offer.view`
-- `marketing.offer.create`
-- `marketing.offer.validate`
-- `marketing.attribution.view`
-- `marketing.performance.view`
-- `marketing.spend.view`
-- `marketing.export`
+Sensíveis: ver custo de campanha, ver margem atribuída, criar audiência com dados sensíveis, exportar audiência, enviar campanha em massa, aprovar oferta promocional, pausar campanha ativa, ver clientes fora da carteira/unidade, integrar plataforma externa.
 
-Permissoes sensiveis:
+## 15. Inteligência artificial
 
-- ver custo de campanha;
-- ver margem atribuida;
-- criar audiencia com dados sensiveis;
-- exportar audiencia;
-- enviar campanha em massa;
-- aprovar oferta promocional;
-- pausar campanha ativa;
-- ver clientes fora da carteira/unidade;
-- integrar plataforma externa.
+O Copiloto de Marketing responde com campanha, audiência, canal, origem, conversão, custo e impacto comercial.
 
-## 15. Inteligencia artificial
-
-O Copiloto de Marketing deve responder com campanha, audiencia, canal, origem, conversao, custo e impacto comercial.
-
-Perguntas esperadas:
-
-- "Qual campanha devo pausar?"
-- "Por que o ROAS caiu?"
-- "Qual audiencia converteu melhor?"
-- "Quais clientes devo impactar para recompra?"
-- "Essa promocao vai destruir margem?"
-- "Qual canal trouxe mais clientes novos?"
-- "Quanto custou reativar esses clientes?"
-- "Qual campanha ajudou a vender produtos parados?"
+Perguntas esperadas: "Qual campanha devo pausar?", "Por que o ROAS caiu?", "Qual audiência converteu melhor?", "Quais clientes devo impactar para recompra?", "Essa promoção vai destruir margem?", "Qual canal trouxe mais clientes novos?", "Quanto custou reativar esses clientes?", "Qual campanha ajudou a vender produtos parados?"
 
 Tools candidatas:
-
 ```text
 marketing_get_campaign
 marketing_get_campaign_performance
@@ -725,180 +267,56 @@ marketing_suggest_reactivation_campaign
 marketing_compare_channels
 ```
 
-Resposta ruim:
-
-```text
-A campanha apresenta variacoes de performance entre canais.
-```
-
-Resposta melhor:
-
-```text
-Eu pausaria a campanha de filtros no Instagram. Ela gerou R$ 8.400 em receita, mas a margem atribuida ficou em 12% depois do desconto. A campanha de WhatsApp para clientes em recompra gerou menos alcance, mas converteu 3,1x melhor e manteve margem de 28%.
-```
+Resposta ruim: "A campanha apresenta variações de performance entre canais."
+Resposta melhor: "Eu pausaria a campanha de filtros no Instagram. Ela gerou R$ 8.400 em receita, mas a margem atribuída ficou em 12% depois do desconto. A campanha de WhatsApp para clientes em recompra gerou menos alcance, mas converteu 3,1x melhor e manteve margem de 28%."
 
 ## 16. Indicadores
 
-Indicadores minimos:
-
-- campanhas ativas;
-- campanhas planejadas;
-- campanhas pausadas;
-- audiencia total;
-- clientes impactados;
-- taxa de entrega;
-- taxa de abertura;
-- taxa de resposta;
-- taxa de clique;
-- taxa de conversao;
-- receita atribuida;
-- margem atribuida;
-- custo de campanha;
-- CAC;
-- ROI;
-- ROAS;
-- clientes novos por origem;
-- clientes reativados;
-- oportunidades geradas;
-- recompra gerada;
-- campanhas com alerta.
+Campanhas ativas/planejadas/pausadas, audiência total, clientes impactados, taxa de entrega/abertura/resposta/clique/conversão, receita atribuída, margem atribuída, custo de campanha, CAC, ROI, ROAS, clientes novos por origem, clientes reativados, oportunidades geradas, recompra gerada, campanhas com alerta.
 
 ## 17. Auditoria
 
-Auditar:
+Auditar: campanha criada/aprovada/ativada/pausada/encerrada, audiência criada/exportada, oferta criada/validada, custo alterado, verba alterada, canal alterado, acesso a margem/custo, origem alterada manualmente, integração externa alterada.
 
-- campanha criada;
-- campanha aprovada;
-- campanha ativada;
-- campanha pausada;
-- campanha encerrada;
-- audiencia criada;
-- audiencia exportada;
-- oferta criada;
-- oferta validada;
-- custo alterado;
-- verba alterada;
-- canal alterado;
-- acesso a margem/custo;
-- origem alterada manualmente;
-- integracao externa alterada.
-
-Dados obrigatorios:
-
-- usuario;
-- campanha;
-- audiencia;
-- campo alterado;
-- valor anterior;
-- valor novo;
-- motivo quando sensivel;
-- unidade/escopo;
-- horario;
-- correlation id.
+Dados obrigatórios: usuário, campanha, audiência, campo alterado, valor anterior, valor novo, motivo quando sensível, unidade/escopo, horário, correlation id.
 
 ## 18. Observabilidade
 
-Metricas:
+Métricas: `marketing_campaign_create_latency_ms, marketing_audience_build_latency_ms, marketing_audience_size, marketing_message_delivery_rate, marketing_conversion_rate, marketing_roas, marketing_roi, marketing_cac, marketing_attribution_update_latency_ms, marketing_external_metric_sync_failure_count`.
 
-```text
-marketing_campaign_create_latency_ms
-marketing_audience_build_latency_ms
-marketing_audience_size
-marketing_message_delivery_rate
-marketing_conversion_rate
-marketing_roas
-marketing_roi
-marketing_cac
-marketing_attribution_update_latency_ms
-marketing_external_metric_sync_failure_count
-```
+Alertas: ROAS abaixo do limite, ROI negativo, campanha ativa sem estoque suficiente, campanha ativa sem atribuição, custo acima da verba, opt-out acima do normal, falha de sincronização de canal externo, oferta rejeitada por margem, audiência vazia, campanha disparada para escopo errado.
 
-Alertas:
+## 19. Regras de consistência
 
-- ROAS abaixo do limite;
-- ROI negativo;
-- campanha ativa sem estoque suficiente;
-- campanha ativa sem atribuicao;
-- custo acima da verba;
-- opt-out acima do normal;
-- falha de sincronizacao de canal externo;
-- oferta rejeitada por margem;
-- audiencia vazia;
-- campanha disparada para escopo errado.
-
-## 19. Regras de consistencia
-
-- Campanha ativa precisa ter objetivo, periodo, audiencia e canal.
-- Audiencia precisa respeitar Permission e opt-out.
-- Envio em massa deve usar Communication Service.
-- Integracao com canal externo deve usar Integration Service.
-- Oferta promocional precisa passar pelo Pricing quando impactar preco/margem.
-- Campanha nao deve alterar preco diretamente.
-- Campanha nao deve criar venda diretamente.
-- Atribuicao manual deve ser auditada.
-- Custo de campanha deve ser rastreavel.
-- Campanha sem estoque suficiente deve gerar alerta.
-- Exportacao de audiencia deve ser auditada.
+Campanha ativa precisa ter objetivo, período, audiência e canal. Audiência precisa respeitar Permission e opt-out. Envio em massa usa Communication Service; integração com canal externo usa Integration Service. Oferta promocional passa pelo Pricing quando impactar preço/margem. Campanha não altera preço nem cria venda diretamente. Atribuição manual é auditada. Custo de campanha é rastreável. Campanha sem estoque suficiente gera alerta. Exportação de audiência é auditada.
 
 ## 20. UI/UX esperada
 
-Marketing deve ser uma tela de decisao e operacao, nao uma vitrine de graficos.
+Marketing deve ser uma tela de decisão e operação, não uma vitrine de gráficos. Deve conter: cards compactos de performance, tabela de campanhas, calendário, drawer de campanha, comparativo por canal, leitura clara de ROI/ROAS/CAC, origem de clientes, alertas acionáveis, fila `!`, leitura `?`, filtros por unidade/canal/período/objetivo/status.
 
-Deve conter:
+Evitar: confundir alcance com resultado, esconder margem em relatório secundário, mostrar audiência sem explicar origem, duplicar dados que pertencem ao CRM, misturar disparo técnico com campanha, usar gráficos sem ação clara, exibir dados sensíveis sem permissão.
 
-- cards compactos de performance;
-- tabela de campanhas;
-- calendario;
-- drawer de campanha;
-- comparativo por canal;
-- leitura clara de ROI, ROAS e CAC;
-- origem de clientes;
-- alertas acionaveis;
-- fila `!`;
-- leitura `?`;
-- filtros por unidade, canal, periodo, objetivo e status.
+## 21. Critérios de aceite
 
-O que evitar:
+- Marketing Engine controla campanha, audiência, oferta, origem e atribuição.
+- CRM fornece segmentação e oportunidades sem Marketing assumir cadastro de cliente.
+- Pricing valida ofertas promocionais.
+- Communication/Integration executam canais.
+- Comercial publica conversões.
+- Financeiro fornece custo/despesa quando aplicável.
+- ROI, ROAS e CAC são calculados por read models.
+- Campanhas têm lifecycle claro.
+- IA responde com contexto de campanha e impacto.
+- Eventos alimentam CRM, Analytics, Search e Auditoria.
 
-- confundir alcance com resultado;
-- esconder margem em relatorio secundario;
-- mostrar audiencia sem explicar origem;
-- duplicar dados que pertencem ao CRM;
-- misturar disparo tecnico com campanha;
-- usar graficos sem acao clara;
-- exibir dados sensiveis sem permissao.
+## 22. Fora de escopo nesta versão
 
-## 21. Criterios de aceite
+CDP completo, plataforma própria de e-mail marketing, editor visual avançado de landing pages, compra automática de mídia, modelagem final de consentimento LGPD, integração final com Meta/Google, motor de recomendação publicitária completo.
 
-Este Spec sera considerado implementado quando:
+## 23. Próximos passos
 
-- Marketing Engine controlar campanha, audiencia, oferta, origem e atribuicao.
-- CRM fornecer segmentacao e oportunidades sem Marketing assumir cadastro de cliente.
-- Pricing validar ofertas promocionais.
-- Communication/Integration executarem canais.
-- Comercial publicar conversoes.
-- Financeiro fornecer custo/despesa quando aplicavel.
-- ROI, ROAS e CAC forem calculados por read models.
-- Campanhas tiverem lifecycle claro.
-- IA responder com contexto de campanha e impacto.
-- Eventos alimentarem CRM, Analytics, Search e Auditoria.
-
-## 22. Fora de escopo nesta versao
-
-Nao sera definido agora:
-
-- CDP completo.
-- Plataforma propria de e-mail marketing.
-- Editor visual avancado de landing pages.
-- Compra automatica de midia.
-- Modelagem final de consentimento LGPD.
-- Integracao final com Meta/Google.
-- Motor de recomendacao publicitaria completo.
-
-## 23. Proximos passos
-
-1. Criar Spec do Dominio Suporte/Atendimento.
-2. Criar Spec do Dominio Oficina.
-3. Criar Spec do Dominio BI/Analytics.
-4. Mapear futura pagina de Marketing contra este spec.
-5. Definir mocks de campanhas, audiencias, canais, origem e atribuicao.
+1. Criar Spec do Domínio Suporte/Atendimento.
+2. Criar Spec do Domínio Oficina.
+3. Criar Spec do Domínio BI/Analytics.
+4. Mapear futura página de Marketing contra este spec.
+5. Definir mocks de campanhas, audiências, canais, origem e atribuição.

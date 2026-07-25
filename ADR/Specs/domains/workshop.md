@@ -1,74 +1,44 @@
-# Spec — Dominio Oficina e Servicos Tecnicos
+# Spec — Domínio Oficina e Serviços Técnicos
 
-Versao: 1.0  
-Status: proposta operacional  
-Data: 20/07/2026  
+Versão: 1.0
+Status: proposta operacional
+Data: 20/07/2026
 Base arquitetural: ADR-002, ADR-007, ADR-008, ADR-010, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/domains/commercial.md, Specs/domains/product-catalog.md, Specs/domains/inventory.md, Specs/domains/people-hr.md, Specs/domains/fiscal.md, Specs/domains/financial.md
 
 ## 1. Objetivo
 
-Definir o Dominio Oficina e Servicos Tecnicos do Lub System.
+Definir o Domínio Oficina e Serviços Técnicos do Lub System: responsável por ordem de serviço, veículo/equipamento, checklist, diagnóstico, agenda, execução técnica, apontamento de mecânico, consumo de peças, retrabalho, produtividade, garantia de serviço e histórico técnico.
 
-Este dominio e responsavel por ordem de servico, veiculo/equipamento, checklist, diagnostico, agenda, execucao tecnica, apontamento de mecanico, consumo de pecas, retrabalho, produtividade, garantia de servico e historico tecnico.
-
-Ele responde:
-
-- Qual servico sera executado?
-- Qual veiculo ou equipamento sera atendido?
-- Quem e o cliente?
-- Quem e o mecanico responsavel?
-- Quais pecas serao usadas?
-- O estoque possui as pecas?
-- Qual checklist deve ser seguido?
-- O servico foi iniciado?
-- O servico foi concluido?
-- Houve retrabalho?
-- Qual historico tecnico existe?
-- Quando deve ocorrer a proxima manutencao?
+Responde: qual serviço será executado, qual veículo/equipamento será atendido, quem é o cliente e o mecânico responsável, quais peças serão usadas, o estoque possui as peças, qual checklist deve ser seguido, o serviço foi iniciado/concluído, houve retrabalho, qual histórico técnico existe, e quando deve ocorrer a próxima manutenção.
 
 ## 2. Limite de responsabilidade
 
-Oficina nao deve assumir venda, estoque, fiscal, financeiro, pricing ou cadastro de produto.
+Oficina não assume venda, estoque, fiscal, financeiro, pricing ou cadastro de produto.
 
 | Responsabilidade | Dono |
 |---|---|
-| Ordem de servico, checklist, execucao tecnica, apontamento, retrabalho e garantia de servico | Dominio Oficina / Workshop Engine |
-| Venda do servico, orcamento e cliente da operacao | Commercial Engine |
-| Cadastro do servico, peca, kit e atributos | Catalog Engine |
-| Disponibilidade, reserva e consumo de pecas | Stock Engine |
-| Preco, margem, comissao e Flex | Pricing Service |
-| Mecanico, equipe, jornada, produtividade e folha | People Engine |
+| Ordem de serviço, checklist, execução técnica, apontamento, retrabalho e garantia de serviço | Domínio Oficina / Workshop Engine |
+| Venda do serviço, orçamento e cliente da operação | Commercial Engine |
+| Cadastro do serviço, peça, kit e atributos | Catalog Engine |
+| Disponibilidade, reserva e consumo de peças | Stock Engine |
+| Preço, margem, comissão e Flex | Pricing Service |
+| Mecânico, equipe, jornada, produtividade e folha | People Engine |
 | Documento fiscal e lifecycle fiscal | Fiscal Engine |
 | Recebimento, contas e baixa | Financial Engine |
 | Agenda e jobs recorrentes | Scheduler Service |
 | Mensagens ao cliente | Communication Service |
 | Fotos, laudos e anexos | File Service |
-| Permissoes e auditoria | Permission & Security / Audit |
+| Permissões e auditoria | Permission & Security / Audit |
 
 ## 3. Problema
 
-Servicos de oficina em ERP costumam ser tratados como item de venda simples ou observacao dentro de pedido.
+Serviços de oficina em ERP costumam ser tratados como item de venda simples ou observação dentro de pedido. Isso gera: serviço vendido sem controle técnico, mecânico sem fila clara, peça consumida sem rastreabilidade, checklist esquecido, retrabalho sem indicador, produtividade de mecânico invisível, histórico de veículo desconectado do cliente, próxima manutenção sem previsão, garantia de serviço sem lifecycle, e fiscal/financeiro misturados com execução técnica.
 
-Isso gera:
+Oficina precisa ser um domínio operacional próprio, conectado a venda e estoque, mas com workflow técnico independente.
 
-- servico vendido sem controle tecnico;
-- mecanico sem fila clara;
-- peca consumida sem rastreabilidade;
-- checklist esquecido;
-- retrabalho sem indicador;
-- produtividade de mecanico invisivel;
-- historico de veiculo desconectado do cliente;
-- proxima manutencao sem previsao;
-- garantia de servico sem lifecycle;
-- fiscal e financeiro misturados com execucao tecnica.
+## 4. Decisão
 
-Oficina precisa ser um dominio operacional proprio, conectado a venda e estoque, mas com workflow tecnico independente.
-
-## 4. Decisao
-
-O Lub System deve implementar um Workshop Engine para ordens de servico, execucao tecnica, checklist, apontamento, produtividade e historico.
-
-Fluxo conceitual:
+Implementar um Workshop Engine para ordens de serviço, execução técnica, checklist, apontamento, produtividade e histórico.
 
 ```text
 Cliente solicita servico
@@ -94,160 +64,39 @@ CRM recebe historico tecnico e proxima manutencao
 Analytics e IA recebem eventos
 ```
 
-Oficina controla execucao tecnica. Venda, estoque, financeiro e fiscal continuam donos de seus efeitos.
+Oficina controla execução técnica. Venda, estoque, financeiro e fiscal continuam donos de seus efeitos.
 
-## 5. Principios
+## 5. Princípios
 
-### 5.1 Ordem de servico e documento operacional
+**5.1 Ordem de serviço é documento operacional** — OS tem lifecycle próprio, responsável, checklist, itens, evidências, tempo e conclusão.
 
-OS deve ter lifecycle proprio, responsavel, checklist, itens, evidencias, tempo e conclusao.
+**5.2 Serviço vendido não é serviço executado** — venda confirma intenção comercial; Oficina confirma execução técnica.
 
-### 5.2 Servico vendido nao e servico executado
+**5.3 Peça usada precisa ser rastreável** — peça aplicada em serviço deve ter produto, quantidade, lote quando aplicável, origem de estoque, mecânico, OS, horário e motivo de substituição.
 
-Venda confirma intencao comercial.
+**5.4 Checklist reduz retrabalho** — guia a execução, garante padrão e gera evidência.
 
-Oficina confirma execucao tecnica.
+**5.5 Veículo/equipamento tem histórico** — cliente pode ter frota, veículos ou equipamentos; histórico técnico alimenta CRM, recompra e manutenção preditiva.
 
-### 5.3 Peca usada precisa ser rastreavel
-
-Peca aplicada em servico deve ter:
-
-- produto;
-- quantidade;
-- lote quando aplicavel;
-- origem de estoque;
-- mecanico;
-- OS;
-- horario;
-- motivo de substituicao.
-
-### 5.4 Checklist reduz retrabalho
-
-Checklist deve guiar execucao, garantir padrao e gerar evidencia.
-
-### 5.5 Veiculo/equipamento tem historico
-
-Cliente pode ter frota, veiculos ou equipamentos.
-
-Historico tecnico deve alimentar CRM, recompra e manutencao preditiva.
-
-### 5.6 Produtividade nao deve virar vigilância ruim
-
-Indicadores devem ajudar gestao operacional:
-
-- fila;
-- tempo medio;
-- capacidade;
-- retrabalho;
-- qualidade;
-- gargalos.
-
-Nao devem expor dados sensiveis sem permissao.
+**5.6 Produtividade não deve virar vigilância ruim** — indicadores ajudam gestão operacional (fila, tempo médio, capacidade, retrabalho, qualidade, gargalos) sem expor dados sensíveis sem permissão.
 
 ## 6. Capacidades
 
-### 6.1 Ordem de servico
+**6.1 Ordem de serviço** — criar, vincular cliente/venda-orçamento/veículo-equipamento/mecânico/unidade, definir prioridade e prazo, adicionar serviços e peças, iniciar, pausar, concluir, cancelar, reabrir.
 
-Deve permitir:
+**6.2 Checklist** — criar por tipo de serviço, exigir itens obrigatórios, registrar conforme/não conforme, anexar foto, registrar observação, bloquear conclusão quando item crítico faltar, versionar.
 
-- criar OS;
-- vincular cliente;
-- vincular venda/orcamento;
-- vincular veiculo/equipamento;
-- vincular mecanico;
-- vincular unidade;
-- definir prioridade;
-- definir prazo;
-- adicionar servicos;
-- adicionar pecas;
-- iniciar;
-- pausar;
-- concluir;
-- cancelar;
-- reabrir.
+**6.3 Agenda** — agendar atendimento, reservar box/baia quando aplicável, alocar mecânico, reagendar, controlar atraso, registrar chegada do cliente, estimar duração, visualizar capacidade.
 
-### 6.2 Checklist
+**6.4 Execução técnica** — iniciar serviço, apontar tempo e etapa, solicitar peça, registrar diagnóstico/laudo/impedimento, pausar por falta de peça, concluir.
 
-Deve permitir:
+**6.5 Peças e consumo** — consultar disponibilidade, reservar, consumir, devolver peça não usada, substituir peça prevista, registrar lote e validade quando aplicável, abrir divergência.
 
-- criar checklist por tipo de servico;
-- exigir itens obrigatorios;
-- registrar conforme/nao conforme;
-- anexar foto;
-- registrar observacao;
-- bloquear conclusao quando item critico faltar;
-- versionar checklist.
+**6.6 Garantia e retrabalho** — abrir retrabalho, vincular OS original, registrar causa/responsável/custo/garantia, concluir retrabalho, alimentar indicador de qualidade.
 
-### 6.3 Agenda
-
-Deve permitir:
-
-- agendar atendimento;
-- reservar box/baia quando aplicavel;
-- alocar mecanico;
-- reagendar;
-- controlar atraso;
-- registrar chegada do cliente;
-- estimar duracao;
-- visualizar capacidade.
-
-### 6.4 Execucao tecnica
-
-Deve permitir:
-
-- iniciar servico;
-- apontar tempo;
-- apontar etapa;
-- solicitar peca;
-- registrar diagnostico;
-- registrar laudo;
-- registrar impedimento;
-- pausar por falta de peca;
-- concluir.
-
-### 6.5 Pecas e consumo
-
-Deve permitir:
-
-- consultar disponibilidade;
-- reservar peca;
-- consumir peca;
-- devolver peca nao usada;
-- substituir peca prevista;
-- registrar lote;
-- registrar validade quando aplicavel;
-- abrir divergencia.
-
-### 6.6 Garantia e retrabalho
-
-Deve permitir:
-
-- abrir retrabalho;
-- vincular OS original;
-- registrar causa;
-- registrar responsavel;
-- registrar custo;
-- registrar garantia;
-- concluir retrabalho;
-- alimentar indicador de qualidade.
-
-### 6.7 Historico tecnico
-
-Deve permitir:
-
-- historico por cliente;
-- historico por veiculo/equipamento;
-- historico por placa/chassi/identificador;
-- servicos executados;
-- pecas usadas;
-- km/horimetro;
-- proxima manutencao;
-- recomendacoes;
-- laudos.
+**6.7 Histórico técnico** — por cliente, veículo/equipamento, placa/chassi/identificador; serviços executados, peças usadas, km/horímetro, próxima manutenção, recomendações, laudos.
 
 ## 7. Entidades principais
-
-### 7.1 Entidades do dominio
 
 ```text
 workshop_order
@@ -270,240 +119,57 @@ maintenance_plan
 maintenance_prediction
 ```
 
-### 7.2 Entidades reutilizadas
+Entidades reutilizadas:
 
 | Entidade | Origem |
 |---|---|
 | Cliente | CRM |
-| Venda/orcamento | Comercial |
-| Servico/peca/kit | Produto/Catalogo |
+| Venda/orçamento | Comercial |
+| Serviço/peça/kit | Produto/Catálogo |
 | Saldo, reserva, lote e validade | Estoque |
-| Mecanico/equipe | Pessoas+ |
-| Preco/margem/comissao | Pricing |
+| Mecânico/equipe | Pessoas+ |
+| Preço/margem/comissão | Pricing |
 | NF-e/NFS-e | Fiscal |
 | Recebimento | Financeiro |
 | Fotos/laudos/anexos | File Service |
 
 ## 8. Lifecycles
 
-### 8.1 Ordem de servico
+**Ordem de serviço:** `draft → scheduled → waiting_customer → ready_to_start → in_progress → quality_check → completed`
+Estados alternativos: `paused, waiting_parts, waiting_approval, cancelled, reopened, converted_to_rework`
 
-```text
-draft
-↓
-scheduled
-↓
-waiting_customer
-↓
-ready_to_start
-↓
-in_progress
-↓
-quality_check
-↓
-completed
-```
+**Checklist:** `pending → in_progress → completed`
+Estados alternativos: `blocked, failed, not_applicable, reopened`
 
-Estados alternativos:
+**Retrabalho:** `opened → analysis → approved → in_progress → completed`
+Estados alternativos: `rejected, cancelled, warranty_denied`
 
-```text
-paused
-waiting_parts
-waiting_approval
-cancelled
-reopened
-converted_to_rework
-```
-
-### 8.2 Checklist
-
-```text
-pending
-↓
-in_progress
-↓
-completed
-```
-
-Estados alternativos:
-
-```text
-blocked
-failed
-not_applicable
-reopened
-```
-
-### 8.3 Retrabalho
-
-```text
-opened
-↓
-analysis
-↓
-approved
-↓
-in_progress
-↓
-completed
-```
-
-Estados alternativos:
-
-```text
-rejected
-cancelled
-warranty_denied
-```
-
-### 8.4 Manutencao prevista
-
-```text
-predicted
-↓
-notified
-↓
-scheduled
-↓
-converted_to_os
-```
-
-Estados alternativos:
-
-```text
-ignored
-expired
-cancelled
-```
+**Manutenção prevista:** `predicted → notified → scheduled → converted_to_os`
+Estados alternativos: `ignored, expired, cancelled`
 
 ## 9. Processos principais
 
-### 9.1 Criar OS a partir de venda
+**Criar OS a partir de venda:** Comercial fecha venda de serviço → BPO solicita criação de OS → Workshop Engine cria ordem de serviço → Catalog informa serviços e checklist aplicável → Stock Engine valida peças → People Engine sugere mecânico ou equipe → OS entra na agenda/fila.
 
-1. Comercial fecha venda de servico.
-2. BPO solicita criacao de OS.
-3. Workshop Engine cria ordem de servico.
-4. Catalog informa servicos e checklist aplicavel.
-5. Stock Engine valida pecas.
-6. People Engine sugere mecanico ou equipe.
-7. OS entra na agenda/fila.
+**Executar serviço:** mecânico inicia OS → checklist é apresentado → peças previstas são confirmadas → tempo e etapas são apontados → fotos/laudo anexados quando necessário → OS vai para qualidade → OS é concluída.
 
-### 9.2 Executar servico
+**Falta de peça:** mecânico solicita peça → Stock Engine indica indisponibilidade → OS pausa como `waiting_parts` → Compras ou transferência pode ser acionada via BPO → cliente é avisado quando aplicável → OS retoma quando peça estiver disponível.
 
-1. Mecanico inicia OS.
-2. Checklist e apresentado.
-3. Pecas previstas sao confirmadas.
-4. Tempo e etapas sao apontados.
-5. Fotos/laudo sao anexados quando necessario.
-6. OS vai para qualidade.
-7. OS e concluida.
+**Retrabalho:** cliente retorna ou qualidade detecta falha → Workshop Engine cria retrabalho → OS original é vinculada → causa e responsável são classificados → peças e tempo são apontados → indicadores de qualidade e custo são atualizados.
 
-### 9.3 Falta de peca
-
-1. Mecanico solicita peca.
-2. Stock Engine indica indisponibilidade.
-3. OS pausa como `waiting_parts`.
-4. Compras ou transferencia pode ser acionada via BPO.
-5. Cliente e avisado quando aplicavel.
-6. OS retoma quando peca estiver disponivel.
-
-### 9.4 Retrabalho
-
-1. Cliente retorna ou qualidade detecta falha.
-2. Workshop Engine cria retrabalho.
-3. OS original e vinculada.
-4. Causa e responsavel sao classificados.
-5. Pecas e tempo sao apontados.
-6. Indicadores de qualidade e custo sao atualizados.
-
-### 9.5 Manutencao preditiva
-
-1. Historico tecnico e km/dias indicam janela futura.
-2. CRM cria oportunidade ou pos-venda.
-3. Workshop sugere agenda.
-4. Comercial pode criar orcamento.
-5. Cliente agenda ou ignora.
+**Manutenção preditiva:** histórico técnico e km/dias indicam janela futura → CRM cria oportunidade ou pós-venda → Workshop sugere agenda → Comercial pode criar orçamento → cliente agenda ou ignora.
 
 ## 10. UI/UX operacional
 
-### 10.1 Pagina Oficina
+**Página Oficina** — agenda ou fila de OS, filtros por unidade/status/mecânico/prioridade/prazo, busca por cliente/placa/OS/serviço/produto, cards compactos de fila/atraso/retrabalho/produtividade, Kanban ou lista por etapa, drawer de OS, fila de atenção `!`, leitura de oficina `?`.
 
-Deve conter:
+**Lista/Kanban de OS** — cards mostram OS, cliente, veículo/equipamento, serviço principal, mecânico, prazo, status, bloqueio se houver, próxima ação. Evitar: colocar checklist inteiro no card, expor dados financeiros completos, misturar venda e execução, botões demais no card, altura irregular entre cards.
 
-- agenda ou fila de OS;
-- filtros por unidade, status, mecanico, prioridade e prazo;
-- busca por cliente, placa, OS, servico ou produto;
-- cards compactos de fila, atraso, retrabalho e produtividade;
-- Kanban ou lista por etapa;
-- drawer de OS;
-- fila de atencao `!`;
-- leitura de oficina `?`.
+**Drawer da OS** — blocos: resumo, cliente, veículo/equipamento, serviços, peças, checklist, agenda, apontamentos, fotos/laudos, qualidade, garantia/retrabalho, fiscal/financeiro resumido autorizado, timeline, auditoria.
 
-### 10.2 Lista/Kanban de OS
+**Fila de atenção `!`** — OS atrasada, OS sem mecânico, OS parada por falta de peça, checklist crítico pendente, retrabalho aberto, cliente aguardando retorno, manutenção prevista vencendo, mecânico sobrecarregado.
 
-Cards devem mostrar:
-
-- OS;
-- cliente;
-- veiculo/equipamento;
-- servico principal;
-- mecanico;
-- prazo;
-- status;
-- bloqueio se houver;
-- proxima acao.
-
-Evitar:
-
-- colocar checklist inteiro no card;
-- expor dados financeiros completos;
-- misturar venda e execucao;
-- botoes demais no card;
-- altura irregular entre cards.
-
-### 10.3 Drawer da OS
-
-Blocos:
-
-- resumo;
-- cliente;
-- veiculo/equipamento;
-- servicos;
-- pecas;
-- checklist;
-- agenda;
-- apontamentos;
-- fotos/laudos;
-- qualidade;
-- garantia/retrabalho;
-- fiscal/financeiro resumido autorizado;
-- timeline;
-- auditoria.
-
-### 10.4 Fila de atencao
-
-Botao compacto `!` abre drawer com:
-
-- OS atrasada;
-- OS sem mecanico;
-- OS parada por falta de peca;
-- checklist critico pendente;
-- retrabalho aberto;
-- cliente aguardando retorno;
-- manutencao prevista vencendo;
-- mecanico sobrecarregado.
-
-### 10.5 Leitura de oficina
-
-Botao compacto `?` explica:
-
-- por que OS esta parada;
-- qual peca falta;
-- qual mecanico esta disponivel;
-- qual etapa mais atrasa;
-- por que houve retrabalho;
-- quando sugerir manutencao;
-- qual proxima acao.
+**Leitura de oficina `?`** — por que OS está parada, qual peça falta, qual mecânico está disponível, qual etapa mais atrasa, por que houve retrabalho, quando sugerir manutenção, qual próxima ação.
 
 ## 11. APIs conceituais
 
@@ -530,8 +196,7 @@ GET /workshop/maintenance-predictions
 
 ## 12. Eventos
 
-### 12.1 Eventos publicados
-
+**Publicados:**
 ```text
 workshop.order_created
 workshop.order_scheduled
@@ -550,8 +215,7 @@ workshop.vehicle_history_updated
 workshop.maintenance_predicted
 ```
 
-### 12.2 Eventos consumidos
-
+**Consumidos:**
 ```text
 commercial.sale_closed
 commercial.quote_converted
@@ -567,60 +231,19 @@ support.ticket_created
 file.available
 ```
 
-## 13. Permissoes
+## 13. Permissões
 
-Permissoes minimas:
+Mínimas: `workshop.order.view, workshop.order.create, workshop.order.update, workshop.order.schedule, workshop.order.assign, workshop.order.start, workshop.order.pause, workshop.order.complete, workshop.order.reopen, workshop.checklist.view, workshop.checklist.submit, workshop.part.request, workshop.part.consume, workshop.rework.view, workshop.rework.create, workshop.rework.resolve, workshop.vehicle.view, workshop.vehicle.manage, workshop.performance.view, workshop.export`.
 
-- `workshop.order.view`
-- `workshop.order.create`
-- `workshop.order.update`
-- `workshop.order.schedule`
-- `workshop.order.assign`
-- `workshop.order.start`
-- `workshop.order.pause`
-- `workshop.order.complete`
-- `workshop.order.reopen`
-- `workshop.checklist.view`
-- `workshop.checklist.submit`
-- `workshop.part.request`
-- `workshop.part.consume`
-- `workshop.rework.view`
-- `workshop.rework.create`
-- `workshop.rework.resolve`
-- `workshop.vehicle.view`
-- `workshop.vehicle.manage`
-- `workshop.performance.view`
-- `workshop.export`
+Sensíveis: reabrir OS concluída, concluir OS sem checklist, consumir peça sem reserva, alterar mecânico depois da execução, abrir retrabalho, negar garantia, ver produtividade individual, exportar histórico técnico, alterar histórico de veículo.
 
-Permissoes sensiveis:
+## 14. Inteligência artificial
 
-- reabrir OS concluida;
-- concluir OS sem checklist;
-- consumir peca sem reserva;
-- alterar mecanico depois da execucao;
-- abrir retrabalho;
-- negar garantia;
-- ver produtividade individual;
-- exportar historico tecnico;
-- alterar historico de veiculo.
+O Copiloto de Oficina responde com contexto da OS, veículo, serviço, peças, mecânico, checklist e histórico autorizado.
 
-## 14. Inteligencia artificial
-
-O Copiloto de Oficina deve responder com contexto da OS, veiculo, servico, pecas, mecanico, checklist e historico autorizado.
-
-Perguntas esperadas:
-
-- "Por que esta OS esta parada?"
-- "Qual peca falta para concluir?"
-- "Qual mecanico pode assumir?"
-- "Esse veiculo ja fez esse servico?"
-- "Quando devo sugerir a proxima troca?"
-- "Por que houve retrabalho?"
-- "Qual checklist falta preencher?"
-- "Qual servico mais atrasa na oficina?"
+Perguntas esperadas: "Por que esta OS está parada?", "Qual peça falta para concluir?", "Qual mecânico pode assumir?", "Esse veículo já fez esse serviço?", "Quando devo sugerir a próxima troca?", "Por que houve retrabalho?", "Qual checklist falta preencher?", "Qual serviço mais atrasa na oficina?"
 
 Tools candidatas:
-
 ```text
 workshop_get_order
 workshop_get_vehicle_history
@@ -634,176 +257,56 @@ workshop_suggest_next_action
 workshop_get_product_service_requirements
 ```
 
-Resposta ruim:
-
-```text
-A ordem de servico depende de variaveis operacionais.
-```
-
-Resposta melhor:
-
-```text
-A OS-2048 esta parada porque o filtro diesel previsto nao foi separado. A Matriz tem 3 unidades disponiveis no Rack B-02, mas a reserva ainda nao foi consumida. A proxima acao e confirmar a peca no estoque e liberar o checklist final.
-```
+Resposta ruim: "A ordem de serviço depende de variáveis operacionais."
+Resposta melhor: "A OS-2048 está parada porque o filtro diesel previsto não foi separado. A Matriz tem 3 unidades disponíveis no Rack B-02, mas a reserva ainda não foi consumida. A próxima ação é confirmar a peça no estoque e liberar o checklist final."
 
 ## 15. Indicadores
 
-Indicadores minimos:
-
-- OS abertas;
-- OS em execucao;
-- OS atrasadas;
-- OS aguardando pecas;
-- OS concluidas;
-- tempo medio por servico;
-- produtividade por mecanico;
-- retrabalho;
-- taxa de retrabalho;
-- servicos por unidade;
-- pecas consumidas;
-- checklist pendente;
-- garantia acionada;
-- satisfacao pos-servico;
-- manutencoes previstas;
-- capacidade da agenda;
-- gargalo por etapa.
+OS abertas/em execução/atrasadas/aguardando peças/concluídas, tempo médio por serviço, produtividade por mecânico, retrabalho e taxa de retrabalho, serviços por unidade, peças consumidas, checklist pendente, garantia acionada, satisfação pós-serviço, manutenções previstas, capacidade da agenda, gargalo por etapa.
 
 ## 16. Auditoria
 
-Auditar:
+Auditar: OS criada/alterada, mecânico atribuído, início/pausa/conclusão, checklist enviado, peça solicitada/consumida/devolvida, laudo anexado, retrabalho aberto, garantia negada, OS reaberta, histórico de veículo alterado, exportação.
 
-- OS criada;
-- OS alterada;
-- mecanico atribuido;
-- inicio/pausa/conclusao;
-- checklist enviado;
-- peca solicitada;
-- peca consumida;
-- peca devolvida;
-- laudo anexado;
-- retrabalho aberto;
-- garantia negada;
-- OS reaberta;
-- historico de veiculo alterado;
-- exportacao.
-
-Dados obrigatorios:
-
-- usuario;
-- OS;
-- cliente;
-- veiculo/equipamento;
-- mecanico;
-- status anterior;
-- status novo;
-- campo alterado;
-- valor anterior;
-- valor novo;
-- motivo quando sensivel;
-- horario;
-- correlation id.
+Dados obrigatórios: usuário, OS, cliente, veículo/equipamento, mecânico, status anterior, status novo, campo alterado, valor anterior, valor novo, motivo quando sensível, horário, correlation id.
 
 ## 17. Observabilidade
 
-Metricas:
+Métricas: `workshop_order_cycle_time_minutes, workshop_order_delay_count, workshop_waiting_parts_count, workshop_checklist_completion_rate, workshop_rework_rate, workshop_mechanic_utilization_percent, workshop_part_request_latency_ms, workshop_vehicle_history_query_latency_ms, workshop_maintenance_prediction_count`.
 
-```text
-workshop_order_cycle_time_minutes
-workshop_order_delay_count
-workshop_waiting_parts_count
-workshop_checklist_completion_rate
-workshop_rework_rate
-workshop_mechanic_utilization_percent
-workshop_part_request_latency_ms
-workshop_vehicle_history_query_latency_ms
-workshop_maintenance_prediction_count
-```
+Alertas: OS atrasada, OS sem responsável, OS aguardando peça crítica, checklist crítico pendente, retrabalho acima do normal, mecânico sobrecarregado, baixa produtividade por gargalo, histórico de veículo duplicado, serviço concluído sem evidência exigida.
 
-Alertas:
+## 18. Regras de consistência
 
-- OS atrasada;
-- OS sem responsavel;
-- OS aguardando peca critica;
-- checklist critico pendente;
-- retrabalho acima do normal;
-- mecanico sobrecarregado;
-- baixa produtividade por gargalo;
-- historico de veiculo duplicado;
-- servico concluido sem evidencia exigida.
+OS precisa ter cliente ou origem interna; OS de cliente precisa ter serviço. Serviço técnico deve existir no Catálogo. Peça consumida precisa passar pelo Stock Engine. OS concluída deve cumprir checklist obrigatório. Retrabalho precisa vincular OS original. Garantia precisa ter critério e motivo. Histórico técnico deve preservar origem. Produtividade individual exige permissão. Fiscal e Financeiro não devem ser executados diretamente pela Oficina. IA não pode acessar dados fora do escopo do usuário.
 
-## 18. Regras de consistencia
+## 19. UI/UX esperada na página `/oficina`
 
-- OS precisa ter cliente ou origem interna.
-- OS de cliente precisa ter servico.
-- Servico tecnico deve existir no Catalogo.
-- Peca consumida precisa passar pelo Stock Engine.
-- OS concluida deve cumprir checklist obrigatorio.
-- Retrabalho precisa vincular OS original.
-- Garantia precisa ter criterio e motivo.
-- Historico tecnico deve preservar origem.
-- Produtividade individual exige permissao.
-- Fiscal e Financeiro nao devem ser executados diretamente pela Oficina.
-- IA nao pode acessar dados fora do escopo do usuario.
+Operacional, visual e focada em fila de execução: agenda ou Kanban de OS, busca por OS/cliente/placa/serviço/peça, filtros por unidade/mecânico/status/prazo, drawer completo, checklist claro, status de peças, timeline técnica, fila `!`, leitura `?`, indicadores compactos, responsividade para tablet em ambiente operacional.
 
-## 19. UI/UX esperada na pagina `/oficina`
+Evitar: transformar OS em venda, esconder falta de peça, mostrar fiscal/financeiro completo no card, checklist longo dentro do card, cards com alturas muito diferentes, botões sem ação real, dados de mecânico sem permissão.
 
-A pagina deve ser operacional, visual e focada em fila de execucao.
+## 20. Critérios de aceite
 
-Deve conter:
+- Workshop Engine controla OS, checklist, agenda, execução, retrabalho e histórico técnico.
+- Serviços e peças vêm do Catálogo.
+- Peças são reservadas/consumidas via Stock Engine.
+- Comercial continua dono da venda/orçamento.
+- Fiscal e Financeiro recebem efeitos por BPO.
+- Mecânicos e produtividade respeitam Pessoas+ e Permission.
+- OS tem lifecycle claro.
+- Drawer concentra detalhes operacionais.
+- IA responde com contexto específico da OS.
+- Eventos alimentam CRM, Analytics, Search e Auditoria.
 
-- agenda ou Kanban de OS;
-- busca por OS, cliente, placa, servico ou peca;
-- filtros por unidade, mecanico, status e prazo;
-- drawer completo;
-- checklist claro;
-- status de pecas;
-- timeline tecnica;
-- fila `!`;
-- leitura `?`;
-- indicadores compactos;
-- responsividade para tablet em ambiente operacional.
+## 21. Fora de escopo nesta versão
 
-O que evitar:
+App técnico offline completo, gestão avançada de garantia, integração com scanner veicular, catálogo técnico externo completo, telemetria de frota, algoritmo final de agenda ótima, assinatura digital de laudo.
 
-- transformar OS em venda;
-- esconder falta de peca;
-- mostrar fiscal/financeiro completo no card;
-- checklist longo dentro do card;
-- cards com alturas muito diferentes;
-- botoes sem acao real;
-- dados de mecanico sem permissao.
+## 22. Próximos passos
 
-## 20. Criterios de aceite
-
-Este Spec sera considerado implementado quando:
-
-- Workshop Engine controlar OS, checklist, agenda, execucao, retrabalho e historico tecnico.
-- Servicos e pecas vierem do Catalogo.
-- Pecas forem reservadas/consumidas via Stock Engine.
-- Comercial continuar dono da venda/orcamento.
-- Fiscal e Financeiro receberem efeitos por BPO.
-- Mecanicos e produtividade respeitarem Pessoas+ e Permission.
-- OS tiver lifecycle claro.
-- Drawer concentrar detalhes operacionais.
-- IA responder com contexto especifico da OS.
-- Eventos alimentarem CRM, Analytics, Search e Auditoria.
-
-## 21. Fora de escopo nesta versao
-
-Nao sera definido agora:
-
-- app tecnico offline completo;
-- gestao avancada de garantia;
-- integracao com scanner veicular;
-- catalogo tecnico externo completo;
-- telemetria de frota;
-- algoritmo final de agenda otima;
-- assinatura digital de laudo.
-
-## 22. Proximos passos
-
-1. Criar Spec do Dominio BI/Analytics.
-2. Criar Spec do Dominio Administrativo/Organizacional.
-3. Mapear futura pagina de Oficina contra este spec.
-4. Definir mocks de OS, veiculos, checklists, pecas, mecanicos e retrabalho.
-5. Revisar Produto/Catalogo para garantir servicos tecnicos e kits de oficina.
+1. Criar Spec do Domínio BI/Analytics.
+2. Criar Spec do Domínio Administrativo/Organizacional.
+3. Mapear futura página de Oficina contra este spec.
+4. Definir mocks de OS, veículos, checklists, peças, mecânicos e retrabalho.
+5. Revisar Produto/Catálogo para garantir serviços técnicos e kits de oficina.

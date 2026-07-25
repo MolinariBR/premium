@@ -1,72 +1,43 @@
-# Spec — Dominio Pessoas+ e RH
+# Spec — Domínio Pessoas+ e RH
 
-Versao: 1.0  
-Status: proposta operacional  
-Data: 20/07/2026  
+Versão: 1.0
+Status: proposta operacional
+Data: 20/07/2026
 Base arquitetural: ADR-002, ADR-007, ADR-017, ADR-019B, ADR-019C, ADR-020, Stack.md, Specs/platform-services/permission-security.md, Specs/domains/commercial.md, Specs/domains/financial.md
 
 ## 1. Objetivo
 
-Definir o Dominio Pessoas+ e RH do Lub System.
+Definir o Domínio Pessoas+ e RH do Lub System: responsável por funcionário, perfil operacional, cargo, departamento, equipe, jornada, metas, performance, comissões apuradas, folha, eSocial, documentos funcionais, ocorrências, desenvolvimento e contexto humano da operação.
 
-Este dominio e responsavel por funcionario, perfil operacional, cargo, departamento, equipe, jornada, metas, performance, comissoes apuradas, folha, eSocial, documentos funcionais, ocorrencias, desenvolvimento e contexto humano da operacao.
-
-Ele responde:
-
-- Quem e esta pessoa dentro da empresa?
-- Qual cargo ocupa?
-- Qual unidade/departamento/equipe pertence?
-- Qual jornada e escala?
-- Quais metas possui?
-- Como esta a performance?
-- Qual comissao foi gerada?
-- Qual comissao foi aprovada?
-- Quais documentos funcionais existem?
-- Quais eventos de folha/eSocial precisam de atencao?
-- Quais permissoes funcionais deveriam refletir a funcao?
-- Qual contexto deve aparecer no perfil do funcionario?
+Responde: quem é esta pessoa dentro da empresa, qual cargo ocupa, qual unidade/departamento/equipe pertence, qual jornada e escala, quais metas possui, como está a performance, qual comissão foi gerada/aprovada, quais documentos funcionais existem, quais eventos de folha/eSocial precisam de atenção, quais permissões funcionais deveriam refletir a função, e qual contexto deve aparecer no perfil do funcionário.
 
 ## 2. Limite de responsabilidade
 
-Pessoas+ nao deve substituir Identity, Permission, Comercial, Financeiro ou Pricing.
+Pessoas+ não substitui Identity, Permission, Comercial, Financeiro ou Pricing.
 
 | Responsabilidade | Dono |
 |---|---|
-| Perfil funcional, contrato de trabalho, cargo, departamento, equipe, folha e eSocial | Dominio Pessoas+ / People Engine |
-| Login, credenciais, sessoes e identidade tecnica | Identity Service |
-| Permissoes, papeis, escopo e autorizacao | Permission & Security Service |
-| Venda, orcamento, vendedor da venda e lifecycle comercial | Commercial Engine |
-| Comissao calculada por item/venda | Pricing Service / Comercial |
-| Pagamento de comissao, folha e provisoes financeiras | Financial Engine quando houver efeito financeiro |
+| Perfil funcional, contrato de trabalho, cargo, departamento, equipe, folha e eSocial | Domínio Pessoas+ / People Engine |
+| Login, credenciais, sessões e identidade técnica | Identity Service |
+| Permissões, papéis, escopo e autorização | Permission & Security Service |
+| Venda, orçamento, vendedor da venda e lifecycle comercial | Commercial Engine |
+| Comissão calculada por item/venda | Pricing Service / Comercial |
+| Pagamento de comissão, folha e provisões financeiras | Financial Engine quando houver efeito financeiro |
 | Documentos, holerites, contratos e anexos | File Service |
-| Comunicacao com funcionario | Communication Service |
-| Integracao com eSocial, ponto externo ou folha externa | Integration Service |
-| Auditoria de dados sensiveis | Audit Service |
-| Relatorios e espelhos | Reporting & Print |
+| Comunicação com funcionário | Communication Service |
+| Integração com eSocial, ponto externo ou folha externa | Integration Service |
+| Auditoria de dados sensíveis | Audit Service |
+| Relatórios e espelhos | Reporting & Print |
 
 ## 3. Problema
 
-Em ERP tradicional, usuario, funcionario, vendedor, parceiro, folha, permissao e comissao costumam ficar espalhados em cadastros diferentes.
+Em ERP tradicional, usuário, funcionário, vendedor, parceiro, folha, permissão e comissão costumam ficar espalhados em cadastros diferentes. Isso gera: usuário com login ativo mas sem contexto funcional claro, vendedor com vendas mas sem perfil de performance, comissão visível em vendas mas sem ciclo de apuração, metas soltas em dashboards, folha e eSocial isolados da operação real, departamento sem leitura de produtividade, permissão confundida com cargo, dados sensíveis expostos para usuário errado, e perfil do funcionário parecendo cadastro burocrático em vez de hub operacional.
 
-Isso gera:
+Pessoas+ deve transformar o funcionário em uma entidade viva do ERP: identidade funcional, contexto, performance, folha e relação com a operação.
 
-- usuario com login ativo, mas sem contexto funcional claro;
-- vendedor com vendas, mas sem perfil de performance;
-- comissao visivel em vendas, mas sem ciclo de apuracao;
-- metas soltas em dashboards;
-- folha e eSocial isolados da operacao real;
-- departamento sem leitura de produtividade;
-- permissao confundida com cargo;
-- dados sensiveis expostos para usuario errado;
-- perfil do funcionario parecendo cadastro burocratico, nao hub operacional.
+## 4. Decisão
 
-Pessoas+ deve transformar o funcionario em uma entidade viva do ERP: identidade funcional, contexto, performance, folha e relacao com a operacao.
-
-## 4. Decisao
-
-O Lub System deve implementar um People Engine como motor especializado para o ciclo funcional.
-
-Fluxo conceitual:
+Implementar um People Engine como motor especializado para o ciclo funcional.
 
 ```text
 Pessoa entra na empresa
@@ -92,223 +63,43 @@ eSocial/folha recebem eventos por Integration Service
 Perfil, Analytics, Search e IA recebem read models autorizados
 ```
 
-Pessoas+ e o dono do contexto funcional. Identity e Permission continuam donos de autenticação e autorização.
+Pessoas+ é o dono do contexto funcional. Identity e Permission continuam donos de autenticação e autorização.
 
-## 5. Principios
+## 5. Princípios
 
-### 5.1 Pessoa nao e apenas usuario
+**5.1 Pessoa não é apenas usuário** — um funcionário precisa ter vínculo, cargo, unidade, departamento, equipe, liderança, jornada, status funcional, responsabilidades e dados trabalhistas quando aplicável.
 
-Um usuario pode existir para login.
+**5.2 Cargo não é permissão** — cargo descreve função, permissão autoriza ações; o cargo pode sugerir papéis, mas Permission Service decide o acesso final.
 
-Um funcionario precisa ter:
+**5.3 Perfil é hub operacional** — deve consolidar identidade, contatos, cargo, equipe, metas, desempenho, comissões, atividade recente, documentos permitidos, indicadores pessoais e relação com departamentos/unidades.
 
-- vinculo;
-- cargo;
-- unidade;
-- departamento;
-- equipe;
-- lideranca;
-- jornada;
-- status funcional;
-- responsabilidades;
-- dados trabalhistas quando aplicavel.
+**5.4 Comissão precisa de ciclo** — não é apenas número em venda; precisa de origem, regra, período, status, aprovação quando necessário, pagamento/provisão quando aplicável e auditoria.
 
-### 5.2 Cargo nao e permissao
+**5.5 Folha e eSocial são sensíveis** — dados de folha, salário, afastamento, eventos legais e documentos pessoais exigem permissão forte, auditoria e mínimo acesso.
 
-Cargo descreve funcao.
-
-Permissao autoriza acoes.
-
-O cargo pode sugerir papeis, mas Permission Service decide o acesso final.
-
-### 5.3 Perfil e hub operacional
-
-O perfil deve consolidar:
-
-- identidade;
-- contatos;
-- cargo;
-- equipe;
-- metas;
-- desempenho;
-- comissoes;
-- atividade recente;
-- documentos permitidos;
-- indicadores pessoais;
-- relacao com departamentos e unidades.
-
-### 5.4 Comissao precisa de ciclo
-
-Comissao nao deve ser apenas numero em venda.
-
-Ela precisa ter:
-
-- origem;
-- regra;
-- periodo;
-- status;
-- aprovacao quando necessario;
-- pagamento/provisao quando aplicavel;
-- auditoria.
-
-### 5.5 Folha e eSocial sao sensiveis
-
-Dados de folha, salario, afastamento, eventos legais e documentos pessoais exigem permissao forte, auditoria e minimo acesso.
-
-### 5.6 Dados operacionais devem ser separados de dados sensiveis
-
-Performance comercial pode aparecer no perfil quando permitido.
-
-Dados trabalhistas e folha devem aparecer apenas para perfis autorizados.
+**5.6 Dados operacionais devem ser separados de dados sensíveis** — performance comercial pode aparecer no perfil quando permitido; dados trabalhistas e folha aparecem apenas para perfis autorizados.
 
 ## 6. Capacidades
 
-### 6.1 Funcionarios
+**6.1 Funcionários** — cadastrar, vincular pessoa existente e usuário técnico, definir unidade/departamento/cargo/equipe/gestor/status/data de admissão/tipo de contrato/contatos, anexar documentos, inativar/desligar.
 
-Deve permitir:
+**6.2 Perfil do funcionário** — capa com foto/avatar/nome/cargo/unidade/departamento, contatos permitidos, resumo do mês, metas, vendas/comissões quando aplicável, atividade recente, equipe, documentos autorizados, histórico funcional, configurações pessoais.
 
-- cadastrar funcionario;
-- vincular pessoa existente;
-- vincular usuario tecnico;
-- definir unidade;
-- definir departamento;
-- definir cargo;
-- definir equipe;
-- definir gestor;
-- definir status;
-- definir data de admissao;
-- definir tipo de contrato;
-- definir contatos;
-- anexar documentos;
-- inativar/desligar.
+**6.3 Departamentos e equipes** — criar departamento, vincular funcionários e gestor, criar equipe, definir escopo de unidade, acompanhar metas e produtividade, abrir detalhe com pessoas/atividades/indicadores.
 
-### 6.2 Perfil do funcionario
+**6.4 Metas** — criar meta individual/equipe/unidade, definir período/indicador/valor alvo, acompanhar realizado, calcular progresso, registrar revisão, auditar alterações.
 
-Deve permitir:
+**6.5 Comissões** — receber comissão calculada de Comercial/Pricing, agrupar por período/venda/vendedor, exibir status, aprovar, contestar, bloquear, enviar para folha/financeiro, auditar.
 
-- visualizar capa do perfil;
-- foto/avatar;
-- nome;
-- cargo;
-- unidade;
-- departamento;
-- contatos permitidos;
-- resumo do mes;
-- metas;
-- vendas/comissoes quando aplicavel;
-- atividade recente;
-- equipe;
-- documentos autorizados;
-- historico funcional;
-- configuracoes pessoais.
+**6.6 Jornada, ponto e escala** — jornada padrão, escala, ausência, atraso, banco de horas quando aplicável, ocorrência de ponto, integração com sistema externo de ponto, relação com produtividade operacional.
 
-### 6.3 Departamentos e equipes
+**6.7 Folha** — cadastro de eventos, pré-processamento, descontos, benefícios, comissões, adicionais, provisões, fechamento, holerite, exportação/integração. O pagamento financeiro final pertence ao Financeiro.
 
-Deve permitir:
+**6.8 eSocial** — cadastro de eventos, fila, validação, envio via Integration Service, status, rejeição, reprocessamento, comprovantes, auditoria.
 
-- criar departamento;
-- vincular funcionarios;
-- vincular gestor;
-- criar equipe;
-- definir escopo de unidade;
-- acompanhar metas;
-- acompanhar produtividade;
-- abrir detalhe do departamento;
-- visualizar pessoas, atividades e indicadores.
-
-### 6.4 Metas
-
-Deve permitir:
-
-- criar meta individual;
-- criar meta por equipe;
-- criar meta por unidade;
-- definir periodo;
-- definir indicador;
-- definir valor alvo;
-- acompanhar realizado;
-- calcular progresso;
-- registrar revisao;
-- auditar alteracoes.
-
-### 6.5 Comissoes
-
-Deve permitir:
-
-- receber comissao calculada de Comercial/Pricing;
-- agrupar por periodo;
-- agrupar por venda;
-- agrupar por vendedor;
-- exibir status;
-- aprovar;
-- contestar;
-- bloquear;
-- enviar para folha/financeiro;
-- auditar.
-
-### 6.6 Jornada, ponto e escala
-
-Deve permitir:
-
-- jornada padrao;
-- escala;
-- ausencia;
-- atraso;
-- banco de horas quando aplicavel;
-- ocorrencia de ponto;
-- integracao com sistema externo de ponto;
-- relacao com produtividade operacional.
-
-### 6.7 Folha
-
-Deve permitir:
-
-- cadastro de eventos de folha;
-- pre-processamento;
-- descontos;
-- beneficios;
-- comissoes;
-- adicionais;
-- provisoes;
-- fechamento;
-- holerite;
-- exportacao/integracao.
-
-O pagamento financeiro final pertence ao Financeiro.
-
-### 6.8 eSocial
-
-Deve permitir:
-
-- cadastro de eventos;
-- fila de eventos;
-- validacao;
-- envio via Integration Service;
-- status;
-- rejeicao;
-- reprocessamento;
-- comprovantes;
-- auditoria.
-
-### 6.9 Ocorrencias funcionais
-
-Deve permitir:
-
-- advertencia;
-- elogio;
-- afastamento;
-- ferias;
-- treinamento;
-- promocao;
-- transferencia de unidade;
-- alteracao de cargo;
-- desligamento;
-- ocorrencia de ponto;
-- observacao de gestor.
+**6.9 Ocorrências funcionais** — advertência, elogio, afastamento, férias, treinamento, promoção, transferência de unidade, alteração de cargo, desligamento, ocorrência de ponto, observação de gestor.
 
 ## 7. Entidades principais
-
-### 7.1 Entidades do dominio
 
 ```text
 person_profile
@@ -337,15 +128,15 @@ esocial_batch
 employee_performance_snapshot
 ```
 
-### 7.2 Entidades reutilizadas
+Entidades reutilizadas:
 
 | Entidade | Origem |
 |---|---|
-| Usuario tecnico | Identity Service |
-| Papel/permissao/escopo | Permission & Security |
-| Venda/orcamento | Commercial Engine |
-| Comissao calculada | Pricing Service / Comercial |
-| Pagamento/provisao | Financial Engine |
+| Usuário técnico | Identity Service |
+| Papel/permissão/escopo | Permission & Security |
+| Venda/orçamento | Commercial Engine |
+| Comissão calculada | Pricing Service / Comercial |
+| Pagamento/provisão | Financial Engine |
 | Unidade | Organizational Engine |
 | Arquivos/documentos | File Service |
 | Mensagens | Communication Service |
@@ -353,272 +144,50 @@ employee_performance_snapshot
 
 ## 8. Lifecycles
 
-### 8.1 Funcionario
+**Funcionário:** `candidate → pre_admission → active`
+Estados alternativos: `on_leave, suspended, transferred, terminated, inactive`
 
-```text
-candidate
-↓
-pre_admission
-↓
-active
-```
+**Meta:** `draft → active → measuring → closed`
+Estados alternativos: `cancelled, revised, disputed`
 
-Estados alternativos:
+**Comissão:** `generated → pending_review → approved → sent_to_payroll_or_finance → settled`
+Estados alternativos: `blocked, contested, cancelled, adjusted`
 
-```text
-on_leave
-suspended
-transferred
-terminated
-inactive
-```
+**Folha:** `open → collecting_events → calculating → under_review → closed`
+Estados alternativos: `reopened, cancelled, integration_pending`
 
-### 8.2 Meta
-
-```text
-draft
-↓
-active
-↓
-measuring
-↓
-closed
-```
-
-Estados alternativos:
-
-```text
-cancelled
-revised
-disputed
-```
-
-### 8.3 Comissao
-
-```text
-generated
-↓
-pending_review
-↓
-approved
-↓
-sent_to_payroll_or_finance
-↓
-settled
-```
-
-Estados alternativos:
-
-```text
-blocked
-contested
-cancelled
-adjusted
-```
-
-### 8.4 Folha
-
-```text
-open
-↓
-collecting_events
-↓
-calculating
-↓
-under_review
-↓
-closed
-```
-
-Estados alternativos:
-
-```text
-reopened
-cancelled
-integration_pending
-```
-
-### 8.5 eSocial
-
-```text
-created
-↓
-validated
-↓
-sent
-↓
-accepted
-```
-
-Estados alternativos:
-
-```text
-rejected
-pending_correction
-cancelled
-reprocessed
-```
+**eSocial:** `created → validated → sent → accepted`
+Estados alternativos: `rejected, pending_correction, cancelled, reprocessed`
 
 ## 9. Processos principais
 
-### 9.1 Admissao
+**Admissão:** pessoa é cadastrada → funcionário criado com vínculo funcional → cargo/unidade/departamento/equipe definidos → Identity cria/vincula usuário técnico → Permission recebe papéis e escopos iniciais → documentos anexados → eventos de folha/eSocial preparados quando aplicável.
 
-1. Pessoa e cadastrada.
-2. Funcionario e criado com vinculo funcional.
-3. Cargo, unidade, departamento e equipe sao definidos.
-4. Identity cria ou vincula usuario tecnico.
-5. Permission recebe papeis e escopos iniciais.
-6. Documentos sao anexados.
-7. Eventos de folha/eSocial sao preparados quando aplicavel.
+**Alteração de cargo ou departamento:** RH/gestor solicita → Permission valida → People Engine registra novo cargo/departamento → Permission pode sugerir ajuste de papéis → metas e equipes reavaliadas → auditoria registra antes/depois.
 
-### 9.2 Alteracao de cargo ou departamento
+**Apuração de comissão:** Comercial/Pricing publica comissão gerada → People Engine agrupa por funcionário e período → regras de elegibilidade aplicadas → comissão pendente de revisão quando necessário → gestor aprova ou bloqueia → Financeiro/Folha recebe efeito quando aplicável.
 
-1. RH ou gestor solicita alteracao.
-2. Permission valida permissao.
-3. People Engine registra novo cargo/departamento.
-4. Permission pode receber sugestao de ajuste de papeis.
-5. Metas e equipes sao reavaliadas.
-6. Auditoria registra antes/depois.
+**Fechamento de folha:** período aberto → eventos funcionais coletados → jornada/ausência/benefícios/comissões consolidados → folha calculada ou integrada → revisão aprovada → Financeiro recebe provisões/pagamentos → documentos gerados e armazenados.
 
-### 9.3 Apuracao de comissao
+**Envio eSocial:** evento criado → People Engine valida campos obrigatórios → Integration Service envia ao provedor → retorno registrado → rejeição abre fila de atenção → comprovante armazenado.
 
-1. Comercial/Pricing publica comissao gerada.
-2. People Engine agrupa por funcionario e periodo.
-3. Regras de elegibilidade sao aplicadas.
-4. Comissao fica pendente de revisao quando necessario.
-5. Gestor aprova ou bloqueia.
-6. Financeiro/Folha recebe efeito quando aplicavel.
-
-### 9.4 Fechamento de folha
-
-1. Periodo de folha e aberto.
-2. Eventos funcionais sao coletados.
-3. Jornada, ausencia, beneficios e comissoes sao consolidados.
-4. Folha e calculada ou integrada.
-5. Revisao e aprovada.
-6. Financeiro recebe provisoes/pagamentos.
-7. Documentos sao gerados e armazenados.
-
-### 9.5 Envio eSocial
-
-1. Evento eSocial e criado.
-2. People Engine valida campos obrigatorios.
-3. Integration Service envia ao provedor.
-4. Retorno e registrado.
-5. Rejeicao abre fila de atencao.
-6. Comprovante e armazenado.
-
-### 9.6 Perfil operacional
-
-1. Usuario abre perfil.
-2. People Engine monta contexto funcional.
-3. Read models agregam metas, vendas, comissoes e atividade.
-4. Permission filtra dados sensiveis.
-5. UI exibe abas e cards autorizados.
+**Perfil operacional:** usuário abre perfil → People Engine monta contexto funcional → read models agregam metas/vendas/comissões/atividade → Permission filtra dados sensíveis → UI exibe abas e cards autorizados.
 
 ## 10. UI/UX operacional
 
-### 10.1 Pagina Pessoas+
+**Página Pessoas+** funciona como hub de pessoas, não apenas cadastro: busca por funcionário/cargo/equipe/unidade/departamento, filtros por unidade/departamento/cargo/status, tabela/lista de pessoas, visão de organograma quando útil, cards compactos de indicadores, drawer ou página de perfil, fila de atenção `!`, leitura de pessoas `?`.
 
-A pagina deve funcionar como hub de pessoas, nao apenas cadastro.
+**Perfil estilo rede social corporativa** — foto/avatar, nome, cargo, unidade, departamento, tempo de empresa, contatos permitidos, abas, resumo do mês, metas, comissões, atividade recente, equipe/conexões internas, documentos quando autorizado.
 
-Deve conter:
+Abas recomendadas: Sobre, Atividade, Metas, Comissões, Equipe, Documentos, Folha, eSocial. Abas sensíveis aparecem apenas com permissão.
 
-- busca por funcionario, cargo, equipe, unidade ou departamento;
-- filtros por unidade, departamento, cargo e status;
-- tabela/lista de pessoas;
-- visao de organograma quando util;
-- cards compactos de indicadores;
-- drawer ou pagina de perfil;
-- fila de atencao `!`;
-- leitura de pessoas `?`.
+**Página `/perfil`** (próprio usuário) prioriza: identidade, preferências, metas pessoais, desempenho permitido, documentos próprios, configurações, segurança, logout — não deve virar painel administrativo de RH.
 
-### 10.2 Perfil estilo rede social corporativa
+**Departamentos** — detalhe mostra: nome, gestor, unidade, pessoas, equipes, indicadores, metas, atividades, pendências, relação com processos.
 
-O perfil deve parecer uma identidade operacional:
+**Fila de atenção `!`** — documentos vencendo, admissões pendentes, eventos eSocial rejeitados, folha pendente, comissões em revisão, funcionários sem cargo/equipe, ausência sem justificativa, meta sem responsável, permissões desalinhadas com cargo.
 
-- foto/avatar;
-- nome;
-- cargo;
-- unidade;
-- departamento;
-- tempo de empresa;
-- contatos permitidos;
-- abas;
-- resumo do mes;
-- metas;
-- comissoes;
-- atividade recente;
-- equipe/conexoes internas;
-- documentos quando autorizado.
-
-Abas recomendadas:
-
-- Sobre.
-- Atividade.
-- Metas.
-- Comissoes.
-- Equipe.
-- Documentos.
-- Folha.
-- eSocial.
-
-Abas sensiveis devem aparecer apenas com permissao.
-
-### 10.3 Pagina de perfil `/perfil`
-
-Quando o usuario abre o proprio perfil, a tela deve priorizar:
-
-- identidade;
-- preferencias;
-- metas pessoais;
-- desempenho permitido;
-- documentos do proprio usuario;
-- configuracoes;
-- seguranca;
-- logout.
-
-Ela nao deve virar painel administrativo de RH.
-
-### 10.4 Departamentos
-
-Detalhe de departamento deve mostrar:
-
-- nome;
-- gestor;
-- unidade;
-- pessoas;
-- equipes;
-- indicadores;
-- metas;
-- atividades;
-- pendencias;
-- relacao com processos.
-
-### 10.5 Fila de atencao
-
-Botao compacto `!` abre drawer com:
-
-- documentos vencendo;
-- admissoes pendentes;
-- eventos eSocial rejeitados;
-- folha pendente;
-- comissoes em revisao;
-- funcionarios sem cargo/equipe;
-- ausencia sem justificativa;
-- meta sem responsavel;
-- permissoes desalinhadas com cargo.
-
-### 10.6 Leitura de pessoas
-
-Botao compacto `?` abre explicacoes:
-
-- o que significa cada status;
-- por que uma comissao esta bloqueada;
-- por que uma meta esta em risco;
-- qual pendencia impede fechamento;
-- diferenca entre cargo, papel e permissao;
-- quais dados sao sensiveis.
+**Leitura de pessoas `?`** — o que significa cada status, por que uma comissão está bloqueada, por que uma meta está em risco, qual pendência impede fechamento, diferença entre cargo/papel/permissão, quais dados são sensíveis.
 
 ## 11. APIs conceituais
 
@@ -651,8 +220,7 @@ POST /people/esocial/events/{event_id}/retry
 
 ## 12. Eventos
 
-### 12.1 Eventos publicados
-
+**Publicados:**
 ```text
 people.employee_created
 people.employee_activated
@@ -678,8 +246,7 @@ people.document_uploaded
 people.occurrence_created
 ```
 
-### 12.2 Eventos consumidos
-
+**Consumidos:**
 ```text
 identity.user_created
 permission.role_assigned
@@ -693,64 +260,19 @@ file.available
 integration.esocial_response_received
 ```
 
-## 13. Permissoes
+## 13. Permissões
 
-Permissoes minimas:
+Mínimas: `people.employee.view, people.employee.create, people.employee.update, people.employee.terminate, people.profile.view, people.department.view, people.department.manage, people.team.view, people.team.manage, people.goal.view, people.goal.manage, people.commission.view, people.commission.approve, people.commission.contest, people.payroll.view, people.payroll.manage, people.esocial.view, people.esocial.manage, people.document.view, people.document.manage, people.sensitive.view, people.export`.
 
-- `people.employee.view`
-- `people.employee.create`
-- `people.employee.update`
-- `people.employee.terminate`
-- `people.profile.view`
-- `people.department.view`
-- `people.department.manage`
-- `people.team.view`
-- `people.team.manage`
-- `people.goal.view`
-- `people.goal.manage`
-- `people.commission.view`
-- `people.commission.approve`
-- `people.commission.contest`
-- `people.payroll.view`
-- `people.payroll.manage`
-- `people.esocial.view`
-- `people.esocial.manage`
-- `people.document.view`
-- `people.document.manage`
-- `people.sensitive.view`
-- `people.export`
+Sensíveis: ver salário, alterar cargo, alterar gestor, desligar funcionário, aprovar comissão, bloquear comissão, fechar folha, enviar evento eSocial, ver documento pessoal, exportar dados de pessoas, ver performance de outra unidade.
 
-Permissoes sensiveis:
+## 14. Inteligência artificial
 
-- ver salario;
-- alterar cargo;
-- alterar gestor;
-- desligar funcionario;
-- aprovar comissao;
-- bloquear comissao;
-- fechar folha;
-- enviar evento eSocial;
-- ver documento pessoal;
-- exportar dados de pessoas;
-- ver performance de outra unidade.
+O Copiloto de Pessoas+ responde respeitando o escopo do usuário e separando dados operacionais de dados sensíveis.
 
-## 14. Inteligencia artificial
-
-O Copiloto de Pessoas+ deve responder respeitando o escopo do usuario e separando dados operacionais de dados sensiveis.
-
-Perguntas esperadas:
-
-- "Por que esta comissao esta bloqueada?"
-- "Quem esta perto de bater a meta?"
-- "Qual vendedor precisa de apoio hoje?"
-- "Quais eventos eSocial estao rejeitados?"
-- "O que falta para fechar a folha?"
-- "Esse funcionario pode acessar esta unidade?"
-- "Quem lidera vendas na filial?"
-- "Qual departamento esta com mais pendencias?"
+Perguntas esperadas: "Por que esta comissão está bloqueada?", "Quem está perto de bater a meta?", "Qual vendedor precisa de apoio hoje?", "Quais eventos eSocial estão rejeitados?", "O que falta para fechar a folha?", "Esse funcionário pode acessar esta unidade?", "Quem lidera vendas na filial?", "Qual departamento está com mais pendências?"
 
 Tools candidatas:
-
 ```text
 people_get_employee_profile
 people_get_department
@@ -764,174 +286,57 @@ people_get_team_performance
 people_explain_access_alignment
 ```
 
-Resposta ruim:
-
-```text
-O modulo de pessoas recomenda revisar indicadores internos.
-```
-
-Resposta melhor:
-
-```text
-A comissao de Carlos esta pendente porque duas vendas do periodo ainda estao com status financeiro em aberto. Assim que forem baixadas ou liberadas pelo financeiro, R$ 150,48 entram na apuracao do mes.
-```
+Resposta ruim: "O módulo de pessoas recomenda revisar indicadores internos."
+Resposta melhor: "A comissão de Carlos está pendente porque duas vendas do período ainda estão com status financeiro em aberto. Assim que forem baixadas ou liberadas pelo financeiro, R$ 150,48 entram na apuração do mês."
 
 ## 15. Indicadores
 
-Indicadores minimos:
-
-- funcionarios ativos;
-- funcionarios por unidade;
-- funcionarios por departamento;
-- admissões no periodo;
-- desligamentos no periodo;
-- metas ativas;
-- metas em risco;
-- comissoes geradas;
-- comissoes pendentes;
-- comissoes aprovadas;
-- folha em aberto;
-- eventos eSocial pendentes;
-- eventos eSocial rejeitados;
-- documentos vencendo;
-- ausencias;
-- atrasos;
-- produtividade por funcao;
-- performance por equipe.
+Funcionários ativos, funcionários por unidade/departamento, admissões e desligamentos no período, metas ativas e em risco, comissões geradas/pendentes/aprovadas, folha em aberto, eventos eSocial pendentes/rejeitados, documentos vencendo, ausências, atrasos, produtividade por função, performance por equipe.
 
 ## 16. Auditoria
 
-Auditar:
+Auditar: criação de funcionário, alteração cadastral, alteração de cargo/unidade/departamento/gestor, admissão, desligamento, upload/download de documento, consulta de dado sensível, criação/alteração de meta, aprovação/bloqueio de comissão, fechamento de folha, envio eSocial, exportação.
 
-- criacao de funcionario;
-- alteracao cadastral;
-- alteracao de cargo;
-- alteracao de unidade;
-- alteracao de departamento;
-- alteracao de gestor;
-- admissao;
-- desligamento;
-- upload/download de documento;
-- consulta de dado sensivel;
-- criacao/alteracao de meta;
-- aprovacao/bloqueio de comissao;
-- fechamento de folha;
-- envio eSocial;
-- exportacao.
-
-Dados obrigatorios:
-
-- usuario executor;
-- funcionario afetado;
-- campo alterado;
-- valor anterior;
-- valor novo;
-- motivo quando sensivel;
-- unidade;
-- horario;
-- correlation id.
+Dados obrigatórios: usuário executor, funcionário afetado, campo alterado, valor anterior, valor novo, motivo quando sensível, unidade, horário, correlation id.
 
 ## 17. Observabilidade
 
-Metricas:
+Métricas: `people_employee_profile_latency_ms, people_goal_progress_update_latency_ms, people_commission_statement_count, people_commission_blocked_count, people_payroll_close_latency_minutes, people_esocial_event_rejected_count, people_document_expiring_count, people_sensitive_access_count, people_permission_alignment_issue_count`.
 
-```text
-people_employee_profile_latency_ms
-people_goal_progress_update_latency_ms
-people_commission_statement_count
-people_commission_blocked_count
-people_payroll_close_latency_minutes
-people_esocial_event_rejected_count
-people_document_expiring_count
-people_sensitive_access_count
-people_permission_alignment_issue_count
-```
+Alertas: evento eSocial rejeitado, folha travada, comissão bloqueada acima do normal, documento vencendo, funcionário ativo sem cargo/unidade, permissão desalinhada com cargo, consulta sensível fora do padrão, meta em risco de não fechamento.
 
-Alertas:
+## 18. Regras de consistência
 
-- evento eSocial rejeitado;
-- folha travada;
-- comissao bloqueada acima do normal;
-- documento vencendo;
-- funcionario ativo sem cargo;
-- funcionario ativo sem unidade;
-- permissao desalinhada com cargo;
-- consulta sensivel fora do padrao;
-- meta em risco de nao fechamento.
-
-## 18. Regras de consistencia
-
-- Funcionario ativo precisa ter unidade, cargo e departamento.
-- Cargo nao concede permissao automaticamente.
-- Permissao precisa ser validada pelo Permission Service.
-- Dados sensiveis exigem permissao e auditoria.
-- Comissao deve ter origem rastreavel.
-- Comissao paga nao pode ser alterada sem ajuste.
-- Folha fechada nao pode receber alteracao sem reabertura auditada.
-- eSocial rejeitado deve abrir pendencia.
-- Desligamento deve revisar acessos.
-- Documento pessoal deve ser protegido por escopo.
-- Perfil publico interno nao deve exibir dados de folha sem permissao.
+Funcionário ativo precisa ter unidade, cargo e departamento. Cargo não concede permissão automaticamente — a permissão precisa ser validada pelo Permission Service. Dados sensíveis exigem permissão e auditoria. Comissão deve ter origem rastreável e, uma vez paga, não pode ser alterada sem ajuste. Folha fechada não pode receber alteração sem reabertura auditada. eSocial rejeitado abre pendência. Desligamento deve revisar acessos. Documento pessoal deve ser protegido por escopo. Perfil público interno não deve exibir dados de folha sem permissão.
 
 ## 19. UI/UX esperada
 
-Pessoas+ deve ter menos cara de cadastro e mais cara de central de identidade operacional.
+Pessoas+ deve ter menos cara de cadastro e mais cara de central de identidade operacional. Deve conter: página de pessoas com busca e filtros, perfil detalhado estilo rede social corporativa, abas por contexto, cards compactos e acionáveis, drawer para dados administrativos, área de performance sem poluir cadastro, folha/eSocial isolados por permissão, indicadores de pendência claros, ações sensíveis com confirmação, responsividade para desktop e tablet.
 
-Deve conter:
+Evitar: misturar perfil público com folha, exibir salário em cards gerais, repetir desempenho comercial em várias telas, transformar perfil em dashboard executivo, usar cargo como permissão, esconder pendência crítica dentro de abas profundas, mostrar dados de outra unidade sem escopo.
 
-- pagina de pessoas com busca e filtros;
-- perfil detalhado estilo rede social corporativa;
-- abas por contexto;
-- cards compactos e acionaveis;
-- drawer para dados administrativos;
-- area de performance sem poluir cadastro;
-- folha/eSocial isolados por permissao;
-- indicadores de pendencia claros;
-- acoes sensiveis com confirmacao;
-- responsividade para desktop e tablet.
+## 20. Critérios de aceite
 
-O que evitar:
+- People Engine controla funcionário, cargo, equipe, departamento, metas, comissão apurada, folha e eSocial.
+- Identity continua dono de login e credenciais.
+- Permission continua dono de autorização.
+- Perfil exibe dados conforme escopo.
+- Dados sensíveis exigem permissão e auditoria.
+- Comissão tem lifecycle próprio.
+- Folha tem período e fechamento.
+- eSocial tem fila, status, rejeição e reprocessamento.
+- Departamento tem detalhe operacional.
+- IA responde com contexto de pessoa/equipe sem violar permissão.
+- Eventos alimentam Search, Analytics e read models.
 
-- misturar perfil publico com folha;
-- exibir salario em cards gerais;
-- repetir desempenho comercial em varias telas;
-- transformar perfil em dashboard executivo;
-- usar cargo como permissao;
-- esconder pendencia critica dentro de abas profundas;
-- mostrar dados de outra unidade sem escopo.
+## 21. Fora de escopo nesta versão
 
-## 20. Criterios de aceite
+Admissão digital juridicamente completa, assinatura eletrônica final, motor completo de folha brasileira, integração final com provedor eSocial, universidade corporativa completa, avaliação de desempenho 360 completa, recrutamento e seleção completo.
 
-Este Spec sera considerado implementado quando:
+## 22. Próximos passos
 
-- People Engine controlar funcionario, cargo, equipe, departamento, metas, comissao apurada, folha e eSocial.
-- Identity continuar dono de login e credenciais.
-- Permission continuar dono de autorizacao.
-- Perfil exibir dados conforme escopo.
-- Dados sensiveis exigirem permissao e auditoria.
-- Comissao tiver lifecycle proprio.
-- Folha tiver periodo e fechamento.
-- eSocial tiver fila, status, rejeicao e reprocessamento.
-- Departamento tiver detalhe operacional.
-- IA responder com contexto de pessoa/equipe sem violar permissao.
-- Eventos alimentarem Search, Analytics e read models.
-
-## 21. Fora de escopo nesta versao
-
-Nao sera definido agora:
-
-- admissao digital juridicamente completa;
-- assinatura eletronica final;
-- motor completo de folha brasileira;
-- integracao final com provedor eSocial;
-- universidade corporativa completa;
-- avaliacao de desempenho 360 completa;
-- recrutamento e selecao completo.
-
-## 22. Proximos passos
-
-1. Criar Spec do Dominio CRM/Relacionamento.
-2. Criar Spec do Dominio Oficina.
-3. Criar Spec do Dominio Marketing.
-4. Mapear pagina atual de `/pessoas-mais` contra este spec.
-5. Mapear pagina atual de `/perfil` contra este spec.
+1. Criar Spec do Domínio CRM/Relacionamento.
+2. Criar Spec do Domínio Oficina.
+3. Criar Spec do Domínio Marketing.
+4. Mapear página atual de `/pessoas-mais` contra este spec.
+5. Mapear página atual de `/perfil` contra este spec.
