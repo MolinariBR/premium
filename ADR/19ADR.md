@@ -238,6 +238,15 @@ Este engine é **fonte da verdade** para:
 
 ---
 
+# 21. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/platform-services/communication.md` | Guia operacional do Communication Service |
+| `Specs/implementation/release-01-foundation-commercial.md` | Release 1 - Foundation |
+
+---
+
 # Conclusão
 
 O Communication Engine estabelece uma camada unificada para envio e recebimento de comunicações no Lub System.

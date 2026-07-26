@@ -269,6 +269,17 @@ A plataforma passa a exigir disciplina explícita na modelagem de leitura e escr
 
 ---
 
+# 29. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/platform-services/analytics.md` | Analytics e projeções |
+| `Specs/platform-services/search.md` | Busca baseada em read models |
+| `Specs/platform-services/reporting-print.md` | Relatórios derivados de projeções |
+| `Specs/engineering/testing-ci-cd.md` | Testes de projeções e pipelines |
+
+---
+
 # Conclusão
 
 Este ADR estabelece a separação entre fonte da verdade, projeções e read models. Ele impede que a arquitetura universal se torne genérica demais na implementação e cria a base prática para telas rápidas, analytics confiável, IA contextual e auditoria completa.

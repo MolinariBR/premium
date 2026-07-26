@@ -37,9 +37,11 @@ Implementacao estrutural
 | `ADR/Specs/README.md` | Indice dos contratos operacionais |
 | `ADR/Specs/platform-services/*.md` | Contratos dos Platform Services |
 | `ADR/Specs/domains/*.md` | Contratos dos dominios de negocio |
+| `ADR/Specs/models/*.md` | Contratos dos modelos universais |
 | `ADR/Specs/engineering/testing-ci-cd.md` | Qualidade, testes, CI/CD e criterios tecnicos |
 | `ADR/Specs/engineering/development-mcp.md` | MCP de desenvolvimento para contexto documental, regras e validacao |
 | `ADR/Specs/implementation/release-01-foundation-commercial.md` | Primeira implementacao estrutural |
+| `ADR/Specs/implementation/release-02-advanced-features.md` | Segunda implementacao estrutural |
 
 ## 4. Material legado ou de apoio
 
@@ -119,8 +121,11 @@ Docs/ como historico
 7. `ADR/Specs/platform-services/localization.md`
 8. `ADR/Specs/platform-services/search.md`
 9. `ADR/Specs/platform-services/ai-service.md`
-10. `ADR/Specs/engineering/development-mcp.md`
-11. `ADR/Specs/implementation/release-01-foundation-commercial.md`
+10. `ADR/Specs/platform-services/workflow.md`
+11. `ADR/Specs/platform-services/business-rules.md`
+12. `ADR/Specs/platform-services/configuration.md`
+13. `ADR/Specs/engineering/development-mcp.md`
+14. `ADR/Specs/implementation/release-01-foundation-commercial.md`
 
 ## 6. Indice de ADRs
 
@@ -164,6 +169,7 @@ Categorias:
 
 - `ADR/Specs/platform-services/`
 - `ADR/Specs/domains/`
+- `ADR/Specs/models/`
 - `ADR/Specs/engineering/`
 - `ADR/Specs/implementation/`
 
@@ -182,6 +188,18 @@ Release 1 — Fundacao Operacional Comercial
 ```
 
 Esta release nao deve ser tratada como MVP, prototipo ou versao descartavel.
+
+Proxima release planejada:
+
+```text
+ADR/Specs/implementation/release-02-advanced-features.md
+```
+
+Nome:
+
+```text
+Release 2 — Advanced Features and Integrations
+```
 
 ## 9. Regras para evoluir a documentacao
 

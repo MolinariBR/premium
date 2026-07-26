@@ -317,6 +317,16 @@ O Organizational Engine permitirá adicionar futuramente: Holdings, Franquias, E
 
 ---
 
+# 22. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/domains/organization.md` | Domínio de Organização |
+| `Specs/platform-services/localization.md` | Localização por estrutura organizacional |
+| `Specs/platform-services/permission-security.md` | Permissões por hierarquia |
+
+---
+
 # Conclusão
 
 O Organizational Engine substitui o conceito tradicional de "Empresa" por uma estrutura organizacional genérica, baseada em nós hierárquicos.

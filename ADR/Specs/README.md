@@ -1,8 +1,8 @@
 # Specs — Lub System
 
-Versao: 0.1  
+Versao: 0.2  
 Status: Indice de referencia  
-Data: 20/07/2026
+Data: 25/07/2026
 
 ## 1. Objetivo
 
@@ -31,7 +31,19 @@ Esses documentos definem:
 - Source of Truth, Projections e Read Models.
 - Stack recomendada.
 
-## 3. Ordem de leitura recomendada
+## 3. Estrutura da pasta
+
+```text
+Specs/
+├── README.md
+├── platform-services/
+├── domains/
+├── models/
+├── engineering/
+└── implementation/
+```
+
+## 4. Ordem de leitura recomendada
 
 ### 3.1 Fundacao de controle
 
@@ -54,7 +66,30 @@ Motivo:
 
 Busca e IA dependem diretamente de permissao, auditoria, read models e contexto.
 
-### 3.3 Servicos de negocio transversais
+### 3.3 Fundacao de processos e configuracao
+
+8. `ADR/Specs/platform-services/workflow.md`
+9. `ADR/Specs/platform-services/business-rules.md`
+10. `ADR/Specs/platform-services/configuration.md`
+
+Motivo:
+
+Workflow, Business Rules e Configuration sao os motores centrais de processos, decisoes e parametrizacao da plataforma.
+
+### 3.4 Modelos universais
+
+11. `ADR/Specs/models/resources.md`
+12. `ADR/Specs/models/parties.md`
+13. `ADR/Specs/models/assets.md`
+14. `ADR/Specs/models/places.md`
+15. `ADR/Specs/models/relationships.md`
+16. `ADR/Specs/models/attributes.md`
+
+Motivo:
+
+Os modelos universais definem a linguagem comum do sistema: Resources, Parties, Assets, Places, Relationships e Attributes.
+
+### 3.5 Servicos de negocio transversais
 
 8. `ADR/Specs/platform-services/pricing.md`
 9. `ADR/Specs/platform-services/tax.md`
@@ -111,10 +146,11 @@ Depois dos Platform Services, os dominios devem definir processos, entidades e c
 ### 3.7 Implementacao
 
 33. `ADR/Specs/implementation/release-01-foundation-commercial.md`
+34. `ADR/Specs/implementation/release-02-advanced-features.md`
 
 Motivo:
 
-Depois das decisoes arquiteturais, a Release 1 define a primeira implementacao estrutural real, sem tratar o produto como MVP.
+Depois das decisoes arquiteturais, a Release 1 define a primeira implementacao estrutural real, sem tratar o produto como MVP. A Release 2 expande com integracoes externas e funcionalidades avancadas.
 
 ## 4. Indice dos Specs
 
@@ -127,6 +163,9 @@ Depois das decisoes arquiteturais, a Release 1 define a primeira implementacao e
 | `platform-services/localization.md` | Localidade, fuso horario, moeda, formatos, calendario comercial, endereco e regionalizacao |
 | `platform-services/search.md` | Busca global, busca por modulo, FTS, pgvector, RAG, ranking |
 | `platform-services/ai-service.md` | AI Gateway, Context Manager, Prompt Builder, tools, MCP, simulacoes |
+| `platform-services/workflow.md` | Orquestracao de processos, estados, transicoes, tarefas e historico |
+| `platform-services/business-rules.md` | Regras de negocio declarativas, avaliacao, prioridade e rule sets |
+| `platform-services/configuration.md` | Configuracoes dinamicas, feature flags, escopo hierarquico e versionamento |
 | `platform-services/pricing.md` | Preco, tabela, margem, desconto, comissao, Flex, aprovacao |
 | `platform-services/tax.md` | Calculo tributario, CFOP, CST/CSOSN, NCM, CEST, validacao fiscal |
 | `platform-services/approval.md` | Aprovacoes, alcadas, roteamento de aprovadores, decisoes, delegacao, escalonamento e SLA |
@@ -152,7 +191,14 @@ Depois das decisoes arquiteturais, a Release 1 define a primeira implementacao e
 | `domains/workshop.md` | Oficina, ordem de servico, veiculos, checklists, mecanicos, pecas, retrabalho e historico tecnico |
 | `domains/analytics-bi.md` | Metricas, dashboards, widgets, projections analiticas, read models, drill-down e Copiloto contextual |
 | `domains/organization.md` | Grupo, empresas, unidades, departamentos, equipes, centros de resultado, hierarquia e escopo |
+| `models/resources.md` | Modelo universal de Resources: identidade, ciclo de vida, tipos e operacoes basicas |
+| `models/parties.md` | Modelo universal de Parties: pessoas, organizacoes, roles, capabilities e enderecos |
+| `models/assets.md` | Modelo universal de Assets: produtos, servicos, kits, catalogo, fiscal e composicao |
+| `models/places.md` | Modelo universal de Places: hierarquia de locais, enderecos, capacidade e configuracoes |
+| `models/relationships.md` | Modelo universal de Relationships: conexoes entre Resources, tipos e temporalidade |
+| `models/attributes.md` | Modelo universal de Attributes: definicoes, valores, tipos, heranca e historico |
 | `implementation/release-01-foundation-commercial.md` | Primeira implementacao estrutural: fundacao tecnica, comercial, PDV, orcamento, pricing, estoque, aprovacao e read models |
+| `implementation/release-02-advanced-features.md` | Segunda implementacao estrutural: integracoes externas, workflow designer, analytics, mobile e performance |
 
 ## 5. Mapa de dependencias
 
@@ -163,6 +209,9 @@ Permission & Security
 ├── Localization
 ├── Search
 ├── AI Service
+├── Workflow
+├── Business Rules
+├── Configuration
 ├── Pricing
 ├── Tax
 ├── Approval
@@ -184,7 +233,30 @@ Audit
 ├── Tax
 ├── Approval
 ├── Notification
+├── Workflow
+├── Business Rules
+├── Configuration
 └── Scheduler
+
+Workflow
+├── Business Rules
+├── Approval
+├── Communication
+├── Configuration
+├── Organizational Engine
+└── Event Bus
+
+Business Rules
+├── Configuration
+├── Workflow
+├── Approval
+└── Organizational Engine
+
+Configuration
+├── Organizational Engine
+├── Cache
+├── Audit
+└── Event Bus
 
 Search
 ├── Cache
@@ -222,14 +294,26 @@ Localization
 
 | ADR | Specs impactados |
 |---|---|
-| ADR-017 Identity | Permission, Audit, Observability |
-| ADR-019B BPO | Permission, Audit, Scheduler, Integration, AI |
+| ADR-003 Workflow & Event Bus | Workflow, Integration, Scheduler, AI |
+| ADR-004 Business Rules | Business Rules, Pricing, Tax, Approval, Workflow |
+| ADR-005 Organization | Organization, Permission, Localization, Configuration |
+| ADR-007 Business Domains | Pricing, Tax, Approval, Integration, Todos domains |
+| ADR-008 Documents | Files, Reporting, Audit, Approval |
+| ADR-009 Resources | Models (Resources, Parties, Assets, Places), Permission, Audit |
+| ADR-010 Transactions | Audit, Reporting, Integration, Scheduler, Approval |
+| ADR-011 Parties | Models/Parties, Organization, Commercial, Financial |
+| ADR-012 Assets | Models/Assets, Product Catalog, Inventory, Workshop |
+| ADR-013 Places | Models/Places, Organization, Inventory, Logistics |
+| ADR-014 Relationships | Models/Relationships, Organization, Product Catalog |
+| ADR-015 Attributes | Models/Attributes, Product Catalog, Search |
+| ADR-016 Lifecycle | Workflow, Fiscal, Documents, Models |
+| ADR-017 Identity | Permission, Audit, Observability, Localization, Todos models |
+| ADR-018 Approval | Approval, Workflow, Communication, Pricing |
+| ADR-019 Communication | Communication, Approval, Workflow, Notification |
+| ADR-019B BPO | Permission, Audit, Scheduler, Integration, AI, Workflow |
 | ADR-019C Platform Services | Todos os Specs de Platform Services |
 | ADR-020 Source of Truth / Read Models | Search, AI, Reporting, Observability, Audit, Cache, Localization |
-| ADR-007 Business Domains | Pricing, Tax, Approval, Integration |
-| ADR-008 Documents | Files, Reporting, Audit, Approval |
-| ADR-005 Organization | Organization, Permission, Localization |
-| ADR-010 Transactions | Audit, Reporting, Integration, Scheduler |
+| ADR-021 Configuration | Configuration, Business Rules, Workflow, Approval, Communication |
 
 ## 7. Regras de evolucao
 
@@ -276,42 +360,57 @@ Atualize Spec existente quando:
 5. Localization.
 6. Search.
 
-### 8.2 IA contextual
+### 8.2 Motores de processo e configuracao
 
-7. AI Service.
-8. MCP tools com Permission Guard.
-9. Retrieval usando Search.
+7. Workflow.
+8. Business Rules.
+9. Configuration.
 
-### 8.3 Fluxos comerciais e fiscais
+### 8.3 IA contextual
 
-10. Commercial Domain.
-11. CRM Domain.
-12. Financial Domain.
-13. Fiscal Domain.
-14. Product Catalog Domain.
-15. Inventory Domain.
-16. Logistics Domain.
-17. Purchasing Domain.
-18. People & HR Domain.
-19. Marketing Domain.
-20. Support Domain.
-21. Workshop Domain.
-22. Analytics & BI Domain.
-23. Organization Domain.
-24. Pricing.
-25. Tax.
-26. Approval.
-27. Communication.
-28. Notification.
-29. Integration.
-30. File & Storage.
+10. AI Service.
+11. MCP tools com Permission Guard.
+12. Retrieval usando Search.
 
-### 8.4 Operacao
+### 8.4 Modelos universais
 
-31. Reporting & Print.
-32. Scheduler.
-33. Testing, Quality Gates & CI/CD.
-34. Development MCP.
+13. Resource Model.
+14. Party Model.
+15. Asset Model.
+16. Place Model.
+17. Relationship Model.
+18. Attribute Model.
+
+### 8.5 Fluxos comerciais e fiscais
+
+19. Commercial Domain.
+20. CRM Domain.
+21. Financial Domain.
+22. Fiscal Domain.
+23. Product Catalog Domain.
+24. Inventory Domain.
+25. Logistics Domain.
+26. Purchasing Domain.
+27. People & HR Domain.
+28. Marketing Domain.
+29. Support Domain.
+30. Workshop Domain.
+31. Analytics & BI Domain.
+32. Organization Domain.
+33. Pricing.
+34. Tax.
+35. Approval.
+36. Communication.
+37. Notification.
+38. Integration.
+39. File & Storage.
+
+### 8.6 Operacao
+
+40. Reporting & Print.
+41. Scheduler.
+42. Testing, Quality Gates & CI/CD.
+43. Development MCP.
 
 ## 9. Estado atual
 
@@ -334,12 +433,21 @@ ADR/Specs/domains/product-catalog.md
 ADR/Specs/domains/purchasing.md
 ADR/Specs/domains/support.md
 ADR/Specs/domains/workshop.md
+ADR/Specs/models/resources.md
+ADR/Specs/models/parties.md
+ADR/Specs/models/assets.md
+ADR/Specs/models/places.md
+ADR/Specs/models/relationships.md
+ADR/Specs/models/attributes.md
 ADR/Specs/implementation/release-01-foundation-commercial.md
+ADR/Specs/implementation/release-02-advanced-features.md
 ADR/Specs/platform-services/ai-service.md
 ADR/Specs/platform-services/approval.md
 ADR/Specs/platform-services/audit.md
+ADR/Specs/platform-services/business-rules.md
 ADR/Specs/platform-services/cache.md
 ADR/Specs/platform-services/communication.md
+ADR/Specs/platform-services/configuration.md
 ADR/Specs/platform-services/files-storage.md
 ADR/Specs/platform-services/integration.md
 ADR/Specs/platform-services/localization.md
@@ -351,6 +459,7 @@ ADR/Specs/platform-services/reporting-print.md
 ADR/Specs/platform-services/scheduler.md
 ADR/Specs/platform-services/search.md
 ADR/Specs/platform-services/tax.md
+ADR/Specs/platform-services/workflow.md
 ```
 
 ## 10. Proximos Specs candidatos
