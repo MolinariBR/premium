@@ -152,6 +152,14 @@ Motivo:
 
 Depois das decisoes arquiteturais, a Release 1 define a primeira implementacao estrutural real, sem tratar o produto como MVP. A Release 2 expande com integracoes externas e funcionalidades avancadas.
 
+### 3.8 Migracao frontend
+
+35. `ADR/Specs/implementation/frontend-migration-tanstack-rhf-zod.md`
+
+Motivo:
+
+Documenta o plano de implementacao pratica das tecnologias decididas no Stack.md (TanStack Query, React Hook Form, Zod) para os fluxos criticos da Release 1.
+
 ## 4. Indice dos Specs
 
 | Spec | Responsabilidade |
@@ -199,6 +207,7 @@ Depois das decisoes arquiteturais, a Release 1 define a primeira implementacao e
 | `models/attributes.md` | Modelo universal de Attributes: definicoes, valores, tipos, heranca e historico |
 | `implementation/release-01-foundation-commercial.md` | Primeira implementacao estrutural: fundacao tecnica, comercial, PDV, orcamento, pricing, estoque, aprovacao e read models |
 | `implementation/release-02-advanced-features.md` | Segunda implementacao estrutural: integracoes externas, workflow designer, analytics, mobile e performance |
+| `implementation/frontend-migration-tanstack-rhf-zod.md` | Migracao frontend: TanStack Query, React Hook Form, Zod — plano por sprint, padroes, criterios de aceite |
 
 ## 5. Mapa de dependencias
 

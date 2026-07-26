@@ -126,6 +126,7 @@ Docs/ como historico
 12. `ADR/Specs/platform-services/configuration.md`
 13. `ADR/Specs/engineering/development-mcp.md`
 14. `ADR/Specs/implementation/release-01-foundation-commercial.md`
+15. `ADR/Specs/implementation/frontend-migration-tanstack-rhf-zod.md`
 
 ## 6. Indice de ADRs
 
@@ -199,6 +200,18 @@ Nome:
 
 ```text
 Release 2 — Advanced Features and Integrations
+```
+
+Specs de migração ativos:
+
+```text
+ADR/Specs/implementation/frontend-migration-tanstack-rhf-zod.md
+```
+
+Nome:
+
+```text
+Migração Frontend — TanStack Query + React Hook Form + Zod
 ```
 
 ## 9. Regras para evoluir a documentacao

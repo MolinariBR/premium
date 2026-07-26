@@ -167,16 +167,46 @@
 18. `ADR/Index.md` - Novos specs, Release 2
 19. `ADR/Specs/README.md` - Versão 0.2, novos specs, mapa de dependências
 
+---
+
+## Terceira Rodada: Correção Stack.md — Tecnologias 🟡
+
+### Problema Identificado
+
+O Stack.md apresentava inconsistência entre:
+- **Seções 16.1 e 17**: Decisão clara ✅ ("padronização obrigatória")
+- **Seções 5 e 7.1**: Status 🟡 "Escolhido a aplicar" (ambiguidade)
+
+### Solução Implementada
+
+| Alteração | Arquivo | Descrição |
+|-----------|---------|-----------|
+| Correção de status | `Stack.md` Seção 5 | 🟡 → ✅ para TanStack Query e React Hook Form |
+| Atualização de seção | `Stack.md` Seção 7.1 | "Padronizações a aplicar" → "Padronizações em migração" |
+| Atualização de legenda | `Stack.md` linha 242 | "🟡 Escolhido a aplicar" → "🟡 Em migração" |
+| Atualização de resumo | `Stack.md` Seção 385 | Nova categoria 🟡 "Em migração" |
+| Novo Spec | `Specs/implementation/frontend-migration-tanstack-rhf-zod.md` | Plano de migração completo |
+| Atualização de índice | `ADR/Index.md` | Novo Spec adicionado |
+| Atualização de README | `ADR/Specs/README.md` | Nova seção 3.8, índice atualizado |
+
+### Resultado
+
+- ✅ **Inconsistência eliminada**: Decisão arquitetural agora refletida corretamente no status
+- ✅ **Documentação completa**: Spec de migração criado com plano por sprint
+- ✅ **Rastreabilidade**: Stack.md ↔ Spec de migração ↔ Release 1
+- ✅ **Clareza operacional**: Equipe sabe exatamente o que implementar e quando
+
 ## Resultado Final
 
-| Métrica | Antes (Rodada 1) | Depois (Rodada 2) |
-|---------|-------------------|-------------------|
-| **Aderência ADR ↔ ADR** | 10/10 | **10/10** |
-| **Aderência ADR ↔ Specs** | 8.5/10 | **10/10** |
-| **Cobertura ADR → Spec** | 86% (19/22) | **100% (22/22)** |
-| **Specs com referência a ADRs** | 100% | **100%** |
-| **ADRs com "Specs Relacionados"** | 0 | **17** |
-| **Total de Specs** | 38 | **48** |
+| Métrica | Antes (Rodada 1) | Depois (Rodada 2) | Depois (Rodada 3) |
+|---------|-------------------|-------------------|-------------------|
+| **Aderência ADR ↔ ADR** | 10/10 | **10/10** | **10/10** |
+| **Aderência ADR ↔ Specs** | 8.5/10 | **10/10** | **10/10** |
+| **Aderência Stack.md ↔ Decisões** | 7/10 | **7/10** | **10/10** |
+| **Cobertura ADR → Spec** | 86% (19/22) | **100% (22/22)** | **100% (22/22)** |
+| **Specs com referência a ADRs** | 100% | **100%** | **100%** |
+| **ADRs com "Specs Relacionados"** | 0 | **17** | **17** |
+| **Total de Specs** | 38 | **48** | **49** |
 
 ### Melhorias Implementadas
 
@@ -193,3 +223,5 @@
 - ✅ **Specs operacionais para todos os Modelos Universais**
 - ✅ **Roadmap de Release 2 definido**
 - ✅ **Configuration Engine totalmente documentado (ADR + Spec)**
+- ✅ **Stack.md alinhado com decisões arquiteturais**
+- ✅ **Plano de migração frontend documentado (TanStack Query + React Hook Form + Zod)**

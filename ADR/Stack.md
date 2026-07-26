@@ -237,69 +237,157 @@ Regras de tratamento:
 
 ## 3. Stack definida
 
-| Camada | Tecnologia definida | Status | Papel |
+# Stack Técnica — Release 1
+
+> Legenda de status: ✅ Escolhido · 🔄 Em uso · 🟡 Em migração · 🔒 Restrito
+
+---
+
+## 1. Backend — Linguagem, Runtime e Framework
+
+| Camada                  | Tecnologia        | Status | Papel                                                                   |
+|-------------------------|-------------------|--------|-------------------------------------------------------------------------|
+| Linguagem               | TypeScript        | ✅     | Base comum para API, workers, contratos e validação                     |
+| Runtime                 | Node.js           | ✅     | Execução da API, workers e serviços internos                            |
+| Framework               | NestJS            | ✅     | Modularidade, DI, guards, interceptors, OpenAPI, estrutura por domínios |
+| Adaptador HTTP          | Fastify           | ✅     | Performance e boa compatibilidade com APIs modernas                     |
+| Validação               | Zod               | ✅     | Contratos tipados e validação na borda                                  |
+| Documentação de API     | OpenAPI / Swagger | ✅     | Contratos claros para web, mobile, integrações e MCP                    |
+
+---
+
+## 2. Dados e Persistência
+
+| Camada | Tecnologia | Status | Papel |
 |---|---|---|---|
-| Linguagem backend | TypeScript | Escolhido | Base comum para API, workers, contratos e validação |
-| Runtime backend | Node.js | Escolhido | Execução da API, workers e serviços internos |
-| Framework backend | NestJS | Escolhido | Modularidade, DI, guards, interceptors, OpenAPI, estrutura compatível com domínios |
-| Adaptador HTTP | Fastify | Escolhido | Performance e boa compatibilidade com APIs modernas |
-| Banco principal | PostgreSQL | Escolhido | Fonte de verdade operacional e analítica da Release 1 |
-| Vetores | pgvector | Escolhido | Busca semântica, RAG e contexto para IA |
-| ORM | Prisma | Escolhido | Produtividade, tipagem e migrações controladas |
-| SQL avançado | SQL nativo | Escolhido | Índices parciais, views, materialized views, pgvector e otimizações específicas |
-| Validação | Zod | Escolhido | Contratos tipados e validação na borda |
-| Documentação de API | OpenAPI / Swagger | Escolhido | Contratos claros para web, mobile, integrações e MCP |
-| Dados de desenvolvimento | Migrations + schemas + seeds oficiais | Escolhido | Base das telas antes da API completa, sem placeholders visuais |
-| Cache | Redis | Escolhido | Sessões, cache operacional, locks e filas |
-| Filas | BullMQ | Escolhido | Jobs assíncronos, retentativas, filas operacionais |
-| Eventos internos | Outbox Pattern + PostgreSQL | Escolhido | Consistência entre transação e publicação de eventos |
-| Busca operacional | OpenSearch | Escolhido | Busca textual, filtros, ranking e autocomplete desde a Release 1 |
-| Busca híbrida | OpenSearch + pgvector | Escolhido | OpenSearch para busca do produto; pgvector para memória semântica da IA |
-| Storage | Filesystem local na VPS | Escolhido | XML, PDFs, imagens, anexos e comprovantes sem storage em nuvem |
-| Compressão de imagem | Sharp | Escolhido | Normalização e compressão antes da persistência |
-| Compressão de PDF | Ghostscript/qpdf | Escolhido | Redução de tamanho de PDFs enviados ou gerados |
-| Observabilidade | OpenTelemetry | Escolhido | Traces, métricas e correlação de eventos |
-| Logs | Pino | Escolhido | Logs estruturados no backend |
-| Erros | Sentry | Escolhido | Erros frontend/backend e rastreio de releases |
-| Métricas | Prometheus + Grafana | Escolhido | Métricas técnicas e operacionais |
-| Frontend web ERP | React 19 + TypeScript + Vite 8 | Escolhido | Frontend-erp e módulos operacionais do ERP |
-| Frontend web institucional/comercial | React 18 + TypeScript + Vite 5 | Em uso | Landingpage e Frontend-store atuais |
-| UI web ERP | Tailwind + shadcn/ui + Radix | Escolhido | Interface consistente, componível e premium no ERP |
-| UI web institucional/comercial | Tailwind custom | Em uso | Landingpage e loja com composição visual própria |
-| Ícones | Lucide | Escolhido | Ícones padronizados |
-| Charts operacionais | Recharts | Escolhido | Gráficos de páginas operacionais do ERP |
-| Charts analíticos avançados | ECharts | Escolhido | Analytics Engine, widgets e visualizações densas |
-| Layout analítico | react-grid-layout | Escolhido | Dashboard configurável da Analytics Engine |
-| Estado local web | Zustand + Context API | Escolhido | Zustand no ERP/engine; Context API em fluxos simples como loja |
-| Estado servidor web | TanStack Query | Escolhido a aplicar | Cache, sincronização e loading states nas integrações reais |
-| Formulários web | React Hook Form + Zod | Escolhido a aplicar | Formulários robustos e validados; Zod já em uso no ERP |
-| Animações web | Framer Motion | Em uso | Microinterações e transições em Landingpage, Store e ERP |
-| Mapas web | Leaflet | Em uso | Landingpage e experiências geográficas |
-| Prerender web | vite-prerender-plugin | Em uso | Landingpage, Store e páginas públicas |
-| Mobile | Flutter + Dart | Escolhido | App mobile com Material Design 3 |
-| Estado mobile | Riverpod | Escolhido | Estado previsível e testável |
-| Rotas mobile | go_router | Escolhido | Navegação declarativa, deep links e guards por autenticação/permissão |
-| HTTP mobile | Dio | Escolhido | Cliente HTTP com interceptors |
-| Cliente API mobile | OpenAPI client gerado | Escolhido | Contratos sincronizados com a API oficial |
-| Modelos mobile | freezed + json_serializable + build_runner | Escolhido | Imutabilidade, serialização e tipagem de DTOs |
-| Banco local mobile | SQLite + Drift | Escolhido | Cache offline, fila local, migrations e consultas relacionais |
-| Storage seguro mobile | flutter_secure_storage | Escolhido | Tokens, credenciais locais e dados sensíveis |
-| Conectividade mobile | connectivity_plus | Escolhido | Detecção de rede e estratégia de sincronização |
-| Tempo real | SSE + WebSocket | Escolhido | SSE para atualizações gerais e WebSocket para fluxos bidirecionais |
-| Notificações mobile | Firebase Cloud Messaging + flutter_local_notifications | Escolhido | Push externo e notificações locais operacionais |
-| Recursos de dispositivo mobile | permission_handler + mobile_scanner + geolocator + camera | Escolhido | Permissões, leitura de código, localização e captura de imagem |
-| Observabilidade mobile | Sentry Flutter | Escolhido | Erros, performance e rastreio de releases no app |
-| Testes mobile | flutter_test + integration_test + mocktail + golden tests | Escolhido | Testes unitários, integração, doubles controlados e regressão visual |
-| Testes unitários | Vitest | Escolhido | Testes de domínio, serviços e utilitários |
-| Testes HTTP | Supertest | Escolhido | Testes de API |
-| Testes de integração realista | Testcontainers | Escolhido | PostgreSQL, Redis, OpenSearch e dependências reais em ambiente isolado |
-| Testes E2E web | Playwright | Escolhido | Fluxos críticos de UI |
-| Deploy da aplicação | VPS/VM com Node.js buildado + PM2 | Escolhido | API, workers e frontends sem containerizar o produto |
-| Hospedagem | Hostinger KVM 8 | Escolhido | 8 vCPU, 32 GB RAM e 400 GB NVMe para aplicação, banco e OpenSearch |
-| CI/CD | GitHub Actions | Escolhido | Build, lint, testes e deploy |
-| Proxy | Nginx | Escolhido | SSL, roteamento, compressão e proxy reverso |
-| Domínios e DNS | Subdomínios por aplicação | Escolhido | Base configurável por ambiente, mantendo padrão lógico de serviços |
-| Docker auxiliar | Docker Compose/Testcontainers | Restrito | Observabilidade e dependências reais em testes, nunca deploy da aplicação |
+| Banco principal | PostgreSQL | ✅ | Fonte de verdade operacional e analítica da Release 1 |
+| Vetores | pgvector | ✅ | Busca semântica, RAG e contexto para IA |
+| ORM | Prisma | ✅ | Produtividade, tipagem e migrações controladas |
+| SQL avançado | SQL nativo | ✅ | Índices parciais, views, materialized views, pgvector e otimizações específicas |
+| Dados de desenvolvimento | Migrations + schemas + seeds oficiais | ✅ | Base das telas antes da API completa, sem placeholders visuais |
+| Cache | Redis | ✅ | Sessões, cache operacional, locks e filas |
+| Filas | BullMQ | ✅ | Jobs assíncronos, retentativas, filas operacionais |
+| Eventos internos | Outbox Pattern + PostgreSQL | ✅ | Consistência entre transação e publicação de eventos |
+| Busca operacional | OpenSearch | ✅ | Busca textual, filtros, ranking e autocomplete desde a Release 1 |
+| Busca híbrida | OpenSearch + pgvector | ✅ | OpenSearch para busca do produto; pgvector para memória semântica da IA |
+
+---
+
+## 3. Storage e Arquivos
+
+| Camada | Tecnologia | Status | Papel |
+|---|---|---|---|
+| Storage | Filesystem local na VPS | ✅ | XML, PDFs, imagens, anexos e comprovantes sem storage em nuvem |
+| Compressão de imagem | Sharp | ✅ | Normalização e compressão antes da persistência |
+| Compressão de PDF | Ghostscript / qpdf | ✅ | Redução de tamanho de PDFs enviados ou gerados |
+
+---
+
+## 4. Observabilidade (Docker)
+
+| Camada | Tecnologia | Status | Papel |
+|---|---|---|---|
+| Tracing/Métricas | OpenTelemetry | ✅ | Traces, métricas e correlação de eventos |
+| Logs | Pino | ✅ | Logs estruturados no backend |
+| Erros | Sentry | ✅ | Erros frontend/backend e rastreio de releases |
+| Métricas | Prometheus + Grafana | ✅ | Métricas técnicas e operacionais |
+
+---
+
+## 5. Frontend Web — ERP
+
+| Camada | Tecnologia | Status | Papel |
+|---|---|---|---|
+| Base | React 19 + TypeScript + Vite 8 | ✅ | Frontend-erp e módulos operacionais do ERP |
+| UI | Tailwind + shadcn/ui + Radix | ✅ | Interface consistente, componível e premium no ERP |
+| Ícones | Lucide | ✅ | Ícones padronizados |
+| Charts operacionais | Recharts | ✅ | Gráficos de páginas operacionais do ERP |
+| Charts analíticos avançados | ECharts | ✅ | Analytics Engine, widgets e visualizações densas |
+| Layout analítico | react-grid-layout | ✅ | Dashboard configurável da Analytics Engine |
+| Estado local | Zustand + Context API | ✅ | Zustand no ERP/engine; Context API em fluxos simples |
+| Estado servidor | TanStack Query | ✅ | Cache, sincronização e loading states nas integrações reais |
+| Formulários | React Hook Form + Zod | ✅ | Formulários robustos e validados; Zod já em uso no ERP |
+| Animações | Framer Motion | 🔄 | Microinterações e transições no ERP |
+
+---
+
+## 6. Frontend Web — Institucional / Comercial (Landingpage e Store)
+
+| Camada | Tecnologia | Status | Papel |
+|---|---|---|---|
+| Base | React 18 + TypeScript + Vite 5 | 🔄 | Landingpage e Frontend-store atuais |
+| UI | Tailwind custom | 🔄 | Composição visual própria da loja e landingpage |
+| Animações | Framer Motion | 🔄 | Microinterações e transições em Landingpage e Store |
+| Mapas | OSRM (Open Source Routing Machine) | ✅ | Rastreamento de funcionários com tiles locais MA/PA |
+| Prerender | vite-prerender-plugin | 🔄 | SEO e performance em páginas públicas |
+
+---
+
+## 7. Tempo Real e Notificações
+
+| Camada | Tecnologia | Status | Papel |
+|---|---|---|---|
+| Comunicação em tempo real | SSE + WebSocket | ✅ | SSE para atualizações gerais e WebSocket para fluxos bidirecionais |
+| Notificações mobile | Firebase Cloud Messaging + flutter_local_notifications | ✅ | Push externo e notificações locais operacionais |
+
+---
+
+## 8. Mobile — Base e Arquitetura
+
+| Camada | Tecnologia | Status | Papel |
+|---|---|---|---|
+| Framework | Flutter + Dart | ✅ | App mobile com Material Design 3 |
+| Estado | Riverpod | ✅ | Estado previsível e testável |
+| Rotas | go_router | ✅ | Navegação declarativa, deep links e guards por autenticação/permissão |
+| HTTP | Dio | ✅ | Cliente HTTP com interceptors |
+| Cliente API | OpenAPI client gerado | ✅ | Contratos sincronizados com a API oficial |
+| Modelos | freezed + json_serializable + build_runner | ✅ | Imutabilidade, serialização e tipagem de DTOs |
+
+---
+
+## 9. Mobile — Dados e Dispositivo
+
+| Camada | Tecnologia | Status | Papel |
+|---|---|---|---|
+| Banco local | SQLite + Drift | ✅ | Cache offline, fila local, migrations e consultas relacionais |
+| Storage seguro | flutter_secure_storage | ✅ | Tokens, credenciais locais e dados sensíveis |
+| Conectividade | connectivity_plus | ✅ | Detecção de rede e estratégia de sincronização |
+| Recursos de dispositivo | permission_handler + mobile_scanner + geolocator + camera | ✅ | Permissões, leitura de código, localização e captura de imagem |
+| Observabilidade | Sentry Flutter | ✅ | Erros, performance e rastreio de releases no app |
+
+---
+
+## 10. Testes
+
+| Camada | Tecnologia | Status | Papel |
+|---|---|---|---|
+| Unitários (backend) | Vitest | ✅ | Testes de domínio, serviços e utilitários |
+| HTTP | Supertest | ✅ | Testes de API |
+| Integração realista | Testcontainers | ✅ | PostgreSQL, Redis, OpenSearch e dependências reais em ambiente isolado |
+| E2E web | Playwright | ✅ | Fluxos críticos de UI |
+| Mobile | flutter_test + integration_test + mocktail + golden tests | ✅ | Testes unitários, integração, doubles controlados e regressão visual |
+
+---
+
+## 11. Infraestrutura e Deploy
+
+| Camada              | Tecnologia                        | Status | Papel                                                                     |
+|---------------------|-----------------------------------|--------|---------------------------------------------------------------------------|
+| Deploy da aplicação | VPS/VM com Node.js buildado + PM2 | ✅     | API, workers e frontends sem containerizar o produto                      |
+| Hospedagem          | Hostinger KVM 8                   | ✅     | 8 vCPU, 32 GB RAM e 400 GB NVMe para aplicação, banco e OpenSearch        |
+| CI/CD               | GitHub Actions                    | ✅     | Build, lint, testes e deploy                                              |
+| Proxy               | Nginx                             | ✅     | SSL, roteamento, compressão e proxy reverso                               |
+| Domínios e DNS      | Subdomínios por aplicação         | ✅     | Base configurável por ambiente, mantendo padrão lógico de serviços        |
+| Docker auxiliar     | Docker Compose / Testcontainers   | 🔒     | Observabilidade e dependências reais em testes, nunca deploy da aplicação |
+
+---
+
+## Resumo por status
+
+- **✅ Escolhido:** maioria da stack, já validada e definida como padrão do projeto.
+- **🔄 Em uso:** tecnologias já ativas em produção (Landingpage/Store legado e animações), mantidas por continuidade, não por escolha nova.
+- **🟡 Em migração:** tecnologias decididas, em processo de implementação nas integrações reais (TanStack Query, React Hook Form — ver `Specs/implementation/frontend-migration-tanstack-rhf-zod.md`).
+- **🔒 Restrito:** uso permitido apenas em contexto específico (Docker só em testes/observabilidade, nunca em produção).
 
 [⬆ Voltar ao sumário](#sumário)
 
@@ -623,7 +711,7 @@ Vite 5
 Tailwind custom
 Framer Motion
 Lucide Icons
-Leaflet
+OSRM (Open Source Routing Machine)
 React Router
 @unhead/react
 vite-prerender-plugin
@@ -633,24 +721,25 @@ Uso definido:
 
 - A landing page não precisa usar `shadcn/ui`.
 - `Framer Motion` é o padrão para animações institucionais.
-- `Leaflet` é aceito para mapas e localização de unidades.
+- `OSRM` (Open Source Routing Machine) é usado para rastreamento de funcionários com tiles locais do Maranhão e Pará (sem cálculo de rotas, apenas exibição de localização).
 - A página deve permanecer otimizada para carregamento, SEO e apresentação institucional.
 
-#### Padronizações a aplicar
+#### Padronizações em migração
 
-As bibliotecas abaixo ficam escolhidas para novas integrações reais, mesmo que ainda não estejam plenamente aplicadas nos
-frontends atuais:
+As bibliotecas abaixo estão **decididas e em processo de migração** para novas integrações reais:
 
 ```text
 TanStack Query
 React Hook Form
 ```
 
+**Status da migração:** Em andamento (ver `Specs/implementation/frontend-migration-tanstack-rhf-zod.md`)
+
 Uso definido:
 
 - `TanStack Query` deve ser adotado para dados vindos da API, cache, revalidação, loading states e retry controlado.
 - `React Hook Form` deve ser adotado para formulários operacionais com validação, junto de `Zod`.
-- A adoção deve ser gradual, começando por fluxos críticos como login, PDV, orçamento, cliente, NF-e e transações.
+- A adoção é **obrigatória** para novos fluxos e **gradual** para fluxos existentes, começando por: login, PDV, orçamento, cliente, NF-e e transações.
 
 ### 7.2 Diretrizes
 
@@ -766,9 +855,8 @@ Domínios não devem conhecer detalhes de APIs externas.
 - Prefeituras.
 - Bancos.
 - Gateways de pagamento.
-- WhatsApp.
-- E-mail.
-- Chatwoot.
+- WhatsApp (Evolution API).
+- E-mail (Resend — apenas OTP/recuperação de senha).
 - Marketplaces.
 - E-commerce.
 - Sistemas legados.
@@ -798,10 +886,10 @@ O Integration Service deve controlar:
 
 Responsável por:
 
-- WhatsApp.
-- E-mail.
+- WhatsApp (via Evolution API).
+- E-mail (via Resend — apenas OTP/recuperação).
 - SMS, se necessário.
-- Chat.
+- Chat interno (solução própria).
 - Templates.
 - Eventos de envio.
 - Recibos.
@@ -812,9 +900,9 @@ Responsável por:
 
 Provedores definidos para a Release 1:
 
-- Resend para e-mail.
-- Chatwoot para atendimento e comunicação interna.
-- WhatsApp Cloud API oficial para mensagens transacionais e comerciais.
+- **Resend** — e-mail transacional, **apenas para OTP e recuperação de senha**.
+- **Evolution API** — WhatsApp e outras plataformas de mensagem suportadas (Telegram, Instagram, etc.).
+- **Solução própria** — chat interno entre funcionários (a ser desenvolvida).
 
 [⬆ Voltar ao sumário](#sumário)
 
