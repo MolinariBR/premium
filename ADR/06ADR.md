@@ -2,13 +2,14 @@
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
-> **Status:** Arquitetura Base
+> **Status:** Aceito
 > **Relacionamentos:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-002 — Arquitetura dos Motores
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-005 — Organizational Engine
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -16,7 +17,7 @@
 
 Este documento define o **ERP Core**, o núcleo central responsável por coordenar todo o funcionamento do sistema.
 
-O ERP Core **não possui regras de negócio** e **não pertence a nenhum módulo específico**. Sua única responsabilidade é oferecer toda a infraestrutura necessária para que os motores especializados possam funcionar de forma integrada, desacoplada e escalável. Ele representa o "Sistema Operacional" do ERP.
+O ERP Core **não possui regras de negócio** e **não pertence a nenhum módulo específico**. Sua única responsabilidade é oferecer toda a infraestrutura necessária para que Domain Engines, Platform Services e Core Engines funcionem de forma integrada, desacoplada e escalável. Ele representa o "Sistema Operacional" do ERP.
 
 ---
 
@@ -34,7 +35,7 @@ O ERP Core possui exatamente essa função. Ele não vende, não compra, não em
 ERP CORE
   (Organização, Workflow, Business Rules, Event Bus, Segurança,
    Configuração, Auditoria, Scheduler, Observabilidade)
-  → Motores Especializados
+  → Platform Services / Domain Engines
 ```
 
 ---
@@ -47,9 +48,16 @@ O ERP Core deve ser: Independente, Reutilizável, Configurável, Escalável, Des
 
 # 5. Componentes do ERP Core
 
-O núcleo será composto pelos seguintes Engines: Organizational Engine, Workflow Engine, Business Rules Engine, Event Bus, Identity Engine, Configuration Engine, Audit Engine, Scheduler Engine, Notification Engine, Observability Engine.
+O núcleo será composto pelos seguintes componentes: Organizational Engine, Workflow Engine, Business Rules Engine, Event Bus, Authentication Engine, Authorization Engine, Configuration Engine, Audit Engine, Scheduler Engine e Observability Engine.
 
 Cada um possui uma responsabilidade única.
+
+## 5.1 Classificação dos Componentes
+
+O ERP Core é o conceito lógico da infraestrutura da plataforma. A classificação oficial de cada componente segue a taxonomia do ADR-019C:
+
+- **Foundation** — Organizational Engine, Workflow Engine, Business Rules Engine, Business Process Orchestrator, Event Bus, Configuration Engine.
+- **Platform Services / Core Engines** — Authentication, Authorization, Audit, Scheduler, Communication, Observability, Search e demais serviços transversais.
 
 ---
 
@@ -73,19 +81,19 @@ Responsável por responder: "isso pode acontecer?" Ele decide, nunca executa.
 
 # 9. Event Bus
 
-Responsável pela comunicação. Todos os componentes publicam e recebem eventos. Nunca existe chamada direta entre motores.
+Responsável pela comunicação por eventos. Todos os componentes publicam e recebem eventos. Nunca existe chamada direta entre domínios sem contrato, fila ou evento.
 
 ---
 
-# 10. Identity Engine
+# 10. Authentication Engine
 
-Responsável por toda identidade do sistema. Gerencia Usuários, Sessões, Login, MFA, OAuth, JWT, OTP, Tokens e API Keys. Também controla autenticação.
+Responsável por toda autenticação do sistema. Gerencia Usuários, Sessões, Login, MFA, OAuth, JWT, OTP, Tokens e API Keys.
 
 ---
 
 # 11. Authorization Engine
 
-Embora relacionado ao Identity Engine, possui responsabilidade distinta. Responde: "o usuário pode fazer isso?"
+Embora relacionado ao Authentication Engine, possui responsabilidade distinta. Responde: "o usuário pode fazer isso?"
 
 **Exemplos:** Usuário → Permissão → "Pode Aprovar?" → `SIM`. Outro: "Pode emitir NF?" → `NÃO`.
 
@@ -113,9 +121,9 @@ Responsável por tarefas automáticas. Exemplos:
 
 ---
 
-# 15. Notification Engine
+# 15. Communication Engine
 
-Centraliza todas as notificações. Suporta Email, WhatsApp, Push, SMS e Notificações internas. Nenhum motor envia mensagens diretamente.
+Centraliza toda comunicação da plataforma. Suporta e-mail, WhatsApp, push, SMS, notificações internas, webhooks, templates, preferências, retentativas e status de entrega. Nenhum domínio envia mensagens diretamente.
 
 ---
 
@@ -127,16 +135,16 @@ Responsável por monitoramento. Inclui Logs, Métricas, Tracing, Alertas, Perfor
 
 # 17. Comunicação
 
-Todos os motores utilizam apenas o ERP Core, nunca entre si:
+Todos os Domain Engines e Platform Services utilizam contratos, eventos e capacidades do ERP Core, nunca chamadas diretas entre si:
 
 ```
-Motor Comercial → ERP Core → Motor Fiscal
+Commercial Domain Engine → ERP Core / Event Bus / BPO → Tax/Fiscal Domain Engine
 ```
 
 Ao invés de:
 
 ```
-Motor Comercial → Motor Fiscal
+Commercial Domain Engine → Tax/Fiscal Domain Engine
 ```
 
 ---
@@ -148,9 +156,9 @@ Frontend
   → Atendimento
   → ERP CORE (Organização, Workflow, Regras, Eventos, Segurança,
               Configuração, Auditoria, Scheduler, Observabilidade)
-  → Motores Especializados (Comercial, Fiscal, Financeiro, Estoque,
-              Compras, CRM, Oficina, RH, Contabilidade, Produção,
-              Logística, IA, BI)
+  → Platform Services / Domain Engines (Comercial, Fiscal, Financeiro,
+              Estoque, Compras, CRM, Oficina, RH, Contabilidade,
+              Produção, Logística, Comunicação, IA, BI)
   → Banco de Dados
 ```
 
@@ -158,19 +166,19 @@ Frontend
 
 # 19. O ERP Core NÃO faz
 
-O ERP Core nunca deverá: calcular impostos, gerar comissão, reservar estoque, emitir documentos fiscais, processar pagamentos, aplicar regras comerciais, controlar veículos ou controlar contratos. Essas responsabilidades pertencem aos Motores.
+O ERP Core nunca deverá: calcular impostos, gerar comissão, reservar estoque, emitir documentos fiscais, processar pagamentos, aplicar regras comerciais, controlar veículos ou controlar contratos. Essas responsabilidades pertencem aos Domain Engines e Platform Services apropriados.
 
 ---
 
 # 20. Benefícios
 
 - **Padronização** — todos os módulos seguem a mesma arquitetura.
-- **Evolução** — novos motores podem ser adicionados sem alterar o núcleo.
+- **Evolução** — novos Domain Engines e Platform Services podem ser adicionados sem alterar o núcleo.
 - **Reutilização** — os mesmos componentes atendem qualquer módulo.
-- **Desacoplamento** — os motores tornam-se independentes.
+- **Desacoplamento** — os componentes tornam-se independentes.
 - **Observabilidade** — todo o ERP passa a ser monitorável.
 - **Escalabilidade** — cada componente poderá evoluir separadamente.
-- **Testabilidade** — o ERP Core pode ser testado isoladamente, e cada motor também.
+- **Testabilidade** — o ERP Core pode ser testado isoladamente, e cada componente também.
 
 ---
 
@@ -183,11 +191,11 @@ FRONTEND
   ERP CORE
   ────────────────────────────────────────────────
   Organizational Engine, Workflow Engine, Business Rules Engine,
-  Identity Engine, Authorization Engine, Configuration Engine,
-  Event Bus, Audit Engine, Scheduler Engine, Notification Engine,
+  Authentication Engine, Authorization Engine, Configuration Engine,
+  Event Bus, Audit Engine, Scheduler Engine, Communication Engine,
   Observability Engine
   ────────────────────────────────────────────────
-  MOTORES ESPECIALIZADOS
+  PLATFORM SERVICES / DOMAIN ENGINES
   ────────────────────────────────────────────────
   Comercial, Fiscal, Financeiro, Compras, Estoque, Oficina, CRM,
   Logística, RH, Produção, BI, IA, Integrações, Documentos,
@@ -211,7 +219,7 @@ Toda funcionalidade do ERP deve responder a uma destas perguntas:
 | Organizational Engine | Onde essa operação acontece? |
 | Authorization Engine | Quem pode fazer isso? |
 | Event Bus | Quem precisa saber que isso aconteceu? |
-| Motores | Como executar a operação? |
+| Platform Services / Domain Engines | Como executar a capacidade especializada? |
 | Persistência | Onde armazenar os dados? |
 
 Se uma funcionalidade não se encaixar claramente em uma dessas perguntas, provavelmente ela está na camada errada.

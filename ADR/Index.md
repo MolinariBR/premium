@@ -33,7 +33,6 @@ Implementacao estrutural
 | `README.md` | Entrada geral do repositorio |
 | `ADR/00Blueprint.md` | Documento mestre da arquitetura |
 | `ADR/*.md` | Decisoes arquiteturais aceitas |
-| `ADR/decisao.md` | Relatorio de consistencia usado para corrigir e consolidar ADRs |
 | `Stack.md` | Stack tecnica recomendada e compativel com os ADRs |
 | `ADR/Specs/README.md` | Indice dos contratos operacionais |
 | `ADR/Specs/platform-services/*.md` | Contratos dos Platform Services |
@@ -85,12 +84,13 @@ Docs/ como historico
 10. `ADR/19BADR.md`
 11. `ADR/19CADR.md`
 12. `ADR/20ADR.md`
+13. `ADR/21ADR.md`
 
 ### 5.2 Para entender os modelos universais
 
 1. `ADR/08ADR.md`
 2. `ADR/09ADR.md`
-3. `ADR/10.ADR.md`
+3. `ADR/10ADR.md`
 4. `ADR/11ADR.md`
 5. `ADR/12ADR.md`
 6. `ADR/13ADR.md`
@@ -106,6 +106,7 @@ Docs/ como historico
 3. `ADR/19AADR.md`
 4. `ADR/19BADR.md`
 5. `ADR/19CADR.md`
+6. `ADR/21ADR.md`
 
 ### 5.4 Para implementar
 
@@ -135,7 +136,7 @@ Docs/ como historico
 | ADR-007 | `ADR/07ADR.md` | Business Domain Architecture |
 | ADR-008 | `ADR/08ADR.md` | Universal Document Model |
 | ADR-009 | `ADR/09ADR.md` | Universal Resource Model |
-| ADR-010 | `ADR/10.ADR.md` | Universal Transaction Model |
+| ADR-010 | `ADR/10ADR.md` | Universal Transaction Model |
 | ADR-011 | `ADR/11ADR.md` | Universal Party Model |
 | ADR-012 | `ADR/12ADR.md` | Universal Assets & Catalog Model |
 | ADR-013 | `ADR/13ADR.md` | Universal Place Model |
@@ -149,7 +150,7 @@ Docs/ como historico
 | ADR-019B | `ADR/19BADR.md` | Business Process Orchestrator |
 | ADR-019C | `ADR/19CADR.md` | Platform Services Architecture |
 | ADR-020 | `ADR/20ADR.md` | Source of Truth, Projections e Read Models |
-| Analise | `ADR/decisao.md` | Consistencia e aderencia arquitetural |
+| ADR-021 | `ADR/21ADR.md` | Configuration Engine |
 
 ## 7. Indice de Specs
 
@@ -196,6 +197,19 @@ Exemplos:
 - adotar Temporal;
 - alterar modelo universal;
 - alterar estrategia de tenancy.
+
+#### Checklist de Aderência para Novos ADRs
+
+Antes de finalizar um novo ADR, verifique:
+
+- [ ] **Referência ao Blueprint:** O ADR cita o Blueprint (00) corretamente?
+- [ ] **Relacionamentos:** Todos os ADRs relacionados estão listados com tipo de relação (Complementa / Depende de / Estende)?
+- [ ] **Vocabulário:** Usa termos consistentes com o Glossário (Blueprint Seção 21)?
+- [ ] **Fonte da Verdade:** Se aplicável, indica seu papel como fonte da verdade?
+- [ ] **Diagrama:** Inclui diagrama de arquitetura alinhado ao mestre (Blueprint Seção 23)?
+- [ ] **Matriz de Rastreabilidade:** Atualiza a Seção 22 do Blueprint?
+- [ ] **Status:** Define status correto (Proposto / Aceito / Depreciado)?
+- [ ] **Versionamento:** Inclui versão e data no cabeçalho?
 
 ### 9.2 Criar novo Spec
 

@@ -5,16 +5,17 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-002 — Arquitetura dos Motores
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-005 — Organizational Engine
-> - ADR-006 — ERP Core
-> - ADR-007 — Arquitetura por Domínios
-> - ADR-008 — Modelo Universal de Documentos
-> - ADR-009 — Modelo Universal de Recursos
-> - ADR-010 — Modelo Universal de Transações
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documentos — Complementa
+> - ADR-009 — Modelo Universal de Recursos — Complementa
+> - ADR-010 — Modelo Universal de Transações — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -127,6 +128,8 @@ Grupo Premium Lub → Empresa A, Empresa B, Empresa C
 
 Cada empresa possui seu próprio CNPJ. No futuro, uma empresa poderá possuir filiais (`Empresa → Filial`), sem alteração na arquitetura.
 
+A Party Pessoa Jurídica representa a empresa sob a perspectiva de negócio — sua participação em processos (cliente, fornecedor, transportadora, operações intercompanhia). A estrutura hierárquica da organização (hierarquia, capacidades, herança de configurações) pertence ao Organizational Engine (ADR-005) e a localização física ao modelo de Places (ADR-013). As três perspectivas são conectadas por Relationships (ADR-014).
+
 ---
 
 # 16. Papéis Dinâmicos
@@ -217,6 +220,37 @@ A adoção do Modelo Universal de Parties elimina duplicidade de cadastros e est
 Papéis deixam de ser entidades independentes e passam a representar apenas funções desempenhadas por uma Party dentro de determinado contexto.
 
 Essa arquitetura facilita integrações, reduz inconsistências e prepara o ERP para crescer sem aumento de complexidade.
+
+---
+
+# 25. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Identidade única de pessoas e organizações (Party)
+- Papéis (Roles) desempenhados por cada Party
+- Capacidades (Capabilities) e endereços
+- Relacionamentos entre Parties (básicos)
+
+**Não é fonte da verdade para:**
+
+- Atributos detalhados de produtos/serviços (ver ADR-015)
+- Relacionamentos complexos entre recursos (ver ADR-014)
+- Transações envolvendo parties (ver ADR-010)
+- Documentos de negócio (ver ADR-008)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 26. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/models/parties.md` | Guia operacional do Party Model |
+| `Specs/domains/organization.md` | Domínio de Organização |
+| `Specs/domains/commercial.md` | Domínio Comercial |
+| `Specs/domains/financial.md` | Domínio Financeiro |
 
 ---
 

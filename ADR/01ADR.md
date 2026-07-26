@@ -2,9 +2,11 @@
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
-> **Status:** Em elaboração
+> **Status:** Aceito
 > **Autor:** Tria Inova
 > **Objetivo:** Definir a arquitetura funcional do ERP baseada em Processos de Negócio, substituindo o modelo tradicional baseado em documentos fiscais, TOPs e parametrizações complexas.
+> **Relacionamentos:**
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -32,7 +34,7 @@ E nunca:
 
 > **Qual documento fiscal ele deseja emitir?**
 
-Toda a complexidade fiscal, financeira, logística e tributária ficará encapsulada nos motores internos do sistema.
+Toda a complexidade fiscal, financeira, logística e tributária ficará encapsulada em Domain Engines, Platform Services, Core Engines e regras configuráveis.
 
 ---
 
@@ -51,7 +53,9 @@ O sistema deve seguir os seguintes princípios:
 # 4. Arquitetura Geral
 
 ```
-Cliente → Novo Atendimento → Processo de Negócio → Canal → Workflow → Motores → Documentos
+Cliente → Novo Atendimento → Process Request → Workflow → BPO
+  → Business Rules Engine → Platform Services / Domain Engines
+  → Documents → Transactions → Events → Projections / Read Models
 ```
 
 Observe que o usuário nunca inicia um documento fiscal. Ele inicia um atendimento.
@@ -192,16 +196,18 @@ Contrato → Agenda → Execução → Faturamento → Próximo Ciclo
 
 ---
 
-# 11. Motores
+# 11. Execução Especializada
 
-O Workflow não executa regras — ele apenas define o fluxo. As regras ficam concentradas nos Motores:
+O Workflow não executa regras e não executa capacidades especializadas — ele controla o fluxo documental. Processos compostos são coordenados pelo **Business Process Orchestrator (BPO)**, decisões ficam no **Business Rules Engine (BRE)** e a execução ocorre em **Domain Engines** e **Platform Services**:
 
-- **Motor Comercial** — descontos, promoções, tabelas, aprovação.
-- **Motor Financeiro** — contas a receber, contas a pagar, boletos, PIX, cartões, comissões.
-- **Motor Fiscal** — NF-e, NFC-e, NFS-e, CT-e, CFOP, CST, impostos.
-- **Motor de Estoque** — reservas, entradas, saídas, transferências, inventário.
-- **Motor Logístico** — separação, conferência, expedição, transportadoras.
-- **Motor CRM** — histórico, relacionamento, campanhas, oportunidades.
+- **Commercial Domain Engine** — descontos, promoções, tabelas, contratos e políticas comerciais.
+- **Financial Domain Engine** — contas a receber, contas a pagar, boletos, PIX, cartões e comissões.
+- **Tax/Fiscal Domain Engine** — NF-e, NFC-e, NFS-e, CT-e, CFOP, CST e impostos.
+- **Stock Domain Engine** — reservas, entradas, saídas, transferências e inventário.
+- **Logistics Domain Engine** — separação, conferência, expedição e transportadoras.
+- **CRM Domain Engine** — histórico, relacionamento, campanhas e oportunidades.
+- **Approval Engine** — aprovações reutilizáveis.
+- **Communication Engine** — e-mail, WhatsApp, SMS, push e notificações internas.
 
 ---
 
@@ -213,10 +219,14 @@ Cliente entra pelo WhatsApp. Deseja óleo e filtro, e solicita instalação.
 Novo Atendimento
   → Canal: WhatsApp
   → Processos: Venda + Ordem de Serviço
-  → Workflow Venda / Workflow OS
-  → Motores
-  → NF-e / NFS-e / Financeiro / Comissão
-  → Entrega
+  → Documentos: Pedido + Ordem de Serviço
+  → Workflow
+  → BPO
+  → BRE
+  → Domain Engines / Platform Services
+  → Transactions: estoque, fiscal, financeiro, comissão
+  → Events
+  → Read Models: entrega, financeiro, cliente, estoque
 ```
 
 Observe que o usuário nunca precisou informar TOP, CFOP, Série ou Tipo de Movimento. Tudo isso foi decidido automaticamente.
@@ -232,8 +242,8 @@ Esta arquitetura elimina diversos problemas comuns dos ERPs tradicionais:
 - **Menos erros** — o sistema toma as decisões técnicas.
 - **Escalabilidade** — novos canais (Instagram, TikTok Shop, Amazon, Mercado Livre) podem ser adicionados facilmente, sem alterar os processos.
 - **Reutilização** — o mesmo processo (ex.: Venda) pode funcionar em vários canais: Balcão, WhatsApp, Marketplace, E-commerce.
-- **Modularidade** — cada Motor possui responsabilidade única.
-- **Facilidade de manutenção** — as regras ficam centralizadas.
+- **Modularidade** — cada Domain Engine ou Platform Service possui responsabilidade única.
+- **Facilidade de manutenção** — as decisões ficam centralizadas no BRE e a coordenação no BPO.
 
 ---
 
@@ -244,9 +254,9 @@ Esta arquitetura elimina diversos problemas comuns dos ERPs tradicionais:
 | Documento | Atendimento |
 | TOP | Processo |
 | Tipo Movimento | Workflow |
-| Série | Motor Fiscal |
-| Financeiro Manual | Motor Financeiro |
-| Estoque Manual | Motor Estoque |
+| Série | Tax/Fiscal Domain Engine |
+| Financeiro Manual | Financial Domain Engine |
+| Estoque Manual | Stock Domain Engine |
 | Parametrizações espalhadas | Regras centralizadas |
 
 ---
@@ -259,14 +269,19 @@ Cliente
   → Processo de Negócio
   → Canal
   → Workflow
-  → Motores do ERP (Comercial, Financeiro, Fiscal, Estoque, Logística, CRM)
-  → Documentos e Movimentações
+  → Business Process Orchestrator
+  → Business Rules Engine
+  → Platform Services / Domain Engines
+  → Documents
+  → Transactions
+  → Events
+  → Projections / Read Models
 ```
 
 ---
 
 # Conclusão
 
-Esta arquitetura substitui a visão tradicional baseada em documentos fiscais por uma visão centrada no negócio. O usuário passa a trabalhar com aquilo que realmente conhece: Atendimentos, Processos, Canais e Workflows — enquanto toda a complexidade tributária, financeira, logística e fiscal permanece encapsulada dentro dos motores do ERP.
+Esta arquitetura substitui a visão tradicional baseada em documentos fiscais por uma visão centrada no negócio. O usuário passa a trabalhar com aquilo que realmente conhece: Atendimentos, Processos, Canais e Workflows — enquanto toda a complexidade tributária, financeira, logística e fiscal permanece encapsulada em Domain Engines, Platform Services, Business Rules e processos coordenados pelo BPO.
 
 Com isso, o sistema torna-se mais intuitivo, reduz a curva de aprendizado, diminui erros operacionais e cria uma base escalável para atender a evolução da Premium Lub e de outras empresas no futuro.

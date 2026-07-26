@@ -5,14 +5,18 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-005 — Organizational Engine
-> - ADR-007 — Arquitetura por Domínios
-> - ADR-008 — Modelo Universal de Documentos
-> - ADR-009 — Modelo Universal de Resources
-> - ADR-010 — Modelo Universal de Transações
-> - ADR-011 — Modelo Universal de Parties
-> - ADR-012 — Modelo Universal de Assets
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documentos — Complementa
+> - ADR-009 — Modelo Universal de Resources — Complementa
+> - ADR-010 — Modelo Universal de Transações — Complementa
+> - ADR-011 — Modelo Universal de Parties — Complementa
+> - ADR-012 — Modelo Universal de Assets — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -62,6 +66,8 @@ Todo Place possui: ID, Código, Nome, Tipo, Status, Organização, Descrição. 
 - **Administrativos** — Sala, Departamento, Escritório.
 - **Externos** — Endereço de Cliente, Endereço de Entrega, Obra, Cliente, Fornecedor.
 - **Logísticos** — Porto, Aeroporto, Transportadora, Ponto de Coleta.
+
+Places organizacionais representam a empresa sob a perspectiva espacial — onde algo existe ou acontece. A fonte da verdade da estrutura organizacional (hierarquia, capacidades, herança de configurações) é o Organizational Engine (ADR-005); a empresa como participante de negócio é representada como Party (ADR-011). As três perspectivas são conectadas por Relationships (ADR-014).
 
 ---
 
@@ -178,3 +184,35 @@ O Modelo Universal de Places estabelece uma representação única para todos os
 Ao tratar empresas, filiais, oficinas, centros de distribuição, armazéns, prateleiras e endereços como especializações de um mesmo conceito, o sistema elimina duplicações, simplifica integrações e cria uma estrutura hierárquica capaz de suportar desde pequenas empresas até grupos empresariais com centenas de unidades.
 
 Places tornam-se o elo espacial entre Parties, Assets, Documents e Transactions, completando a base conceitual dos Resources dentro da arquitetura do Lub System.
+
+---
+
+# 24. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Identidade e hierarquia de todos os locais (empresas, filiais, armazéns, prateleiras)
+- Endereços físicos e virtuais
+- Capacidade e características de locais
+- Relacionamentos espaciais entre Places
+
+**Não é fonte da verdade para:**
+
+- Transações que ocorrem em locais (ver ADR-010)
+- Documentos associados a locais (ver ADR-008)
+- Assets localizados em Places (ver ADR-012)
+- Parties vinculadas a Places (ver ADR-011)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 25. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/models/places.md` | Guia operacional do Place Model |
+| `Specs/domains/organization.md` | Domínio de Organização |
+| `Specs/domains/inventory.md` | Domínio de Estoque |
+
+---

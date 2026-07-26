@@ -4,7 +4,7 @@
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura de Referência
-> **Relacionamentos:** Architecture Blueprint · ADR-002 (Motores) · ADR-003 (Workflow Engine e Event Bus) · ADR-004 (Business Rules Engine) · ADR-006 (ERP Core) · ADR-017 (Modelo Universal de Identity) · ADR-018 (Approval Engine) · ADR-019 (Communication Engine) · ADR-019A (Padrão Arquitetural dos Core Engines) · ADR-019B (Business Process Orchestrator)
+> **Relacionamentos:** Architecture Blueprint · ADR-002 (Domain Engines e Platform Services) · ADR-003 (Workflow Engine e Event Bus) · ADR-004 (Business Rules Engine) · ADR-006 (ERP Core) · ADR-017 (Modelo Universal de Identity) · ADR-018 (Approval Engine) · ADR-019 (Communication Engine) · ADR-019A (Padrão Arquitetural dos Core Engines) · ADR-019B (Business Process Orchestrator)
 
 ---
 
@@ -80,7 +80,7 @@ Portanto, não existe contradição em dizer:
 |---|
 | Approval, Communication, Integration, Audit, Scheduler |
 | Search, Identity, Permission, File, Storage |
-| AI, Analytics, Pricing, Tax, Notification |
+| AI, Analytics, Pricing, Tax, Communication |
 | Cache, Localization, Reporting, Licensing |
 
 Esse catálogo pode crescer, mas novos serviços devem respeitar esta arquitetura.

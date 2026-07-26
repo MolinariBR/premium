@@ -1,7 +1,13 @@
 # ADR-004 — Business Rules Engine (BRE)
 
 > **Projeto:** Lub System
-> **Relacionamento:** ADR-001, ADR-002, ADR-003
+> **Versão:** 1.0
+> **Status:** Aceito
+> **Relacionamentos:**
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -19,29 +25,31 @@ Existe uma separação clara:
 
 - **Workflow** define *"o que acontece depois"*.
 - **Business Rules** define *"isso pode acontecer?"*.
-- **Motores** executam *"o que foi decidido"*.
+- **BPO** coordena *"quais capacidades precisam ser acionadas?"*.
+- **Platform Services / Domain Engines** executam *"como realizar a capacidade especializada?"*.
 
 ---
 
 # 3. Arquitetura
 
 ```
-Workflow → Business Rules → Event Bus → Motores
+Workflow → BPO → Business Rules → Platform Services / Domain Engines
+  → Transactions → Events → Event Bus
 ```
 
 ---
 
 # 4. Exemplo
 
-Cliente compra. Workflow pergunta: "próxima etapa?" — resposta: `Pagamento`. Antes do pagamento, Workflow consulta o BRE: "pode faturar?" — BRE responde `SIM`. Workflow continua.
+Cliente compra. Workflow pergunta: "próxima etapa?" — resposta: `Pagamento`. Para executar a etapa, o Workflow aciona o BPO. O BPO consulta o BRE: "pode faturar?" — BRE responde `SIM`. O BPO aciona os serviços e engines necessários e devolve o resultado ao Workflow.
 
-**Outro exemplo:** desconto de 35%. Workflow pergunta ao BRE: "pode vender?" — BRE responde `NÃO, necessário aprovação do gerente`. Workflow cria automaticamente uma aprovação.
+**Outro exemplo:** desconto de 35%. O BPO consulta o BRE: "pode vender?" — BRE responde `NÃO, necessário aprovação do gerente`. O BPO aciona o Approval Engine e mantém o Workflow aguardando o resultado.
 
 ---
 
 # 5. O que NÃO pertence ao BRE
 
-O BRE nunca gera NF, movimenta estoque, envia PIX, gera boleto, grava financeiro ou envia e-mail. Essas responsabilidades pertencem aos Motores.
+O BRE nunca gera NF, movimenta estoque, envia PIX, gera boleto, grava financeiro ou envia e-mail. Essas responsabilidades pertencem aos Domain Engines e Platform Services. O BPO coordena a execução autorizada, mas também não executa essas capacidades diretamente.
 
 ---
 
@@ -50,7 +58,7 @@ O BRE nunca gera NF, movimenta estoque, envia PIX, gera boleto, grava financeiro
 Sempre que um Workflow chegar a uma etapa crítica:
 
 ```
-Workflow → Consultar BRE → Executar decisão
+Workflow → BPO → Consultar BRE → Coordenar execução autorizada
 ```
 
 ---
@@ -94,7 +102,7 @@ ENTÃO Criar OS
 Uma regra pode executar diversas ações. Exemplo:
 
 ```
-Reservar Estoque + Gerar Comissão + Enviar Email + Criar OS
+Solicitar Reserva de Estoque + Solicitar Comissão + Solicitar Comunicação + Criar OS
 ```
 
 ---
@@ -150,7 +158,8 @@ Cliente → IA → Probabilidade de inadimplência → Decisão
 # 15. Comunicação
 
 ```
-Workflow → BRE → Event Bus → Motores
+Workflow → BPO → BRE → Platform Services / Domain Engines
+  → Transactions → Events → Event Bus
 ```
 
 Sempre nessa ordem. Nunca o contrário.
@@ -177,8 +186,32 @@ Workflow → Consultar BRE
   → Cliente Premium? SIM → Desconto especial
   → Produto exige OS? SIM → Criar OS
   → Valor acima do limite? NÃO → Continuar
-  → Publicar evento → Motores executam
+  → BPO coordena execução
+  → Transactions são registradas
+  → Events são publicados
 ```
+
+---
+
+# 21. Princípios de Integração
+
+| Engine | Como o Business Rules Engine o utiliza |
+|---|---|
+| Workflow (ADR-003) | Recebe requisições de avaliação durante transições de workflow |
+| Configuration (ADR-021) | Consome parâmetros e valores de configuração para regras |
+| Organizational (ADR-005) | Avalia contexto organizacional para regras hierárquicas |
+| Approval (ADR-018) | Fornece resultados de avaliação para decisões de aprovação |
+| Communication (ADR-019) | Determina quando e como notificar baseado em regras |
+| Event Bus (ADR-003) | Publica eventos de regras avaliadas e resultados |
+
+---
+
+# 22. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/platform-services/business-rules.md` | Guia operacional do Business Rules Service |
+| `Specs/implementation/release-01-foundation-commercial.md` | Release 1 - Foundation |
 
 ---
 

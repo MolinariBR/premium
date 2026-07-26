@@ -5,12 +5,19 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-008 — Modelo Universal de Documentos
-> - ADR-009 — Modelo Universal de Resources
-> - ADR-010 — Modelo Universal de Transações
-> - ADR-011 — Modelo Universal de Parties
-> - ADR-012 — Modelo Universal de Assets
-> - ADR-013 — Modelo Universal de Places
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documentos — Complementa
+> - ADR-009 — Modelo Universal de Resources — Complementa
+> - ADR-010 — Modelo Universal de Transações — Complementa
+> - ADR-011 — Modelo Universal de Parties — Complementa
+> - ADR-012 — Modelo Universal de Assets — Complementa
+> - ADR-013 — Modelo Universal de Places — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -225,3 +232,34 @@ Ao substituir dezenas de tabelas especializadas por um mecanismo genérico, a ar
 Essa decisão transforma o ERP em um sistema orientado por um **grafo de Resources**, onde Parties, Assets e Places deixam de ser entidades isoladas e passam a formar uma rede de conhecimento sobre a operação da empresa.
 
 Essa abordagem reduz significativamente a complexidade estrutural, facilita integrações, potencializa consultas analíticas e cria uma base ideal para mecanismos de IA, recomendação e automação de processos.
+
+---
+
+# 24. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Definição e instâncias de todos os tipos de relacionamentos entre Resources
+- Regras e validações de relacionamentos
+- Histórico de criação e remoção de vínculos
+
+**Não é fonte da verdade para:**
+
+- Identidade de Resources individuais (ver ADR-009, ADR-011, ADR-012, ADR-013)
+- Transações envolvendo relacionamentos (ver ADR-010)
+- Documentos que originam relacionamentos (ver ADR-008)
+- Atributos específicos de Resources (ver ADR-015)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 25. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/models/relationships.md` | Guia operacional do Relationship Model |
+| `Specs/domains/organization.md` | Domínio de Organização |
+| `Specs/domains/product-catalog.md` | Domínio de Catálogo de Produtos |
+
+---

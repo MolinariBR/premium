@@ -276,7 +276,7 @@ O BPO aumenta a previsibilidade da execução operacional, mas exige contratos b
 
 # Conclusão
 
-O Business Process Orchestrator fecha a lacuna entre Workflow, regras, serviços compartilhados e motores especializados.
+O Business Process Orchestrator fecha a lacuna entre Workflow, regras, Platform Services, Domain Engines e Transactions.
 
 Ele permite que processos empresariais complexos sejam executados de forma coordenada, rastreável, idempotente e desacoplada.
 

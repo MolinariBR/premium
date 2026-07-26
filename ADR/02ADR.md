@@ -1,19 +1,21 @@
-# ADR-002 — Arquitetura dos Motores do ERP
+# ADR-002 — Arquitetura de Domain Engines e Platform Services
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
-> **Status:** Em elaboração
-> **Relacionamento:** ADR-001 - Arquitetura Orientada a Processos de Negócio
+> **Status:** Aceito
+> **Relacionamentos:**
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
 # 1. Objetivo
 
-Este documento define a arquitetura dos Motores (Engines) do ERP. Os Motores são responsáveis por executar capacidades especializadas do sistema.
+Este documento define a arquitetura de **Domain Engines** e **Platform Services** do ERP. Esses componentes executam capacidades especializadas do sistema por contrato, sem acoplamento direto entre domínios.
 
-As regras de negócio são decididas pelo Business Rules Engine. Processos compostos são coordenados pelo Business Process Orchestrator. Os Motores executam o que foi autorizado e coordenado.
+As regras de negócio são decididas pelo Business Rules Engine. Processos compostos são coordenados pelo Business Process Orchestrator. Domain Engines e Platform Services executam o que foi autorizado e coordenado.
 
-Eles substituem o modelo tradicional encontrado em ERPs como Sankhya, onde uma única operação acaba misturando Fiscal, Financeiro, Estoque, Comercial, Logística, CRM, Aprovação e Comissão. Nesta arquitetura cada responsabilidade possui seu próprio motor.
+Eles substituem o modelo tradicional encontrado em ERPs como Sankhya, onde uma única operação acaba misturando Fiscal, Financeiro, Estoque, Comercial, Logística, CRM, Aprovação e Comissão. Nesta arquitetura cada responsabilidade possui um componente claramente classificado.
 
 ---
 
@@ -22,7 +24,7 @@ Eles substituem o modelo tradicional encontrado em ERPs como Sankhya, onde uma �
 - O **Workflow** decide: *qual é o próximo passo documental.*
 - O **Business Rules Engine** decide: *isso pode acontecer e sob quais condições?*
 - O **Business Process Orchestrator** coordena: *quais serviços e engines precisam ser acionados para executar o processo?*
-- Os **Motores** executam: *como executar sua capacidade especializada.*
+- **Domain Engines / Platform Services** executam: *como realizar sua capacidade especializada.*
 
 **Exemplo:**
 
@@ -47,29 +49,30 @@ Atendimento
   → Transactions / Events
 ```
 
-Observe que nenhum motor conversa diretamente com a interface. A entrada do processo passa pelo Workflow. A execução composta é coordenada pelo BPO. A comunicação entre capacidades ocorre por contratos, filas e eventos.
+Observe que nenhum Domain Engine ou Platform Service conversa diretamente com a interface. A entrada do processo passa pelo Workflow. A execução composta é coordenada pelo BPO. A comunicação entre capacidades ocorre por contratos, filas e eventos.
 
 ---
 
 # 4. Princípios
 
-Cada Motor deve possuir: única responsabilidade, baixo acoplamento, alta coesão, independência, configuração própria, APIs públicas e eventos.
+Cada Domain Engine ou Platform Service deve possuir: única responsabilidade, baixo acoplamento, alta coesão, independência, configuração própria, APIs públicas e eventos.
 
 ---
 
 # 5. Workflow Engine
 
-É o cérebro do ERP. Sua função é apenas orquestrar. Ele nunca calcula impostos, nunca gera financeiro, nunca movimenta estoque.
+Controla o fluxo documental. Ele nunca calcula impostos, nunca gera financeiro e nunca movimenta estoque.
 
 **Exemplo:**
 
 ```
-Venda → Workflow → Executar: Estoque, Fiscal, Financeiro, Comissão, CRM, Logística
+Venda → Workflow → BPO → BRE
+  → Stock Domain Engine / Tax-Fiscal Domain Engine / Financial Domain Engine / CRM Domain Engine / Logistics Domain Engine
 ```
 
 ---
 
-# 6. Motor Comercial
+# 6. Commercial Domain Engine
 
 Responsável por todas as regras comerciais.
 
@@ -79,7 +82,7 @@ Responsável por todas as regras comerciais.
 
 ---
 
-# 7. Motor Fiscal
+# 7. Tax/Fiscal Domain Engine
 
 Responsável exclusivamente pela legislação.
 
@@ -89,7 +92,7 @@ Responsável exclusivamente pela legislação.
 
 ---
 
-# 8. Motor Financeiro
+# 8. Financial Domain Engine
 
 Responsável pelas movimentações financeiras.
 
@@ -99,7 +102,7 @@ Responsável pelas movimentações financeiras.
 
 ---
 
-# 9. Motor de Estoque
+# 9. Stock Domain Engine
 
 Responsável pelo patrimônio da empresa.
 
@@ -109,7 +112,7 @@ Responsável pelo patrimônio da empresa.
 
 ---
 
-# 10. Motor Logístico
+# 10. Logistics Domain Engine
 
 Controla toda movimentação física.
 
@@ -117,7 +120,7 @@ Controla toda movimentação física.
 
 ---
 
-# 11. Motor CRM
+# 11. CRM Domain Engine
 
 Responsável pelo relacionamento.
 
@@ -125,17 +128,17 @@ Responsável pelo relacionamento.
 
 ---
 
-# 12. Motor de Serviços
+# 12. Workshop Domain Engine
 
-Motor específico para oficina.
+Domain Engine específico para oficina.
 
 **Responsabilidades:** ordem de serviço, diagnóstico, execução, técnicos, agenda, veículos, equipamentos, peças aplicadas, serviços, tempo, garantias.
 
-Uma Ordem de Serviço pode utilizar o Motor Comercial, Motor Estoque, Motor Fiscal e Motor Financeiro — mas toda regra da oficina permanece neste motor.
+Uma Ordem de Serviço pode acionar Commercial, Stock, Tax/Fiscal e Financial Domain Engines — mas toda regra da oficina permanece no Workshop Domain Engine.
 
 ---
 
-# 13. Motor Compras
+# 13. Purchasing Domain Engine
 
 Responsável pelo relacionamento com fornecedores.
 
@@ -143,52 +146,52 @@ Responsável pelo relacionamento com fornecedores.
 
 ---
 
-# 14. Motor Aprovação
+# 14. Approval Engine
 
-Um dos motores mais importantes. Toda empresa possui regras próprias.
+Core Engine e Platform Service responsável por executar fluxos de aprovação. As regras que determinam se uma aprovação é necessária permanecem no BRE.
 
 **Exemplos:**
 - Desconto acima de 20% → Gerente
 - Compra acima de R$ 50.000 → Diretoria
 - Pagamento fora da política → Financeiro
 
-Nunca aprovar diretamente. Sempre gerar um Workflow.
+Nenhum domínio aprova diretamente. Sempre deve gerar uma solicitação ao Approval Engine por meio do fluxo coordenado pelo Workflow/BPO.
 
 ---
 
-# 15. Motor Segurança
+# 15. Authentication, Authorization e Permission Services
 
-Responsável por acesso.
+Responsáveis por identidade, acesso e permissões.
 
 **Responsabilidades:** usuários, papéis, permissões, sessões, logs, LGPD, auditoria, MFA, OTP.
 
 ---
 
-# 16. Motor Integração
+# 16. Integration Engine / Integration Service
 
 Responsável pelas integrações: marketplace, e-commerce, banco, WhatsApp, Correios, transportadoras, API, webhooks, filas, eventos.
 
 ---
 
-# 17. Comunicação e Notificações
+# 17. Communication Engine
 
-Este tópico é mantido como contexto histórico. A responsabilidade foi consolidada e expandida pelo **ADR-019 — Communication Engine**. Comunicação é tratada como Platform Service e Core Engine transversal.
+Toda comunicação da plataforma é responsabilidade do **ADR-019 — Communication Engine**. Comunicação é tratada como Platform Service e Core Engine transversal.
 
 **Responsabilidades cobertas:** e-mail, SMS, WhatsApp, push, notificações internas, alertas, webhooks, preferências por Party, templates, retentativas, status de entrega.
 
 ---
 
-# 18. Comunicação entre Motores
+# 18. Comunicação entre Componentes
 
-Nenhum Motor deve acessar diretamente outro. Toda comunicação deve ocorrer por Eventos.
+Nenhum Domain Engine ou Platform Service deve acessar diretamente outro. Toda comunicação deve ocorrer por contratos, filas e eventos.
 
 **Exemplo:**
 
 ```
-Venda Finalizada → Evento → Motor Fiscal → Nota Emitida
-  → Evento → Financeiro → Título Criado
-  → Evento → CRM → Atualiza Histórico
-  → Evento → Notificações → Enviar Email
+Venda Finalizada → Evento → Tax/Fiscal Domain Engine → Nota Emitida
+  → Evento → Financial Domain Engine → Título Criado
+  → Evento → CRM Domain Engine → Atualiza Histórico
+  → Evento → Communication Engine → Enviar Mensagem
 ```
 
 Isso reduz acoplamento.
@@ -206,19 +209,25 @@ Atendimento → Processo: Venda + Ordem de Serviço → Workflow
 O processo é coordenado pelo BPO, que aciona:
 
 ```
-Motor Comercial → Motor Estoque → Motor Serviços → Motor Fiscal → Motor Financeiro → Motor CRM → Communication Engine
+Commercial Domain Engine
+  → Stock Domain Engine
+  → Workshop Domain Engine
+  → Tax/Fiscal Domain Engine
+  → Financial Domain Engine
+  → CRM Domain Engine
+  → Communication Engine
 ```
 
-Cada motor executa apenas sua responsabilidade.
+Cada componente executa apenas sua responsabilidade.
 
 ---
 
 # 20. Benefícios
 
-- **Independência** — motores evoluem separadamente.
-- **Escalabilidade** — novos motores podem ser adicionados (ex.: Motor IA, Motor BI, Motor Assinaturas, Motor Produção).
-- **Testabilidade** — cada motor possui testes próprios.
-- **Reutilização** — o mesmo Motor Fiscal atende Venda, Compras, OS, Marketplace, E-commerce e Transferência.
+- **Independência** — componentes evoluem separadamente.
+- **Escalabilidade** — novas capacidades podem ser adicionadas (ex.: AI Service, Analytics Service, Signature Service, Production Engine).
+- **Testabilidade** — cada componente possui testes próprios.
+- **Reutilização** — o mesmo Tax/Fiscal Domain Engine atende Venda, Compras, OS, Marketplace, E-commerce e Transferência.
 - **Modularidade** — falhas ficam isoladas.
 - **Facilidade de manutenção** — muito superior ao modelo baseado em TOPs.
 
@@ -251,6 +260,6 @@ Application
 
 Nesta arquitetura, o ERP deixa de ser um conjunto de módulos isolados e passa a ser um ecossistema de Domain Engines e Platform Services especializados, com fluxo documental controlado pela Workflow Engine e processos compostos coordenados pelo Business Process Orchestrator.
 
-Cada motor possui uma responsabilidade clara, comunica-se por eventos e pode evoluir independentemente dos demais. Essa abordagem reduz o acoplamento, simplifica a manutenção, facilita testes e torna o sistema preparado para crescer sem reproduzir a complexidade dos ERPs tradicionais.
+Cada componente possui uma responsabilidade clara, comunica-se por contratos, filas e eventos, e pode evoluir independentemente dos demais. Essa abordagem reduz o acoplamento, simplifica a manutenção, facilita testes e torna o sistema preparado para crescer sem reproduzir a complexidade dos ERPs tradicionais.
 
-O objetivo final é que toda a complexidade técnica permaneça dentro dos motores, enquanto o usuário interage apenas com processos de negócio simples, intuitivos e alinhados à operação da Premium Lub.
+O objetivo final é que toda a complexidade técnica permaneça dentro de Domain Engines, Platform Services e Core Engines, enquanto o usuário interage apenas com processos de negócio simples, intuitivos e alinhados à operação da Premium Lub.

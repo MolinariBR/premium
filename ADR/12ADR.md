@@ -5,17 +5,18 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-002 — Arquitetura dos Motores
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-005 — Organizational Engine
-> - ADR-006 — ERP Core
-> - ADR-007 — Arquitetura por Domínios
-> - ADR-008 — Modelo Universal de Documentos
-> - ADR-009 — Modelo Universal de Recursos
-> - ADR-010 — Modelo Universal de Transações
-> - ADR-011 — Modelo Universal de Pessoas e Organizações
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documentos — Complementa
+> - ADR-009 — Modelo Universal de Recursos — Complementa
+> - ADR-010 — Modelo Universal de Transações — Complementa
+> - ADR-011 — Modelo Universal de Pessoas e Organizações — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -235,6 +236,37 @@ A adoção do Modelo Universal de Assets elimina a necessidade de múltiplos mod
 Toda a empresa passa a trabalhar sobre um único conceito, reduzindo duplicidade, simplificando integrações e permitindo reutilização de funcionalidades como auditoria, anexos, versionamento, histórico, IA e APIs.
 
 Além disso, a separação entre **Asset**, **Documento** e **Transação** torna a arquitetura mais desacoplada e preparada para futuras evoluções.
+
+---
+
+# 27. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Identidade e classificação de produtos, serviços, equipamentos e patrimônio
+- Composição de kits e combos
+- Catálogo comercial (descrições, imagens, marketing)
+- Tipos e classificações fiscais/tributárias
+
+**Não é fonte da verdade para:**
+
+- Transações envolvendo assets (ver ADR-010)
+- Documentos de negócio (ver ADR-008)
+- Estado de estoque em tempo real (ver projeções ADR-020)
+- Relacionamentos complexos (ver ADR-014)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 28. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/models/assets.md` | Guia operacional do Asset Model |
+| `Specs/domains/product-catalog.md` | Domínio de Catálogo de Produtos |
+| `Specs/domains/inventory.md` | Domínio de Estoque |
+| `Specs/domains/vehicle-fleet.md` | Domínio de Frota de Veículos |
 
 ---
 

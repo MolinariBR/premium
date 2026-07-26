@@ -5,16 +5,21 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-008 — Modelo Universal de Documents
-> - ADR-009 — Modelo Universal de Resources
-> - ADR-010 — Modelo Universal de Transactions
-> - ADR-011 — Modelo Universal de Parties
-> - ADR-012 — Modelo Universal de Assets
-> - ADR-013 — Modelo Universal de Places
-> - ADR-014 — Modelo Universal de Relationships
-> - ADR-015 — Modelo Universal de Attributes
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documents — Complementa
+> - ADR-009 — Modelo Universal de Resources — Complementa
+> - ADR-010 — Modelo Universal de Transactions — Complementa
+> - ADR-011 — Modelo Universal de Parties — Complementa
+> - ADR-012 — Modelo Universal de Assets — Complementa
+> - ADR-013 — Modelo Universal de Places — Complementa
+> - ADR-014 — Modelo Universal de Relationships — Complementa
+> - ADR-015 — Modelo Universal de Attributes — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -199,6 +204,35 @@ A plataforma passa a possuir uma única máquina de estados reutilizável para q
 Isso reduz significativamente a quantidade de código específico de cada módulo e permite que administradores configurem estados, transições e aprovações diretamente pela interface, sem necessidade de alterações no código-fonte.
 
 Além disso, o Lifecycle torna-se a base para auditoria, automação, notificações e inteligência artificial.
+
+---
+
+# 21. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Definição de estágios de lifecycle por tipo de entidade
+- Estado atual de lifecycle de cada entidade
+- Regras de transição e validações
+- Histórico de mudanças de estado
+
+**Não é fonte da verdade para:**
+
+- Estado de documentos de negócio (ver ADR-008)
+- Workflow de processos (ver ADR-003)
+- Identidade de entidades (ver ADR-017)
+- Atributos de entidades (ver ADR-015)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 22. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/domains/fiscal.md` | Domínio Fiscal com lifecycle de documentos |
+| `Specs/platform-services/workflow.md` | Workflow e lifecycle |
 
 ---
 

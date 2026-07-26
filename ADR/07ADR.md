@@ -2,8 +2,15 @@
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
-> **Status:** Arquitetura Base
-> **Relacionamentos:** ADR-001 até ADR-006
+> **Status:** Aceito
+> **Relacionamentos:**
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -25,10 +32,10 @@ A maioria dos ERPs possui uma estrutura semelhante: Financeiro, Fiscal, Compras,
 
 # 3. Nova Filosofia
 
-No Lub System a divisão será por responsabilidades do negócio. Primeiro vêm os Domínios, depois os Motores:
+No Lub System a divisão será por responsabilidades do negócio. Primeiro vêm os Domínios, depois os Domain Engines:
 
 ```
-Domínio → Motores → Serviços → Eventos
+Domínio → Domain Engines → Serviços → Eventos
 ```
 
 ---
@@ -69,7 +76,7 @@ O Pricing Service calcula, simula e explica preço, margem, desconto, comissão,
 
 # 7. Domínio Financeiro
 
-**Motores:** Financeiro, Cobrança, Caixa, Bancos, PIX, Cartões, Conciliação, Fluxo de Caixa.
+**Domain Engines:** Financeiro, Cobrança, Caixa, Bancos, PIX, Cartões, Conciliação, Fluxo de Caixa.
 
 Responsável pelo dinheiro. Nunca pelo imposto.
 
@@ -87,7 +94,7 @@ O Tax Service calcula, valida e simula tributação por contrato. O Integration 
 
 # 9. Domínio Operacional
 
-**Motores:** Estoque, Compras, Logística, Oficina, Produção, Patrimônio.
+**Domain Engines:** Estoque, Compras, Logística, Oficina, Produção, Patrimônio.
 
 Responsável pela operação física.
 
@@ -95,7 +102,7 @@ Responsável pela operação física.
 
 # 10. Domínio Relacionamento
 
-**Motores:** CRM, Atendimento, Pós-venda, Marketing, Chat, SAC.
+**Domain Engines:** CRM, Atendimento, Pós-venda, Marketing, Chat, SAC.
 
 Responsável pelo relacionamento.
 
@@ -103,7 +110,7 @@ Responsável pelo relacionamento.
 
 # 11. Domínio Administrativo
 
-**Motores:** RH, Segurança, Auditoria, Configuração, Permissões.
+**Domain Engines:** RH, Segurança, Auditoria, Configuração, Permissões.
 
 Responsável pela gestão interna.
 
@@ -111,7 +118,7 @@ Responsável pela gestão interna.
 
 # 12. Domínio Inteligência
 
-**Motores:** BI, IA, Analytics, Dashboards, Previsões, Recomendações.
+**Domain Engines:** BI, IA, Analytics, Dashboards, Previsões, Recomendações.
 
 Responsável por apoiar decisões. Nunca executá-las.
 

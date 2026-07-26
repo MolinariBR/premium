@@ -2,16 +2,17 @@
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
-> **Status:** Arquitetura Base
-> **Relacionamento:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-002 — Arquitetura dos Motores
+> **Status:** Aceito
+> **Relacionamentos:**
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
 # 1. Objetivo
 
-Este documento define o coração arquitetural do Lub System. Ao invés de permitir que os módulos conversem diretamente entre si, toda a execução do sistema será coordenada por dois componentes centrais: **Workflow Engine** e **Event Bus**.
+Este documento define dois componentes centrais da arquitetura do Lub System: **Workflow Engine** e **Event Bus**. O Workflow controla o fluxo documental; o Event Bus propaga fatos entre componentes desacoplados.
 
 Essa arquitetura elimina dependências entre módulos e torna o ERP altamente escalável.
 
@@ -32,10 +33,11 @@ Isso gera diversos problemas: alto acoplamento, difícil manutenção, dependên
 
 # 3. Nova Filosofia
 
-Nenhum módulo conhece outro módulo. Todos conhecem apenas dois componentes:
+Nenhum módulo conhece outro módulo. Processos documentais passam pelo Workflow, processos compostos são coordenados pelo BPO, decisões ficam no BRE e a comunicação entre componentes ocorre por eventos:
 
 ```
-Workflow Engine → Event Bus
+Workflow Engine → Business Process Orchestrator → Business Rules Engine
+  → Platform Services / Domain Engines → Transactions → Event Bus
 ```
 
 Todo o restante acontece automaticamente.
@@ -48,21 +50,26 @@ Todo o restante acontece automaticamente.
 Frontend
   → Atendimento
   → Workflow Engine
+  → Business Process Orchestrator
+  → Business Rules Engine
+  → Platform Services / Domain Engines
+  → Transactions
   → Event Bus
-      ├── Comercial → Fiscal → Serviços
-      ├── Financeiro → CRM → Compras
-      └── Estoque → Logística → Notificações
+      ├── Projections / Read Models
+      ├── Communication Engine
+      ├── Analytics / BI
+      └── AI / Observability
 ```
 
-Observe que nenhum motor conversa diretamente.
+Observe que nenhum componente conversa diretamente com outro domínio sem contrato, fila ou evento.
 
 ---
 
 # 5. Workflow Engine
 
-A Workflow Engine é responsável por controlar o fluxo do negócio. Ela responde apenas uma pergunta: **qual é o próximo passo?**
+A Workflow Engine é responsável por controlar o fluxo documental. Ela responde apenas uma pergunta: **qual é o próximo passo do documento ou processo documental?**
 
-Ela nunca calcula imposto, baixa estoque, gera comissão ou envia e-mail. Ela apenas orquestra.
+Ela nunca calcula imposto, baixa estoque, gera comissão ou envia e-mail. Em processos compostos, ela solicita execução ao BPO e recebe o resultado.
 
 **Exemplo:** cliente realiza uma venda.
 
@@ -76,9 +83,9 @@ Cada etapa gera eventos.
 
 # 6. Event Bus
 
-O Event Bus é o sistema nervoso do ERP. Ele recebe, distribui e entrega eventos aos motores interessados.
+O Event Bus é o sistema nervoso do ERP. Ele recebe, distribui e entrega eventos aos componentes interessados.
 
-**Exemplo:** o evento `PedidoCriado` é ouvido por Motor Estoque, Motor Comercial e Motor CRM. O Event Bus entrega automaticamente.
+**Exemplo:** o evento `PedidoCriado` é ouvido por Stock Domain Engine, Commercial Domain Engine e CRM Domain Engine. O Event Bus entrega automaticamente.
 
 ---
 
@@ -87,14 +94,16 @@ O Event Bus é o sistema nervoso do ERP. Ele recebe, distribui e entrega eventos
 Cliente compra um produto.
 
 ```
-Novo Atendimento → Workflow → Evento: PedidoCriado → Event Bus
+Novo Atendimento → Document Request → Workflow → BPO → BRE
+  → Domain Engines / Platform Services → Transactions → Events → Event Bus
 ```
 
-Agora diversos motores executam paralelamente:
+Agora diversos componentes podem reagir aos eventos publicados:
 
-- Motor Comercial → validar preço
-- Motor Estoque → reservar estoque
-- Motor CRM → atualizar histórico
+- Commercial Domain Engine → validar preço
+- Stock Domain Engine → reservar estoque
+- CRM Domain Engine → atualizar histórico
+- Communication Engine → enviar mensagens quando aplicável
 
 Tudo isso acontece sem que um motor conheça o outro.
 
@@ -111,7 +120,7 @@ Venda → Financeiro → Fiscal → CRM
 
 **Exemplo correto:**
 ```
-Venda → PedidoCriado → Event Bus → Todos os interessados recebem
+Transaction/Event → Event Bus → Todos os interessados recebem
 ```
 
 ---
@@ -124,12 +133,13 @@ Um evento representa algo que aconteceu. Exemplos: `ClienteCriado`, `PedidoCriad
 
 # 10. Quem publica?
 
-Qualquer motor pode publicar eventos. Exemplos:
+Qualquer Domain Engine, Platform Service, Core Engine, Transaction Processor ou BPO pode publicar eventos. Exemplos:
 
-- Motor Comercial → `PedidoCriado`
-- Motor Fiscal → `NotaEmitida`
-- Motor Financeiro → `PagamentoRecebido`
-- Motor Serviços → `OSFinalizada`
+- Commercial Domain Engine → `PedidoAprovado`
+- Tax/Fiscal Domain Engine → `NotaEmitida`
+- Financial Domain Engine → `PagamentoRecebido`
+- Workshop Domain Engine → `OSFinalizada`
+- Communication Engine → `MensagemEntregue`
 
 ---
 
@@ -142,12 +152,14 @@ Qualquer motor pode consumir. **Exemplo:** o evento `NotaEmitida` interessa a Fi
 # 12. Fluxo de Venda
 
 ```
-Cliente → Novo Atendimento → Workflow → PedidoCriado → Event Bus
-  → Motor Comercial → PedidoAprovado → Event Bus
-  → Motor Estoque → EstoqueReservado → Event Bus
-  → Motor Fiscal → NotaEmitida → Event Bus
-  → Financeiro → TituloGerado → Event Bus
-  → CRM → Histórico atualizado
+Cliente → Novo Atendimento → Document Request → Workflow → BPO
+  → BRE
+  → Commercial Domain Engine → PedidoAprovado
+  → Stock Domain Engine → EstoqueReservado
+  → Tax/Fiscal Domain Engine → NotaEmitida
+  → Financial Domain Engine → TituloGerado
+  → Events → Event Bus
+  → Projections / Read Models
 ```
 
 Observe que nenhum motor chama outro.
@@ -157,12 +169,14 @@ Observe que nenhum motor chama outro.
 # 13. Fluxo da Ordem de Serviço
 
 ```
-Novo Atendimento → Processo: Ordem de Serviço → OSCriada → Event Bus
-  → Motor Serviços → DiagnósticoFinalizado → Event Bus
-  → Motor Comercial → OrçamentoGerado → Event Bus
-  → ClienteAprovou → Motor Estoque → Separar peças
-  → Motor Fiscal → Emitir Nota
-  → Motor Financeiro → Gerar cobrança
+Novo Atendimento → Documento: Ordem de Serviço → Workflow → BPO
+  → Workshop Domain Engine → DiagnósticoFinalizado
+  → Commercial Domain Engine → OrçamentoGerado
+  → Approval Engine → ClienteAprovou
+  → Stock Domain Engine → Separar peças
+  → Tax/Fiscal Domain Engine → Emitir Nota
+  → Financial Domain Engine → Gerar cobrança
+  → Events → Event Bus
 ```
 
 ---
@@ -170,11 +184,12 @@ Novo Atendimento → Processo: Ordem de Serviço → OSCriada → Event Bus
 # 14. Fluxo da Consignação
 
 ```
-Novo Atendimento → Consignação → ContratoCriado → Event Bus
-  → Motor Estoque → RemessaRealizada → Event Bus
-  → ConsumoRegistrado → Event Bus
-  → Motor Fiscal → NotaEmitida → Event Bus
-  → Motor Financeiro → TítuloGerado
+Novo Atendimento → Documento: Contrato de Consignação → Workflow → BPO
+  → Stock Domain Engine → RemessaRealizada
+  → Transaction: ConsumoRegistrado
+  → Tax/Fiscal Domain Engine → NotaEmitida
+  → Financial Domain Engine → TituloGerado
+  → Events → Event Bus
 ```
 
 Observe que o financeiro só nasce após o consumo.
@@ -184,9 +199,13 @@ Observe que o financeiro só nasce após o consumo.
 # 15. Fluxo Marketplace
 
 ```
-Marketplace → API → PedidoImportado → Event Bus → Workflow
-  → Motor Comercial → Motor Estoque → Motor Fiscal → Motor Logístico
-  → MarketplaceAtualizado
+Marketplace → API → Document Request: PedidoImportado → Workflow → BPO
+  → Commercial Domain Engine
+  → Stock Domain Engine
+  → Tax/Fiscal Domain Engine
+  → Logistics Domain Engine
+  → Integration Service → MarketplaceAtualizado
+  → Events → Event Bus
 ```
 
 Nenhum funcionário participa.
@@ -196,30 +215,35 @@ Nenhum funcionário participa.
 # 16. Fluxo WhatsApp
 
 ```
-Cliente → WhatsApp → Atendimento → Workflow
-  → Motor Comercial → Motor Estoque → Motor Serviços → Motor Fiscal → Motor Financeiro
+Cliente → WhatsApp → Communication Engine → Atendimento → Workflow → BPO
+  → Commercial Domain Engine
+  → Stock Domain Engine
+  → Workshop Domain Engine
+  → Tax/Fiscal Domain Engine
+  → Financial Domain Engine
+  → Events → Event Bus
 ```
 
 ---
 
-# 17. Motores Futuros
+# 17. Capacidades Futuras
 
-Essa arquitetura permite adicionar novos motores sem alterar os existentes:
+Essa arquitetura permite adicionar novas capacidades sem alterar as existentes:
 
-- **Motor IA** — recebe `PedidoCriado`, analisa risco.
-- **Motor BI** — recebe `VendaFinalizada`, atualiza dashboards.
-- **Motor Auditoria** — recebe todos os eventos.
-- **Motor LGPD** — recebe `ClienteRemovido`.
+- **AI Service** — recebe eventos autorizados e analisa risco.
+- **Analytics Service** — recebe `VendaFinalizada` e atualiza dashboards.
+- **Audit Service** — registra eventos, decisões e alterações relevantes.
+- **Compliance Service** — recebe eventos como `ClienteRemovido` e executa políticas regulatórias.
 
 ---
 
 # 18. Benefícios
 
-- **Baixo acoplamento** — motores independentes.
-- **Escalabilidade** — novos motores são plugáveis.
-- **Paralelismo** — vários motores trabalham simultaneamente.
-- **Reutilização** — mesmo evento pode alimentar diversos motores.
-- **Testabilidade** — cada motor pode ser testado isoladamente.
+- **Baixo acoplamento** — componentes independentes.
+- **Escalabilidade** — novas capacidades são plugáveis.
+- **Paralelismo** — vários componentes trabalham simultaneamente.
+- **Reutilização** — mesmo evento pode alimentar diversos componentes.
+- **Testabilidade** — cada componente pode ser testado isoladamente.
 - **Observabilidade** — todo evento fica registrado.
 - **Auditoria** — todo o histórico da empresa pode ser reconstruído.
 - **Integrações** — integrações apenas publicam eventos, não alteram regras do ERP.
@@ -228,7 +252,7 @@ Essa arquitetura permite adicionar novos motores sem alterar os existentes:
 
 # 19. Event Store
 
-Opcionalmente todos os eventos poderão ser armazenados, por exemplo:
+Eventos relevantes para auditoria, reconstrução de projeções, integração, BI, IA, debug e rastreabilidade devem ser armazenados, por exemplo:
 
 | Horário | Evento |
 |---------|--------|
@@ -245,40 +269,67 @@ Isso permitirá: Auditoria, Replay, BI, IA, Machine Learning e Debug.
 # 20. Arquitetura Final
 
 ```
-Frontend → Novo Atendimento → Workflow Engine → Event Bus
-  ├── Comercial → CRM → BI
-  ├── Fiscal → Logística → IA
-  ├── Financeiro → Compras → Auditoria
-  ├── Estoque → Segurança → Notificações
-  └── Serviços → Integrações → Compliance
-                                    ↓
-                              Event Store
+Frontend → Novo Atendimento → Workflow Engine → BPO → BRE
+  → Platform Services / Domain Engines → Transactions → Event Bus
+      ├── Projections / Read Models
+      ├── Communication Engine
+      ├── Analytics / BI
+      ├── AI Service
+      ├── Audit / Observability
+      └── Integration / Compliance
+                                      ↓
+                                Event Store
 ```
 
 ---
 
-# 21. Próxima Evolução
+# 21. Integração com Business Rules e BPO
 
-Com essa arquitetura o ERP está preparado para um conceito ainda mais poderoso: a **Business Rules Engine**.
+O Workflow não decide políticas e não executa capacidades especializadas. Quando uma etapa exige decisão ou execução composta, o fluxo é:
 
-Ao invés de programar regras no código, as regras serão cadastradas. Exemplos:
+```
+Workflow → BPO → Business Rules Engine
+  → Platform Services / Domain Engines
+  → Transactions → Events
+```
 
-- **SE** Venda > R$ 10.000 **ENTÃO** solicitar aprovação do gerente.
-- **SE** Canal = Marketplace **ENTÃO** não gerar comissão.
-- **SE** Cliente = Convênio **ENTÃO** gerar cobrança mensal.
-- **SE** Produto = Lubrificante **E** Serviço = Troca de Óleo **ENTÃO** criar automaticamente uma Ordem de Serviço.
+O BRE decide condições, permissões e políticas. O BPO coordena a execução. Os Domain Engines e Platform Services executam capacidades específicas por contrato.
 
-Isso transformará o ERP em uma plataforma extremamente flexível, onde novas regras poderão ser criadas sem necessidade de alterar o código-fonte.
+---
+
+# 22. Princípios de Integração
+
+| Engine | Como o Workflow Engine o utiliza |
+|---|---|
+| Business Rules (ADR-004) | Avalia condições e regras durante transições de workflow |
+| Approval (ADR-018) | Aciona solicitações de aprovação em etapas específicas |
+| Communication (ADR-019) | Dispara notificações sobre mudanças de estado |
+| Configuration (ADR-021) | Utiliza workflows padrão e SLAs configuráveis |
+| Organizational (ADR-005) | Resolve responsáveis por etapas baseado na estrutura |
+| Lifecycle (ADR-016) | Sincroniza mudanças de estado de entidades |
+| Event Bus (ADR-003) | Publica eventos de mudança de estado e ações executadas |
+
+---
+
+# 23. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/platform-services/workflow.md` | Guia operacional do Workflow Service |
+| `Specs/implementation/release-01-foundation-commercial.md` | Release 1 - Foundation |
 
 ---
 
 # Conclusão
 
-A combinação entre **Workflow Engine**, **Event Bus** e **Motores Especializados** estabelece a espinha dorsal do Lub System.
+A combinação entre **Workflow Engine**, **Business Process Orchestrator**, **Business Rules Engine**, **Platform Services**, **Domain Engines**, **Transactions** e **Event Bus** estabelece a espinha dorsal do Lub System.
 
 Essa arquitetura separa claramente:
 - **o fluxo do negócio** (Workflow),
 - **a comunicação entre componentes** (Event Bus),
-- **a execução das regras** (Motores).
+- **a coordenação da execução composta** (BPO),
+- **a decisão de políticas e condições** (BRE),
+- **a execução especializada** (Platform Services e Domain Engines),
+- **a propagação de fatos** (Event Bus).
 
-O resultado é um sistema modular, desacoplado, orientado a eventos e preparado para crescer continuamente sem reproduzir a complexidade típica dos ERPs tradicionais. O próximo passo natural é adicionar uma **Business Rules Engine (BRE)** para que regras de negócio possam ser configuradas pelos administradores, transformando o ERP em uma plataforma adaptável às mudanças operacionais e legais.
+O resultado é um sistema modular, desacoplado, orientado a eventos e preparado para crescer continuamente sem reproduzir a complexidade típica dos ERPs tradicionais.

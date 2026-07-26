@@ -1,15 +1,16 @@
-# ADR-018 — Motor Universal de Aprovações (Approval Engine)
+# ADR-018 — Approval Engine
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Core Engine
 > **Relacionamentos:**
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-005 — Organizational Engine
-> - ADR-016 — Modelo Universal de Lifecycle
-> - ADR-017 — Modelo Universal de Identity
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-016 — Modelo Universal de Lifecycle — Complementa
+> - ADR-017 — Modelo Universal de Identity — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -151,9 +152,9 @@ Pedido → Aguardando Aprovação → Approval Engine → Workflow Continua
 
 ---
 
-# 19. Integração com Notificações
+# 19. Integração com Communication Engine
 
-O Approval Engine apenas publica eventos. O Notification Engine decide o canal: e-mail, WhatsApp, push, SMS, notificações internas.
+O Approval Engine apenas publica eventos. O Communication Engine decide o canal: e-mail, WhatsApp, push, SMS ou notificação interna.
 
 ---
 
@@ -165,7 +166,7 @@ Tabelas: `approval_request`, `approval_step`, `approval_decision`, `approval_his
 
 # 21. Benefícios
 
-- **Motor único** — todas as aprovações utilizam a mesma infraestrutura.
+- **Engine único** — todas as aprovações utilizam a mesma infraestrutura.
 - **Configuração** — fluxos podem ser alterados sem programação.
 - **Auditoria** — todas as decisões permanecem registradas.
 - **Escalabilidade** — novos módulos reutilizam o mesmo Engine.
@@ -198,13 +199,14 @@ Sem que qualquer módulo implemente lógica própria de aprovação.
 ```
 Documento
   → Workflow Engine
+  → Business Process Orchestrator
   → Business Rules Engine
   → Approval Engine
       ├── Aprovar
       ├── Rejeitar
       └── Solicitar Ajustes
            → Event Bus
-           → Notification Engine / Workflow
+           → Communication Engine / Workflow
 ```
 
 ---
@@ -216,6 +218,46 @@ A plataforma passa a possuir um único mecanismo de aprovação reutilizável pa
 A lógica de aprovação deixa de estar espalhada entre módulos, reduzindo duplicação de código, facilitando auditoria e permitindo que novos fluxos sejam criados por configuração.
 
 Essa decisão também prepara o sistema para futuras funcionalidades, como aprovações em dispositivos móveis, assinaturas eletrônicas, aprovação em lote e recomendações de IA.
+
+---
+
+# 25. Princípios de Integração
+
+| Engine | Como o Approval Engine o utiliza |
+|---|---|
+| Workflow (ADR-003) | Recebe solicitações de aprovação durante a execução de processos |
+| Business Rules (ADR-004) | Delega avaliação de regras de negócio para decisões de aprovação |
+| Organizational (ADR-005) | Define hierarquia de aprovadores e delegação de autoridade |
+| Configuration (ADR-021) | Configura fluxos de aprovação, SLAs e políticas por organização |
+| Lifecycle (ADR-016) | Aprovações podem alterar estágio de lifecycle de entidades |
+| Communication (ADR-019) | Notifica aprovadores e solicitantes sobre status |
+| Event Bus (ADR-003) | Publica eventos de aprovação, rejeição e ajuste |
+
+---
+
+# 26. Papel como Fonte da Verdade
+
+Este engine é **fonte da verdade** para:
+
+- Estado de solicitações de aprovação
+- Histórico de decisões (aprovado, rejeitado, ajustes)
+- Cadeia de aprovadores e delegações
+- SLAs e prazos de aprovação
+
+**Não é fonte da verdade para:**
+
+- Regras de negócio que originam aprovações (ver ADR-004)
+- Workflow completo do processo (ver ADR-003)
+- Comunicação com usuários (ver ADR-019)
+
+---
+
+# 26. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/platform-services/approval.md` | Guia operacional do Approval Service |
+| `Specs/implementation/release-01-foundation-commercial.md` | Release 1 - Foundation |
 
 ---
 

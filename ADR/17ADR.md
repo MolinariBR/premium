@@ -5,15 +5,22 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-008 — Modelo Universal de Documents
-> - ADR-009 — Modelo Universal de Resources
-> - ADR-010 — Modelo Universal de Transactions
-> - ADR-011 — Modelo Universal de Parties
-> - ADR-012 — Modelo Universal de Assets
-> - ADR-013 — Modelo Universal de Places
-> - ADR-014 — Modelo Universal de Relationships
-> - ADR-015 — Modelo Universal de Attributes
-> - ADR-016 — Modelo Universal de Lifecycle
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documents — Complementa
+> - ADR-009 — Modelo Universal de Resources — Complementa
+> - ADR-010 — Modelo Universal de Transactions — Complementa
+> - ADR-011 — Modelo Universal de Parties — Complementa
+> - ADR-012 — Modelo Universal de Assets — Complementa
+> - ADR-013 — Modelo Universal de Places — Complementa
+> - ADR-014 — Modelo Universal de Relationships — Complementa
+> - ADR-015 — Modelo Universal de Attributes — Complementa
+> - ADR-016 — Modelo Universal de Lifecycle — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -206,6 +213,36 @@ UUID → Pedido → Workflow → Faturamento → Transações → Eventos
 Durante todo o seu ciclo de vida, o UUID permanece o mesmo.
 
 Da mesma forma, um Produto cadastrado hoje poderá existir durante décadas. Mesmo mudando código, descrição, categoria ou fornecedor, sua identidade permanecerá inalterada.
+
+---
+
+# 25. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Identidade única (UUID) de todas as entidades da plataforma
+- Metadados de auditoria (created_at, updated_at, created_by, updated_by)
+- Versionamento e histórico de alterações
+- Ownership e origem dos dados
+
+**Não é fonte da verdade para:**
+
+- Dados específicos de domínio (ver ADRs 009-016)
+- Transações (ver ADR-010)
+- Documentos (ver ADR-008)
+- Relacionamentos (ver ADR-014)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 26. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/platform-services/permission-security.md` | Segurança baseada em Identity |
+| `Specs/platform-services/audit.md` | Auditoria de entidades |
+| `Specs/platform-services/localization.md` | Localização de entidades |
 
 ---
 

@@ -2,12 +2,13 @@
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
-> **Status:** Arquitetura Base
-> **Relacionamento:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-002 — Arquitetura dos Motores
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
+> **Status:** Aceito
+> **Relacionamentos:**
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -66,6 +67,20 @@ Organização → Nós Organizacionais
 ```
 
 Cada nó representa uma entidade da organização.
+
+## 3.1 Perspectivas de Representação
+
+O nó organizacional é a fonte da verdade da estrutura empresarial: hierarquia, capacidades, herança de configurações, permissões e isolamento multiempresa.
+
+Uma mesma empresa pode ser representada sob três perspectivas complementares, cada uma com responsabilidade própria:
+
+| Perspectiva | Modelo | Responsabilidade |
+|---|---|---|
+| Estrutural | Organizational Node | Hierarquia, capacidades, herança de configurações, permissões e isolamento |
+| Negócio | Party (Pessoa Jurídica) | Participação em processos: cliente, fornecedor, transportadora, operações intercompanhia |
+| Espacial | Place | Localização física ou lógica: origem e destino de estoque, endereços, armazéns |
+
+As três perspectivas são conectadas por Relationships (ADR-014). Exemplo: `Party Premium Lub Imperatriz → representada por → Nó Organizacional` e `Nó Organizacional → sediada em → Place`.
 
 ---
 
@@ -169,14 +184,14 @@ Cada nó poderá possuir configurações específicas:
 
 ---
 
-# 12. Relacionamento com os Motores
+# 12. Relacionamento com Domain Engines e Platform Services
 
-Todos os motores consultam o Organizational Engine. Exemplos:
+Todos os Domain Engines e Platform Services consultam o Organizational Engine quando precisam de contexto organizacional. Exemplos:
 
-- Motor Fiscal pergunta: "quem emitirá esta NF?" → Organizational Engine responde: `Empresa X`.
-- Motor Financeiro pergunta: "qual conta bancária utilizar?"
-- Motor Estoque pergunta: "qual estoque pertence a esta loja?"
-- Motor Comercial pergunta: "qual tabela de preços esta unidade utiliza?"
+- Tax/Fiscal Domain Engine pergunta: "quem emitirá esta NF?" → Organizational Engine responde: `Empresa X`.
+- Financial Domain Engine pergunta: "qual conta bancária utilizar?"
+- Stock Domain Engine pergunta: "qual estoque pertence a esta loja?"
+- Commercial Domain Engine pergunta: "qual tabela de preços esta unidade utiliza?"
 
 ---
 
@@ -276,7 +291,7 @@ Organizational Engine
   → Workflow Engine
   → Business Rules Engine
   → Event Bus
-  → Motores Especializados
+  → Platform Services / Domain Engines
   → Banco de Dados
 ```
 
@@ -288,10 +303,24 @@ O Organizational Engine permitirá adicionar futuramente: Holdings, Franquias, E
 
 ---
 
+# 21. Princípios de Integração
+
+| Engine | Como o Organizational Engine o utiliza |
+|---|---|
+| Workflow (ADR-003) | Define responsáveis por etapas baseado na estrutura organizacional |
+| Business Rules (ADR-004) | Fornece contexto hierárquico para avaliação de regras |
+| Approval (ADR-018) | Determina cadeia de aprovadores e delegação de autoridade |
+| Configuration (ADR-021) | Fornece escopo organizacional para resolução de configurações |
+| Communication (ADR-019) | Determina canais e destinatários por estrutura organizacional |
+| Lifecycle (ADR-016) | Define estágios de lifecycle por tipo de nó organizacional |
+| Event Bus (ADR-003) | Publica eventos de mudança estrutural |
+
+---
+
 # Conclusão
 
 O Organizational Engine substitui o conceito tradicional de "Empresa" por uma estrutura organizacional genérica, baseada em nós hierárquicos.
 
 Essa decisão permite que o ERP acompanhe a evolução da Premium Lub sem depender de estruturas fixas. Empresas, filiais, lojas, oficinas, centros de distribuição e futuros modelos organizacionais passam a ser apenas diferentes tipos de nós dentro de uma única árvore organizacional.
 
-Essa abordagem estabelece uma base sólida para permissões, workflows, motores, integrações e regras de negócio, tornando o sistema preparado para crescer junto com o grupo empresarial por muitos anos.
+Essa abordagem estabelece uma base sólida para permissões, workflows, Domain Engines, Platform Services, integrações e regras de negócio, tornando o sistema preparado para crescer junto com o grupo empresarial por muitos anos.

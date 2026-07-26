@@ -5,13 +5,20 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-008 — Modelo Universal de Documents
-> - ADR-009 — Modelo Universal de Resources
-> - ADR-010 — Modelo Universal de Transactions
-> - ADR-011 — Modelo Universal de Parties
-> - ADR-012 — Modelo Universal de Assets
-> - ADR-013 — Modelo Universal de Places
-> - ADR-014 — Modelo Universal de Relationships
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documents — Complementa
+> - ADR-009 — Modelo Universal de Resources — Complementa
+> - ADR-010 — Modelo Universal de Transactions — Complementa
+> - ADR-011 — Modelo Universal de Parties — Complementa
+> - ADR-012 — Modelo Universal de Assets — Complementa
+> - ADR-013 — Modelo Universal de Places — Complementa
+> - ADR-014 — Modelo Universal de Relationships — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -175,3 +182,35 @@ O Modelo Universal de Attributes estabelece uma camada única para representar i
 Essa decisão elimina a necessidade de criar colunas específicas para cada novo requisito de negócio, reduz a complexidade da modelagem, melhora a extensibilidade da plataforma e permite que novos cenários sejam atendidos por configuração, sem alterações estruturais no banco de dados.
 
 Com este ADR, o núcleo da linguagem universal do Lub System passa a contar com quatro pilares fundamentais: **Resources**, **Relationships**, **Attributes** e **Transactions**, formando uma base consistente para todos os domínios da plataforma.
+
+---
+
+# 25. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Definição e instâncias de todos os atributos configuráveis
+- Valores de atributos por Resource
+- Regras de validação e obrigatoriedade
+- Comportamentos especiais (cálculo, integração, IA)
+
+**Não é fonte da verdade para:**
+
+- Identidade de Resources (ver ADR-009, ADR-011, ADR-012, ADR-013)
+- Relacionamentos entre Resources (ver ADR-014)
+- Transações envolvendo Resources (ver ADR-010)
+- Documentos de negócio (ver ADR-008)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 26. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/models/attributes.md` | Guia operacional do Attribute Model |
+| `Specs/domains/product-catalog.md` | Domínio de Catálogo de Produtos |
+| `Specs/platform-services/search.md` | Busca baseada em atributos |
+
+---

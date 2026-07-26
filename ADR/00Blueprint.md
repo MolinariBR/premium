@@ -2,8 +2,9 @@
 # Architecture Blueprint
 ## The Business Operating Platform
 
-**Versão:** 1.0
-**Status:** Documento Mestre da Arquitetura
+**Versão:** 1.1  
+**Status:** Documento Mestre da Arquitetura  
+**Última sincronização com ADRs:** 2026-07-25
 
 ---
 
@@ -93,6 +94,8 @@ Resources não executam lógica — eles representam conhecimento.
 
 Representa participantes do negócio: Cliente, Funcionário, Fornecedor, Empresa, Parceiro, Transportadora, Representante. Uma Party pode possuir diversos papéis simultaneamente.
 
+Party representa a empresa sob a **perspectiva de negócio** — sua participação em processos (cliente, fornecedor, transportadora, operações intercompanhia). A estrutura hierárquica da empresa pertence ao Organizational Model e sua localização pertence ao Place.
+
 ---
 
 # 8. Asset
@@ -104,6 +107,8 @@ Representa qualquer item administrado pela empresa: Produto, Serviço, Equipamen
 # 9. Place
 
 Representa locais físicos ou lógicos: Grupo, Empresa, Filial, Loja, Oficina, Centro de Distribuição, Armazém, Rua, Prateleira, Posição. Toda localização da empresa é modelada como Place.
+
+Place representa a empresa sob a **perspectiva espacial** — onde algo existe ou acontece. A estrutura organizacional (hierarquia, capacidades, herança de configurações) tem sua fonte da verdade no Organizational Model; a empresa como participante de negócio é representada como Party.
 
 ---
 
@@ -186,7 +191,7 @@ Assim, um componente pode ser simultaneamente Platform Service e Core Engine qua
 Todo processo segue exatamente o mesmo fluxo — este é o fluxo canônico da plataforma:
 
 ```
-Application → API → Document/Process Request → Workflow → Business Process Orchestrator
+Application → API → Atendimento/Process Request → Document → Workflow → Business Process Orchestrator
   → Business Rules Engine → Platform Services/Domain Engines → Transaction → Event
   → Projections/Read Models → Analytics/Artificial Intelligence → Applications
 ```
@@ -225,6 +230,14 @@ Grupo → Empresa → Filial → Departamento
 
 Cada organização possui: documentos, permissões, estoque, financeiro, usuários, configurações. Tudo isolado.
 
+A estrutura organizacional é mantida pelo **Organizational Engine** como fonte da verdade estrutural (hierarquia, capacidades, herança de configurações e permissões). Uma mesma empresa pode ser representada sob três perspectivas complementares, conectadas por Relationships:
+
+| Perspectiva | Modelo | Responsabilidade |
+|---|---|---|
+| Estrutural | Organizational Node | Hierarquia, capacidades, herança de configurações, permissões e isolamento |
+| Negócio | Party (Pessoa Jurídica) | Participação em processos: cliente, fornecedor, transportadora, intercompanhia |
+| Espacial | Place | Localização física ou lógica: origem e destino de estoque, endereços, armazéns |
+
 ---
 
 # 21. Inteligência Artificial
@@ -260,10 +273,9 @@ A infraestrutura permanece a mesma.
 | Fase | Itens |
 |---|---|
 | Fundamentos | ADR-001 a ADR-007 |
-| Linguagem Universal | ADR-008 a ADR-014 |
-| Recursos Especializados | Attributes, Lifecycle |
-| Padrões Arquiteturais | Core Engine Architecture Pattern, Business Process Orchestrator, Platform Services Architecture, Source of Truth/Projections/Read Models |
-| Platform Services e Core Engines | Aprovação, Comunicação, Integrações, Auditoria, Busca, Arquivos e Storage, Permissões, Observabilidade |
+| Linguagem Universal | ADR-008 a ADR-017: Documents, Resources, Transactions, Parties, Assets, Places, Relationships, Attributes, Lifecycle e Identity |
+| Platform Services e Core Engines | Approval Engine, Communication Engine, Integration Engine, Audit Service, Scheduler Service, Search Service, File/Storage Service, Permission Service, Observability Service, AI Service e Analytics Service |
+| Padrões Arquiteturais | Core Engine Architecture Pattern, Business Process Orchestrator, Platform Services Architecture, Source of Truth, Projections e Read Models |
 | Domínios | Comercial, CRM, Oficina, Estoque, Compras, Fiscal, Financeiro, RH |
 | Inteligência | BI, IA, Plugins |
 
@@ -273,7 +285,9 @@ A infraestrutura permanece a mesma.
 
 | Termo | Definição |
 |---|---|
+| **Atendimento** | Ponto de entrada de qualquer operação da plataforma; origina um ou mais processos de negócio. |
 | **Identity** | Identidade única de qualquer elemento da plataforma. |
+| **Organizational Node** | Nó da estrutura organizacional; fonte da verdade para hierarquia, capacidades, herança de configurações e isolamento multiempresa. |
 | **Resource** | Entidade permanente do negócio. |
 | **Party** | Pessoa ou organização. |
 | **Asset** | Item administrado pela empresa. |
@@ -302,3 +316,179 @@ O Lub System adota uma arquitetura baseada em conceitos universais, substituindo
 A combinação de Resources, Relationships, Attributes, Documents, Transactions e Events estabelece uma base consistente para processos de negócio, integrações, inteligência artificial e análise de dados.
 
 Este documento representa a visão arquitetural de longo prazo da plataforma e serve como referência para todas as decisões de engenharia, modelagem e desenvolvimento do Lub System.
+
+---
+
+# 22. Matriz de Rastreabilidade
+
+Esta seção mapeia cada conceito do Blueprint para seu ADR de implementação correspondente.
+
+## 22.1 Core Engines
+
+| Conceito do Blueprint | ADR de Implementação | Status | Observação |
+|---|---|---|---|
+| Workflow Engine | ADR-003 | ✅ Implementado | Inclui Event Bus |
+| Business Rules Engine | ADR-004 | ✅ Implementado | - |
+| Organizational Engine | ADR-005 | ✅ Implementado | - |
+| Configuration Engine | ADR-021 | ✅ Implementado | Criado em 2026-07-25 |
+
+## 22.2 Core Platform Components
+
+| Conceito do Blueprint | ADR de Implementação | Status |
+|---|---|---|
+| ERP Core | ADR-006 | ✅ Implementado |
+| Business Domain Architecture | ADR-007 | ✅ Implementado |
+| Business Process Orchestrator | ADR-019B | ⏳ Fora do escopo 01-20 |
+| Platform Services | ADR-019C | ⏳ Fora do escopo 01-20 |
+
+## 22.3 Modelos Universais
+
+| Modelo Universal | ADR de Implementação | Status |
+|---|---|---|
+| Identity | ADR-017 | ✅ Implementado |
+| Resource | ADR-009 | ✅ Implementado |
+| Party | ADR-011 | ✅ Implementado |
+| Asset | ADR-012 | ✅ Implementado |
+| Place | ADR-013 | ✅ Implementado |
+| Relationship | ADR-014 | ✅ Implementado |
+| Attribute | ADR-015 | ✅ Implementado |
+| Document | ADR-008 | ✅ Implementado |
+| Transaction | ADR-010 | ✅ Implementado |
+| Event | ADR-003 | ✅ Implementado |
+| Lifecycle | ADR-016 | ✅ Implementado |
+| Workflow | ADR-003 | ✅ Implementado |
+
+## 22.4 Engines Transversais
+
+| Engine | ADR de Implementação | Status |
+|---|---|---|
+| Approval Engine | ADR-018 | ✅ Implementado |
+| Communication Engine | ADR-019 | ✅ Implementado |
+
+## 22.5 Arquitetura de Dados
+
+| Conceito | ADR de Implementação | Status |
+|---|---|---|
+| Source of Truth | ADR-020 | ✅ Implementado |
+| Projections e Read Models | ADR-020 | ✅ Implementado |
+
+---
+
+# 23. Arquitetura Geral (Diagrama Mestre)
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        Applications                              │
+│                    (ERP UI, Portais, Apps)                       │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                          API Layer                               │
+│              (REST / GraphQL / gRPC / WebSocket)                 │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                         Documents                                │
+│                    (ADR-008 — Universal Document)                │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                        Workflow Engine                           │
+│              (ADR-003 — Orquestração de processos)               │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│              Business Process Orchestrator (BPO)                 │
+│                    (ADR-019B — Coordenação)                      │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     Business Rules Engine                        │
+│              (ADR-004 — Avaliação de regras)                     │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│    ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐    │
+│    │   Approval  │  │    Comm     │  │    Configuration    │    │
+│    │   Engine    │  │   Engine    │  │      Engine         │    │
+│    │  (ADR-018)  │  │  (ADR-019)  │  │     (ADR-021)       │    │
+│    └─────────────┘  └─────────────┘  └─────────────────────┘    │
+│                                                                  │
+│    ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐    │
+│    │    Org      │  │   Identity  │  │      Lifecycle      │    │
+│    │   Engine    │  │   Model     │  │       Model         │    │
+│    │  (ADR-005)  │  │  (ADR-017)  │  │     (ADR-016)       │    │
+│    └─────────────┘  └─────────────┘  └─────────────────────┘    │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│              Services / Domain Engines (ERP Core)                │
+│         (ADR-006/007 — Lógica de domínio especializada)          │
+│                                                                  │
+│   Procurement  Inventory  Sales  Financial  Manufacturing  HR   │
+│   Logistics    Asset      Project   Tax     Analytics            │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                        Transactions                              │
+│              (ADR-010 — Registro imutável de fatos)              │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                          Events                                  │
+│              (ADR-003 — Event Bus / Event Store)                 │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│              Read Models / Projections / Analytics               │
+│              (ADR-020 — Fonte da verdade para leitura)           │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+> **Nota:** Este diagrama é a referência oficial. ADRs individuais podem mostrar visões parciais, mas não devem contradizê-lo.
+
+---
+
+# 24. Checklist de Aderência para Novos ADRs
+
+Antes de propor um novo ADR, verifique:
+
+- [ ] **Referência ao Blueprint:** O ADR cita o Blueprint (00) corretamente?
+- [ ] **Relacionamentos:** Todos os ADRs relacionados estão listados com tipo de relação (Complementa / Depende de / Estende)?
+- [ ] **Vocabulário:** Usa termos consistentes com o Glossário (Seção 21)?
+- [ ] **Fonte da Verdade:** Se aplicável, indica seu papel como fonte da verdade?
+- [ ] **Diagrama:** Inclui diagrama de arquitetura alinhado ao mestre (Seção 23)?
+- [ ] **Matriz de Rastreabilidade:** Atualiza a Seção 22 do Blueprint?
+- [ ] **Status:** Define status correto (Proposto / Aceito / Depreciado)?
+- [ ] **Versionamento:** Inclui versão e data no cabeçalho?
+
+---
+
+# 25. Princípios de Integração entre Core Engines
+
+| Engine Origem | Engine Destino | Tipo de Integração | Descrição |
+|---|---|---|---|
+| Workflow (ADR-003) | Rules (ADR-004) | Consulta | Workflow avalia condições via Rules |
+| Workflow (ADR-003) | Approval (ADR-018) | Delegação | Workflow aciona Approval para decisões humanas |
+| Workflow (ADR-003) | Comm (ADR-019) | Notificação | Workflow dispara notificações via Comm |
+| Rules (ADR-004) | Config (ADR-021) | Parâmetro | Rules consomem valores de configuração |
+| Rules (ADR-004) | Org (ADR-005) | Contexto | Rules avaliam contexto organizacional |
+| Approval (ADR-018) | Rules (ADR-004) | Decisão | Approval delega avaliação de regras |
+| Approval (ADR-018) | Org (ADR-005) | Atribuição | Approval usa Org para definir aprovadores |
+| Approval (ADR-018) | Comm (ADR-019) | Notificação | Approval dispara notificações |
+| Comm (ADR-019) | Config (ADR-021) | Template | Comm usa templates configuráveis |
+| Config (ADR-021) | Org (ADR-005) | Escopo | Config resolve hierarquia organizacional |
+| Config (ADR-021) | Lifecycle (ADR-016) | Estado | Config pode variar por estágio de lifecycle |
+| Todos | Event Bus (ADR-003) | Publicação | Todos publicam eventos de domínio |
+| Todos | Identity (ADR-017) | Identificação | Todos referenciam entidades via Identity |

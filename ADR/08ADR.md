@@ -2,15 +2,16 @@
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
-> **Status:** Arquitetura Base
+> **Status:** Aceito
 > **Relacionamentos:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-002 — Arquitetura dos Motores
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-005 — Organizational Engine
-> - ADR-006 — ERP Core
-> - ADR-007 — Arquitetura por Domínios
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -261,6 +262,35 @@ Documento
 # 26. Evoluções Futuras
 
 O Modelo Universal de Documentos permitirá adicionar facilmente novos tipos documentais, como: Checklist de Inspeção, Plano de Manutenção, Relatório Técnico, Proposta Comercial, Documento de Compliance, Documento Ambiental, Certificados, Licenças, Aprovação de Crédito e Dossiês de Clientes. Todos utilizando exatamente a mesma infraestrutura.
+
+---
+
+# 27. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Estrutura e estado de todos os documentos de negócio
+- Ciclo de vida documental (rascunho → finalizado → cancelado)
+- Versionamento e histórico de alterações
+- Anexos e comentários vinculados
+
+**Não é fonte da verdade para:**
+
+- Transações financeiras (ver ADR-010)
+- Eventos de domínio (ver ADR-003)
+- Identidade de entidades (ver ADR-017)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 28. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/platform-services/files-storage.md` | Armazenamento de arquivos e documentos |
+| `Specs/platform-services/reporting-print.md` | Geração de relatórios e impressão |
+| `Specs/implementation/release-01-foundation-commercial.md` | Release 1 - Foundation |
 
 ---
 

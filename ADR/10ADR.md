@@ -5,15 +5,16 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-002 — Arquitetura dos Motores
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-005 — Organizational Engine
-> - ADR-006 — ERP Core
-> - ADR-007 — Arquitetura por Domínios
-> - ADR-008 — Modelo Universal de Documentos
-> - ADR-009 — Modelo Universal de Recursos
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documentos — Complementa
+> - ADR-009 — Modelo Universal de Recursos — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -147,7 +148,7 @@ A Comissão depende da existência da Transação Financeira.
 
 # 16. Eventos
 
-Após efetivada, toda Transação publica eventos, como `StockUpdated`, `PaymentReceived`, `InvoiceIssued`, `CommissionGenerated`. Esses eventos alimentam outros motores.
+Após efetivada, toda Transação publica eventos, como `StockUpdated`, `PaymentReceived`, `InvoiceIssued`, `CommissionGenerated`. Esses eventos alimentam Domain Engines, Platform Services, projeções, read models, analytics e IA.
 
 ---
 
@@ -166,8 +167,9 @@ Cada domínio poderá possuir extensões: `financial_transaction`, `stock_transa
 # 18. Fluxo Completo
 
 ```
-Cliente realiza compra → Documento: Pedido → Workflow → Business Rules
-  → Motor Comercial → Gerar Transações (Financeira, Estoque, Fiscal, Comissão)
+Cliente realiza compra → Documento: Pedido → Workflow → BPO → Business Rules
+  → Platform Services / Domain Engines
+  → Gerar Transações (Financeira, Estoque, Fiscal, Comissão)
   → Atualizar Resources → Publicar Eventos
 ```
 
@@ -203,7 +205,7 @@ Cliente realiza compra → Documento: Pedido → Workflow → Business Rules
 
 # 22. Benefícios
 
-- **Desacoplamento** — motores não alteram Resources diretamente.
+- **Desacoplamento** — Domain Engines e Platform Services não alteram Resources diretamente.
 - **Auditoria** — toda alteração é rastreável.
 - **Reversão** — operações podem ser compensadas.
 - **Escalabilidade** — novos tipos de Transações podem ser adicionados sem alterar Documentos.
@@ -228,7 +230,7 @@ Cada camada possui uma responsabilidade única.
 Documento
   → Workflow Engine
   → Business Rules Engine
-  → Motores Especializados
+  → Platform Services / Domain Engines
   → Transactions
       ├── Financeiro
       ├── Estoque
@@ -244,6 +246,37 @@ Documento
 A adoção do Modelo Universal de Transações estabelece uma separação clara entre intenção, execução e efeitos produzidos.
 
 Essa arquitetura elimina o acoplamento entre módulos, melhora a rastreabilidade, facilita auditorias, permite reversões seguras e prepara o ERP para integrações, processamento assíncrono e escalabilidade.
+
+---
+
+# 24. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Registro imutável de todos os fatos econômicos e operacionais
+- Efeitos sobre Resources (saldo, estado, quantidade)
+- Rastreabilidade completa de origem (documento, processo, motor, usuário)
+- Capacidade de reversão e auditoria
+
+**Não é fonte da verdade para:**
+
+- Documentos de negócio (ver ADR-008)
+- Estado atual de Resources (ver ADR-009)
+- Eventos de domínio (ver ADR-003)
+- Workflow e aprovações (ver ADR-003, ADR-018)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 25. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/platform-services/audit.md` | Auditoria de transações |
+| `Specs/platform-services/approval.md` | Aprovações de transações |
+| `Specs/domains/financial.md` | Domínio Financeiro |
+| `Specs/domains/inventory.md` | Domínio de Estoque |
 
 ---
 

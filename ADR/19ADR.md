@@ -1,14 +1,15 @@
-# ADR-019 — Motor Universal de Comunicação (Communication Engine)
+# ADR-019 — Communication Engine
 
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Core Engine
 > **Relacionamentos:**
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-017 — Modelo Universal de Identity
-> - ADR-018 — Approval Engine
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-017 — Modelo Universal de Identity — Complementa
+> - ADR-018 — Approval Engine — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -202,6 +203,38 @@ Toda comunicação passa a utilizar uma infraestrutura única, desacoplada dos m
 A plataforma ganha consistência, reutilização e facilidade para incorporar novos canais sem alterar os motores existentes.
 
 Além disso, a comunicação bidirecional permite que respostas dos usuários sejam tratadas como eventos de negócio, integrando atendimento, vendas, logística e suporte em um único fluxo.
+
+---
+
+# 19. Princípios de Integração
+
+| Engine | Como o Communication Engine o utiliza |
+|---|---|
+| Workflow (ADR-003) | Recebe solicitações de notificação durante execução de processos |
+| Business Rules (ADR-004) | Avalia regras para determinar quando e como comunicar |
+| Approval (ADR-018) | Notifica aprovadores e solicitantes sobre decisões |
+| Configuration (ADR-021) | Utiliza templates e configurações de canal por organização |
+| Identity (ADR-017) | Resolve destinatários e preferências de usuários |
+| Organizational (ADR-005) | Determina canais por estrutura organizacional |
+| Event Bus (ADR-003) | Publica eventos de comunicação enviada/recebida |
+
+---
+
+# 20. Papel como Fonte da Verdade
+
+Este engine é **fonte da verdade** para:
+
+- Templates de comunicação e sua associação a eventos
+- Preferências de usuário por canal
+- Histórico de envios e entregas
+- Respostas recebidas de usuários
+
+**Não é fonte da verdade para:**
+
+- Regras de negócio que originam comunicações (ver ADR-004)
+- Workflow completo (ver ADR-003)
+- Estado de aprovações (ver ADR-018)
+- Configurações de templates (ver ADR-021)
 
 ---
 

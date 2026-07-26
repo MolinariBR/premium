@@ -5,14 +5,15 @@
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
-> - ADR-001 — Arquitetura Orientada a Processos de Negócio
-> - ADR-002 — Arquitetura dos Motores
-> - ADR-003 — Workflow Engine e Event Bus
-> - ADR-004 — Business Rules Engine
-> - ADR-005 — Organizational Engine
-> - ADR-006 — ERP Core
-> - ADR-007 — Arquitetura por Domínios
-> - ADR-008 — Modelo Universal de Documentos
+> - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-004 — Business Rules Engine — Depende de
+> - ADR-005 — Organizational Engine — Depende de
+> - ADR-006 — ERP Core — Complementa
+> - ADR-007 — Arquitetura por Domínios — Complementa
+> - ADR-008 — Modelo Universal de Documentos — Complementa
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -73,14 +74,13 @@ Além disso, anexos, comentários, auditoria, etiquetas e relacionamentos são n
 
 # 7. Tipos de Recursos
 
-- **Pessoas** — Cliente, Funcionário, Fornecedor, Transportadora, Representante, Técnico, Parceiro.
-- **Organizações** — Grupo Empresarial, Empresa, Filial, Oficina, Loja, Centro de Distribuição.
-- **Produtos** — Produto, Matéria-Prima, Kit, Combos, Brinde.
-- **Serviços** — Serviço, Instalação, Manutenção, Revisão, Consultoria.
-- **Logística** — Armazém, Endereço, Localização, Doca.
-- **Financeiro** — Banco, Conta Bancária, Carteira, PIX, Cartão.
-- **Patrimônio** — Máquina, Equipamento, Ferramenta, Veículo, Computador.
-- **Gestão** — Centro de Custo, Projeto, Departamento, Equipe.
+Todo Resource se especializa em um dos três tipos fundamentais:
+
+- **Party** — pessoas e organizações participantes do negócio: Cliente, Funcionário, Fornecedor, Transportadora, Representante, Técnico, Parceiro, Banco, Empresa (como participante de processos).
+- **Asset** — itens administrados pela empresa: Produto, Serviço, Matéria-Prima, Kit, Combo, Brinde, Máquina, Equipamento, Ferramenta, Veículo, Computador, Software, Conta Bancária, Carteira, Cartão.
+- **Place** — locais físicos ou lógicos: Grupo Empresarial, Empresa, Filial, Oficina, Loja, Centro de Distribuição, Armazém, Endereço, Localização, Doca.
+
+Centros de custo, projetos, departamentos e equipes são dimensões da estrutura organizacional (ADR-005), não tipos independentes de Resource.
 
 ---
 
@@ -179,10 +179,10 @@ Cada tipo especializado poderá possuir sua própria extensão: `person_resource
 
 Todos os Engines consultam Resources. Exemplos:
 
-- Motor Comercial — qual cliente? Qual vendedor? Qual produto?
-- Motor Oficina — qual veículo? Qual equipamento?
-- Motor Financeiro — qual conta bancária?
-- Motor Fiscal — qual empresa emissora?
+- Commercial Domain Engine — qual cliente? Qual vendedor? Qual produto?
+- Workshop Domain Engine — qual veículo? Qual equipamento?
+- Financial Domain Engine — qual conta bancária?
+- Tax/Fiscal Domain Engine — qual empresa emissora?
 
 Todos utilizam a mesma linguagem.
 
@@ -230,6 +230,37 @@ Observe: o Documento nunca altera Resources diretamente. Ele apenas inicia o pro
 
 ---
 
+# 24. Papel como Fonte da Verdade
+
+Este modelo é **fonte da verdade** para:
+
+- Identidade e estado de todos os recursos (pessoas, organizações, produtos, serviços, equipamentos, contas)
+- Relacionamentos básicos entre recursos
+- Histórico de alterações de estado
+
+**Não é fonte da verdade para:**
+
+- Documentos de negócio (ver ADR-008)
+- Transações (ver ADR-010)
+- Eventos (ver ADR-003)
+- Atributos detalhados (ver ADR-015)
+- Relacionamentos complexos (ver ADR-014)
+
+Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-020).
+
+---
+
+# 25. Specs Relacionados
+
+| Spec | Descrição |
+|------|-----------|
+| `Specs/models/resources.md` | Guia operacional do Resource Model |
+| `Specs/models/parties.md` | Guia operacional do Party Model |
+| `Specs/models/assets.md` | Guia operacional do Asset Model |
+| `Specs/models/places.md` | Guia operacional do Place Model |
+
+---
+
 # Conclusão
 
 O Modelo Universal de Resources estabelece uma linguagem única para todas as entidades permanentes do ERP.
@@ -238,4 +269,4 @@ Ao substituir dezenas de modelos isolados por um conceito comum, o sistema ganha
 
 Resources representam os ativos do negócio. Documentos representam a intenção do negócio. Transações representam os efeitos produzidos sobre esses ativos.
 
-Essa separação reduz o acoplamento entre módulos, simplifica integrações e estabelece uma base sólida para todos os motores especializados do Lub System.
+Essa separação reduz o acoplamento entre módulos, simplifica integrações e estabelece uma base sólida para todos os Domain Engines e Platform Services do Lub System.

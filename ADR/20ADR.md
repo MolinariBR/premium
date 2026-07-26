@@ -4,7 +4,18 @@
 > **Versão:** 1.0
 > **Status:** Aceito
 > **Tipo:** Arquitetura Fundamental
-> **Relacionamentos:** Architecture Blueprint · ADR-008 (Modelo Universal de Documentos) · ADR-009 (Modelo Universal de Recursos) · ADR-010 (Modelo Universal de Transações) · ADR-014 (Modelo Universal de Relacionamentos) · ADR-015 (Modelo Universal de Attributes) · ADR-016 (Modelo Universal de Lifecycle) · ADR-017 (Modelo Universal de Identity) · ADR-019B (Business Process Orchestrator) · ADR-019C (Platform Services Architecture)
+> **Relacionamentos:**
+> - ADR-003 — Workflow Engine e Event Bus — Depende de
+> - ADR-008 — Modelo Universal de Documentos — Complementa
+> - ADR-009 — Modelo Universal de Recursos — Complementa
+> - ADR-010 — Modelo Universal de Transações — Complementa
+> - ADR-014 — Modelo Universal de Relacionamentos — Complementa
+> - ADR-015 — Modelo Universal de Attributes — Complementa
+> - ADR-016 — Modelo Universal de Lifecycle — Complementa
+> - ADR-017 — Modelo Universal de Identity — Complementa
+> - ADR-019B — Business Process Orchestrator — Depende de
+> - ADR-019C — Platform Services Architecture — Depende de
+> - ADR-00 — Architecture Blueprint — Complementa
 
 ---
 
@@ -59,6 +70,7 @@ Essa separação permite que o ERP seja confiável sem sacrificar usabilidade.
 | Informação | Fonte da Verdade |
 |---|---|
 | Identidade | Identity |
+| Estrutura organizacional | Organizational Engine (Node) |
 | Pessoa/organização | Party |
 | Produto/serviço/equipamento | Asset |
 | Localização | Place |
