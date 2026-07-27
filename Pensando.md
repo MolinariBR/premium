@@ -27,3 +27,67 @@ Telemetria, Logs, Observabilidade rodando em docker
 
 Tecnologia para o LLM e conexão, provedor e modelo.
 Tecnolgoia para Campo de Busca
+
+
+Fluxo e uso do Campo de busca.
+
+Atualmente o campo de busca que está definido no Frontend-erp atua em dois campos. 
+Porém o campo de busca interno será recomido, existindo apenas o campo ba top bar.
+
+O comportamento é que o campo de busca sirva para atender as necessidades da tela que o usuario está usando no momento
+
+Se ele está na pagina Transações, deve servir apenas para Transações, se está em Cadastro deve servir apenas para buscas relacionadas
+
+ou seja a busca é dinanica por tela e relação
+
+o que voce acha? Qual o padrão da industria?
+
+
+## AI LLM MCP SERVER
+
+Existem dois tipos de MCP Server. Um para cada tipo de uso
+
+1. MCP Server para uso de rotina dos ERP + CRM.
+2. MCP Server para uso de rotina de Desenvolvimento.
+
+### 1. MCP Server para uso de rotina dos ERP + CRM.
+
+Esse MCP Server será usado em conjunto com o LLM para analises, duvidas, ajuda já definidas na documentação da pasta ADR.
+
+### 2. MCP Server para uso de rotina de Desenvolvimento.
+
+Esse MCP Server será usado para o desenvolvimento, ele sabe tudo sobre o projeto, carregando as informações necessárias de duas pastas:
+
+1. Pasta ADR
+2. Pasta Docs
+
+Dessa forma o LLM sabe e compreende por completo, contexto, objetivos, recursos, tecnologias, estruturas do sistema, durante:
+
+1. Implementação
+2. Refatoração
+3. Manutenção
+
+Do sistema
+
+Além disso ele tem recursos interessantes como:
+
+Politicas de Clean Code
+Politicas de Segurança
+Politicas de Validação
+
+
+
+
+Não estou vendo o uso de CLI que irei fazer na stack
+
+CLI Firebase
+CLI Hostinger
+CLI Resend
+CLI Github
+
+Analise outros possiveis CLI que podem facilitar o desenvolvimento.
+
+
+
+1. Desenhar o Mecanismo de Busca
+2. Desenhar o MCP SERVER DE DESE

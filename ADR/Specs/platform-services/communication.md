@@ -17,17 +17,17 @@ Ele atende: WhatsApp, E-mail, SMS (se necessario), Chat, Chatwoot, entrega exter
 
 Communication Service decide mensagem, canal e estado da comunicacao. Integration Service executa comunicacao tecnica com provedores externos.
 
-| Responsabilidade | Dono |
-|---|---|
-| Conteudo da mensagem, template, destinatario, canal e preferencia | Communication Service |
-| Chamada externa, credencial, webhook, retry tecnico e erro de provedor | Integration Service |
-| Processo de negocio que dispara comunicacao | Dominio / BPO |
-| Permissao para enviar, ver ou exportar comunicacao | Permission & Security |
-| Auditoria de acoes sensiveis | Audit Service |
-| Arquivos anexados, recibos, PDFs e comprovantes | File Service |
-| Geracao de PDF/recibo/orcamento/DANFE | Reporting & Print |
-| Busca em mensagens e conversas | Search Service |
-| IA para sugerir texto ou resumir conversa | AI Service |
+| Responsabilidade                                                       | Dono                  |
+|------------------------------------------------------------------------|-----------------------|
+| Conteudo da mensagem, template, destinatario, canal e preferencia      | Communication Service |
+| Chamada externa, credencial, webhook, retry tecnico e erro de provedor | Integration Service   |
+| Processo de negocio que dispara comunicacao                            | Dominio / BPO         |
+| Permissao para enviar, ver ou exportar comunicacao                     | Permission & Security |
+| Auditoria de acoes sensiveis                                           | Audit Service         |
+| Arquivos anexados, recibos, PDFs e comprovantes                        | File Service          |
+| Geracao de PDF/recibo/orcamento/DANFE                                  | Reporting & Print     |
+| Busca em mensagens e conversas                                         | Search Service        |
+| IA para sugerir texto ou resumir conversa                              | AI Service            |
 
 ## 3. Problema
 
