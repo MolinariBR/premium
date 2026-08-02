@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detalhes da Carga TRC-204 | Horizon</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hanken Grotesk"', 'sans-serif'],
+          },
+          colors: {
+            primary: '#1a8245',
+            surface: {
+              DEFAULT: '#f8f9fa',
+              container: '#ebecec',
+              'container-lowest': '#ffffff',
+            },
+            on: {
+              surface: '#181919',
+              'surface-variant': '#3f4441',
+            },
+            outline: {
+              DEFAULT: '#6f7470',
+              variant: '#bec4c0',
+            }
+          },
+          borderRadius: {
+            'xl': '0.5rem',
+            '2xl': '0.75rem',
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-styles">
+    body {
+      background-color: #f3f4f5;
+    }
+    
+    /* Truck Grid Styles */
+    .truck-grid-container {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .truck-grid {
+      position: absolute;
+      top: 15%;
+      left: 35%;
+      width: 63%;
+      height: 48%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 4px;
+    }
+    
+    .grid-cell {
+      background-color: white;
+      border: 1px solid #bec4c0;
+      border-radius: 4px;
+      padding: 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+
+    .grid-cell.loaded {
+      background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(235, 236, 236, 0.5) 10px, rgba(235, 236, 236, 0.5) 20px);
+    }
+    
+    .grid-cell.active {
+      border: 2px solid #1a8245;
+    }
+
+    .grid-cell.empty {
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .grid-cell.empty:hover {
+      background-color: #f8f9fa;
+      cursor: pointer;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+    
+    .status-green { background-color: #1a8245; }
+    .status-blue { background-color: #0066cc; }
+
+    /* Custom Scrollbar for Sidebar */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #bec4c0;
+      border-radius: 4px;
+    }
+    
+    /* Circular Progress */
+    .circular-progress {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: conic-gradient(#1a8245 48%, #ebecec 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .circular-progress::before {
+      content: "";
+      position: absolute;
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background-color: white;
+    }
+    .progress-value {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="text-on-surface font-sans h-screen flex overflow-hidden">
+<!-- BEGIN: Left Navigation -->
+<nav class="w-16 bg-surface-container-lowest border-r border-outline-variant flex flex-col items-center py-4 justify-between shrink-0" data-purpose="side-navigation">
+<div class="flex flex-col gap-6 items-center">
+<div class="w-8 h-8 bg-primary text-white rounded flex items-center justify-center font-bold text-lg mb-4">
+        H
+      </div>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-solid fa-magnifying-glass"></i></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-solid fa-box"></i></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-solid fa-truck"></i></button>
+<button class="text-primary bg-surface-container rounded-lg p-2"><i class="fa-solid fa-warehouse"></i></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-solid fa-route"></i></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-solid fa-chart-line"></i></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-regular fa-id-badge"></i></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-solid fa-users"></i></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-solid fa-headset"></i></button>
+</div>
+<div class="flex flex-col gap-6 items-center">
+<button class="w-8 h-8 bg-teal-500 text-white rounded-full flex items-center justify-center shadow">
+<i class="fa-solid fa-gem text-xs"></i>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-solid fa-gear"></i></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors"><i class="fa-regular fa-moon"></i></button>
+</div>
+</nav>
+<!-- END: Left Navigation -->
+<!-- BEGIN: Main Content Area -->
+<div class="flex-1 flex flex-col h-full overflow-hidden">
+<!-- BEGIN: Top Header -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant flex items-center justify-between px-6 shrink-0" data-purpose="top-header">
+<div class="flex items-center text-sm">
+<span class="text-on-surface-variant">Operações de Armazém</span>
+<span class="mx-2 text-outline-variant">/</span>
+<span class="text-primary font-medium bg-green-50 px-2 py-1 rounded">Detalhes da carga</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+<i class="fa-regular fa-message"></i>
+</button>
+<button class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container relative">
+<i class="fa-regular fa-bell"></i>
+<span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+</button>
+<button class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container">
+<i class="fa-regular fa-user"></i>
+</button>
+</div>
+</header>
+<!-- END: Top Header -->
+<!-- BEGIN: Dashboard Content -->
+<main class="flex-1 flex overflow-hidden bg-surface p-6 gap-6" data-purpose="dashboard-main">
+<!-- BEGIN: Left Sidebar (Details & Log) -->
+<aside class="w-80 flex flex-col gap-6 overflow-y-auto custom-scrollbar pr-2 shrink-0" data-purpose="left-sidebar">
+<!-- Header & Action -->
+<div class="flex justify-between items-center">
+<div>
+<h1 class="text-xl font-bold flex items-center gap-2">
+              TRC-204
+              <span class="text-xs font-medium px-2 py-1 bg-surface-container rounded-full text-on-surface-variant flex items-center gap-1 border border-outline-variant">
+<span class="w-1.5 h-1.5 bg-orange-400 rounded-full"></span> Carregando
+              </span>
+</h1>
+</div>
+</div>
+<!-- Truck Information Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant shadow-sm flex flex-col gap-5">
+<h2 class="font-bold">Caminhão</h2>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<img alt="Marcus Lee" class="w-10 h-10 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6cmBCERsJdaUBgDOwIxDCMUMd2bdfyKzYVkQjTCwzSOx1F7r1jS3CK909v7N_sdACEqLCeYcaQTDfiv6eHhzGbvNdNxGd-ElmclIzn_hkwYv0sJSBwfAuDigoRmiRSUokBWg0rjWdtjGZ_ihucyo1zt_pOSne0bC3EJdI1f-5jC0cdaSJgbirfK4KgIaCXf_nEvgYcRtAA4DgmNP9TjJaC2UFZRybsZMbT5Nx31pbxPjLCiuzs84sug"/>
+<div>
+<div class="text-xs text-on-surface-variant">Motorista</div>
+<div class="font-medium text-sm">Marcus Lee</div>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container"><i class="fa-solid fa-phone text-xs"></i></button>
+<button class="w-8 h-8 rounded-full border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container"><i class="fa-regular fa-comment text-xs"></i></button>
+</div>
+</div>
+<div class="border-t border-dashed border-outline-variant"></div>
+<div class="grid grid-cols-3 gap-2">
+<div>
+<div class="text-xs text-on-surface-variant">ID do caminhão</div>
+<div class="font-medium text-sm">TRC-204</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Doca</div>
+<div class="font-medium text-sm">Doca #3</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Iniciado</div>
+<div class="font-medium text-sm">08:34 AM</div>
+</div>
+</div>
+<div class="flex items-center justify-between text-sm mt-2">
+<div class="text-center">
+<div class="font-bold">NY</div>
+<div class="text-xs text-on-surface-variant">New York</div>
+</div>
+<div class="flex-1 flex items-center px-4 relative">
+<div class="h-0.5 w-full bg-outline-variant border-t-2 border-dashed border-outline-variant"></div>
+<div class="absolute left-1/2 -translate-x-1/2 w-5 h-5 bg-on-surface text-white rounded-full flex items-center justify-center shadow">
+<i class="fa-solid fa-play text-[8px] translate-x-[1px]"></i>
+</div>
+</div>
+<div class="text-center">
+<div class="font-bold">NJ</div>
+<div class="text-xs text-on-surface-variant">New Jersey</div>
+</div>
+</div>
+<div class="flex gap-3 mt-2">
+<button class="flex-1 py-2 border border-outline-variant rounded-xl text-sm font-medium hover:bg-surface-container transition-colors">Trocar motorista</button>
+<button class="flex-1 py-2 border border-outline-variant rounded-xl text-sm font-medium hover:bg-surface-container transition-colors">Editar rota</button>
+</div>
+</div>
+<!-- Capacity & Load Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant shadow-sm">
+<h2 class="font-bold mb-4">Capacidade</h2>
+<div class="flex items-center gap-6">
+<div class="circular-progress">
+<div class="progress-value">
+<span class="text-2xl font-bold">48%</span>
+<span class="text-xs text-on-surface-variant">Peso</span>
+</div>
+</div>
+<div class="flex flex-col gap-4">
+<div>
+<div class="text-xs text-on-surface-variant">Carga atual</div>
+<div class="font-bold text-xl">6.5 <span class="text-sm font-normal text-on-surface-variant">tons</span></div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Capacidade máx.</div>
+<div class="font-bold text-xl">13.5 <span class="text-sm font-normal text-on-surface-variant">tons</span></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Loading Activity Log Card -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant shadow-sm flex-1">
+<h2 class="font-bold mb-4">Atividade</h2>
+<div class="relative pl-6 border-l border-outline-variant pb-4 space-y-6">
+<div class="relative">
+<div class="absolute -left-[31px] bg-white border border-outline-variant rounded-full w-6 h-6 flex items-center justify-center text-on-surface-variant">
+<i class="fa-regular fa-clock text-[10px]"></i>
+</div>
+<div class="text-xs text-on-surface-variant mb-1">09:30 PM</div>
+<div class="text-sm text-on-surface">Envio SHP-9281 atribuído (12 caixas, 240 kg) ao slot A1</div>
+</div>
+<div class="relative">
+<div class="absolute -left-[31px] bg-white border border-outline-variant rounded-full w-6 h-6 flex items-center justify-center text-on-surface-variant">
+<i class="fa-regular fa-clock text-[10px]"></i>
+</div>
+<div class="text-xs text-on-surface-variant mb-1">09:30 PM</div>
+<div class="text-sm text-on-surface">Motorista Marcus Lee deu entrada</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- END: Left Sidebar -->
+<!-- BEGIN: Main Center/Right Content -->
+<div class="flex-1 flex flex-col gap-4 overflow-hidden relative">
+<!-- Top Actions in Main Area -->
+<div class="absolute top-0 right-0 z-10 flex gap-3">
+<button class="bg-white border border-outline-variant px-4 py-2 rounded-xl text-sm font-medium hover:bg-surface-container flex items-center gap-2">
+<i class="fa-regular fa-eye"></i> Ver manifesto
+          </button>
+<button class="bg-primary text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-green-700 flex items-center gap-2 shadow-sm">
+<i class="fa-solid fa-flag-checkered"></i> Despachar caminhão
+          </button>
+</div>
+<!-- BEGIN: Truck Visualization -->
+<div class="flex-1 bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-sm relative overflow-hidden flex flex-col">
+<div class="truck-grid-container flex-1">
+<!-- Note: A static placeholder truck image would be ideal here if provided, simulating with generic layout -->
+<div class="absolute inset-0 flex items-center justify-center">
+<img alt="Truck Silhouette Placeholder" class="w-full h-full object-contain opacity-20 pointer-events-none" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAeMVRiC4cGHpjkiQRZUK5FmLhJDteW7lL0WqiIqA7oV3kSo4jaRW8BjEPjifUPqIVQsKjcpc-HzOlsiLhiuFCSQC8FhiFt9egHO_8v_1Yy3RxAxypMws_YoHT_ROH_qMGFG_jhYOu3YuwlD279A9G__bGl5WMY5dxanmL9e07Iyk1fhG1DTCwFRg75foq77qz39GNXUGUrqcxKyoZQ6Z_IckBA73Lw9z4XSVVnSVrnGWi1iPgB2RM-9Q"/>
+</div>
+<div class="truck-grid">
+<!-- Row 1 -->
+<div class="grid-cell loaded border-primary">
+<div class="status-dot status-green"></div>
+<div class="text-on-surface-variant font-medium">A1</div>
+<div>
+<div class="font-bold">500 kg</div>
+<div class="text-on-surface-variant">SHP - 5839</div>
+</div>
+</div>
+<div class="grid-cell loaded">
+<div class="text-on-surface-variant font-medium">A2</div>
+<div>
+<div class="font-bold">500 kg</div>
+<div class="text-on-surface-variant">SHP - 2212</div>
+</div>
+</div>
+<div class="grid-cell loaded">
+<div class="text-on-surface-variant font-medium">A3</div>
+<div>
+<div class="font-bold">500 kg</div>
+<div class="text-on-surface-variant">SHP - 0080</div>
+</div>
+</div>
+<div class="grid-cell empty">
+<span class="absolute top-2 left-2 text-on-surface-variant font-medium">A4</span>
+<div class="w-6 h-6 rounded-full border border-outline-variant flex items-center justify-center text-outline-variant"><i class="fa-solid fa-plus text-[10px]"></i></div>
+</div>
+<!-- Row 2 -->
+<div class="grid-cell loaded">
+<div class="text-on-surface-variant font-medium">B1</div>
+<div>
+<div class="font-bold">500 kg</div>
+<div class="text-on-surface-variant">SHP - 1233</div>
+</div>
+</div>
+<div class="grid-cell loaded border-primary">
+<div class="status-dot status-green"></div>
+<div class="text-on-surface-variant font-medium">B2</div>
+<div>
+<div class="font-bold">1.000 kg</div>
+<div class="text-on-surface-variant">SHP - 4434</div>
+</div>
+</div>
+<div class="grid-cell empty active bg-surface">
+<span class="absolute top-2 left-2 text-on-surface-variant font-medium">B3</span>
+<div class="w-8 h-8 rounded-full bg-on-surface text-white flex items-center justify-center"><i class="fa-solid fa-plus"></i></div>
+</div>
+<div class="grid-cell empty">
+<span class="absolute top-2 left-2 text-on-surface-variant font-medium">B4</span>
+<div class="w-6 h-6 rounded-full border border-outline-variant flex items-center justify-center text-outline-variant"><i class="fa-solid fa-plus text-[10px]"></i></div>
+</div>
+<!-- Row 3 -->
+<div class="grid-cell loaded">
+<div class="text-on-surface-variant font-medium">C1</div>
+<div>
+<div class="font-bold">500 kg</div>
+<div class="text-on-surface-variant">SHP - 3030</div>
+</div>
+</div>
+<div class="grid-cell loaded">
+<div class="text-on-surface-variant font-medium">C2</div>
+<div>
+<div class="font-bold">1.000 kg</div>
+<div class="text-on-surface-variant">SHP - 8893</div>
+</div>
+</div>
+<div class="grid-cell loaded border-blue-500">
+<div class="status-dot status-blue"></div>
+<div class="text-on-surface-variant font-medium">C3</div>
+<div>
+<div class="font-bold">1.000 kg</div>
+<div class="text-on-surface-variant">SHP - 0040</div>
+</div>
+</div>
+<div class="grid-cell loaded">
+<div class="text-on-surface-variant font-medium">C4</div>
+<div>
+<div class="font-bold">1.000 kg</div>
+<div class="text-on-surface-variant">SHP - 3320</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- END: Truck Visualization -->
+<!-- BEGIN: Bottom Assignment Panel -->
+<div class="bg-surface-container-lowest rounded-2xl p-5 border border-outline-variant shadow-sm shrink-0 h-64 flex flex-col">
+<div class="flex justify-between items-center mb-4">
+<h2 class="font-bold text-lg">Atribuir envio ao slot A5</h2>
+<div class="flex gap-2">
+<div class="relative">
+<i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant text-sm"></i>
+<input class="pl-9 pr-4 py-1.5 border border-outline-variant rounded-lg text-sm w-64 focus:ring-primary focus:border-primary" placeholder="Buscar ID do envio" type="text"/>
+</div>
+<button class="px-3 py-1.5 border border-outline-variant rounded-lg text-sm flex items-center gap-2 hover:bg-surface-container">
+<i class="fa-solid fa-arrow-down-a-z text-outline-variant"></i> Ordenar por <i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+<button class="px-3 py-1.5 border border-outline-variant rounded-lg text-sm flex items-center gap-2 hover:bg-surface-container">
+<i class="fa-solid fa-grip text-outline-variant"></i> Exibição <i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+</div>
+</div>
+<div class="flex gap-4 overflow-x-auto custom-scrollbar pb-2 flex-1">
+<!-- Card 1 -->
+<div class="min-w-[300px] border border-outline-variant rounded-xl p-4 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-center mb-2">
+<div class="font-bold flex items-center gap-2"><i class="fa-solid fa-box text-outline-variant"></i> SHP-9821</div>
+<span class="text-xs px-2 py-0.5 rounded-full border border-outline-variant text-on-surface-variant bg-surface">Padrão</span>
+</div>
+<div class="border-t border-dashed border-outline-variant my-3"></div>
+<div class="grid grid-cols-3 gap-y-3 gap-x-2 text-sm">
+<div>
+<div class="text-xs text-on-surface-variant">Rota</div>
+<div class="font-medium">NY → NJ</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Tipo</div>
+<div class="font-medium">Pallet</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Quantidade</div>
+<div class="font-medium">10 paletes</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Peso total</div>
+<div class="font-medium">500 Kg</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Dimensão</div>
+<div class="font-medium text-[11px]">0.8x0.6x1 m</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Método</div>
+<div class="font-medium">Coleta</div>
+</div>
+</div>
+</div>
+<button class="w-full mt-4 py-2 border border-outline-variant rounded-lg text-sm font-medium hover:bg-surface-container flex items-center justify-center gap-2">
+<i class="fa-solid fa-plus text-[10px]"></i> Atribuir ao caminhão
+              </button>
+</div>
+<!-- Card 2 -->
+<div class="min-w-[300px] border border-outline-variant rounded-xl p-4 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-center mb-2">
+<div class="font-bold flex items-center gap-2"><i class="fa-solid fa-box text-outline-variant"></i> SHP-9821</div>
+<span class="text-xs px-2 py-0.5 rounded-full text-green-700 bg-green-100">Expresso</span>
+</div>
+<div class="border-t border-dashed border-outline-variant my-3"></div>
+<div class="grid grid-cols-3 gap-y-3 gap-x-2 text-sm">
+<div>
+<div class="text-xs text-on-surface-variant">Rota</div>
+<div class="font-medium">NY → NJ</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Tipo</div>
+<div class="font-medium">Box</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Quantidade</div>
+<div class="font-medium">15 boxes</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Peso total</div>
+<div class="font-medium">1,000 Kg</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Dimensão</div>
+<div class="font-medium text-[11px]">0.4x0.2x1 m</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Método</div>
+<div class="font-medium">Coleta</div>
+</div>
+</div>
+</div>
+<button class="w-full mt-4 py-2 border border-outline-variant rounded-lg text-sm font-medium hover:bg-surface-container flex items-center justify-center gap-2">
+<i class="fa-solid fa-plus text-[10px]"></i> Atribuir ao caminhão
+              </button>
+</div>
+<!-- Card 3 -->
+<div class="min-w-[300px] border border-outline-variant rounded-xl p-4 flex flex-col justify-between">
+<div>
+<div class="flex justify-between items-center mb-2">
+<div class="font-bold flex items-center gap-2"><i class="fa-solid fa-box text-outline-variant"></i> SHP-9821</div>
+<span class="text-xs px-2 py-0.5 rounded-full text-blue-700 bg-blue-100">Mesmo dia</span>
+</div>
+<div class="border-t border-dashed border-outline-variant my-3"></div>
+<div class="grid grid-cols-3 gap-y-3 gap-x-2 text-sm">
+<div>
+<div class="text-xs text-on-surface-variant">Rota</div>
+<div class="font-medium">NY → NJ</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Tipo</div>
+<div class="font-medium">Box</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Quantidade</div>
+<div class="font-medium">12 boxes</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Peso total</div>
+<div class="font-medium">800 Kg</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Dimensão</div>
+<div class="font-medium text-[11px]">1.5x1.2x0.4m</div>
+</div>
+<div>
+<div class="text-xs text-on-surface-variant">Método</div>
+<div class="font-medium">Coleta</div>
+</div>
+</div>
+</div>
+<button class="w-full mt-4 py-2 border border-outline-variant rounded-lg text-sm font-medium hover:bg-surface-container flex items-center justify-center gap-2">
+<i class="fa-solid fa-plus text-[10px]"></i> Atribuir ao caminhão
+              </button>
+</div>
+</div>
+<div class="mt-4 flex justify-center">
+<div class="w-48 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="w-1/3 h-full bg-outline-variant rounded-full"></div>
+</div>
+</div>
+</div>
+<!-- END: Bottom Assignment Panel -->
+</div>
+<!-- END: Main Center/Right Content -->
+</main>
+<!-- END: Dashboard Content -->
+</div>
+<!-- END: Main Content Area -->
+</body></html>

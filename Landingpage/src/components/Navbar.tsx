@@ -61,7 +61,6 @@ function Navbar() {
       <div className="mx-auto grid h-[76px] max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-5 px-5 lg:px-8">
         <a
           href="#topo"
-          aria-label="Premium Lub"
           onClick={closeMenu}
           className="rounded-icon outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-[#f5c518] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
         >

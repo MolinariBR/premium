@@ -4,8 +4,7 @@ import { Check, Eye, Target } from "lucide-react";
 import { valores } from "@/data/content";
 import { defaultTransition, fadeLeft, fadeUp, staggerContainer } from "@/lib/animations";
 
-const ABOUT_IMG =
-  "https://static.lumi.new/64/647b65c9206c75af336ebc0ae33ae483.png";
+const ABOUT_IMG = "/assets/About/about.webp";
 
 const aboutViewport = { once: true, amount: 0.28 };
 
@@ -37,6 +36,10 @@ function About() {
               <img
                 src={ABOUT_IMG}
                 alt="Equipe Premium Lub realizando serviço automotivo"
+                width={2560}
+                height={1440}
+                loading="lazy"
+                decoding="async"
                 className="aspect-[4/3] w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/88 via-[#0a0a0a]/18 to-transparent" />
@@ -57,8 +60,10 @@ function About() {
                   </div>
                   <div className="grid h-11 w-11 place-items-center rounded-icon bg-white/[0.08]">
                     <img
-                      src="/assets/Icone/icone.png"
+                      src="/assets/Icone/icone.webp"
                       alt="Premium Lub"
+                      width={1024}
+                      height={1024}
                       className="h-9 w-9 object-contain brightness-0 invert"
                     />
                   </div>

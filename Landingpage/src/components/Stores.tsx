@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { MapPin, MessageCircleMore, Phone, Store } from "lucide-react";
 import { lojas } from "@/data/content";
@@ -9,11 +9,31 @@ const storesViewport = { once: true, amount: 0.25 };
 
 function Stores() {
   const [active, setActive] = useState(0);
+  const [mapInView, setMapInView] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const selected = lojas[active] ?? lojas[0];
   const shouldReduceMotion = useReducedMotion();
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMapInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px", threshold: 0 },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section id="lojas" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#0a0a0a] py-20 lg:py-28">
+    <section ref={sectionRef} id="lojas" className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[#0a0a0a] py-20 lg:py-28">
       <div className="mx-auto w-full max-w-7xl px-5 lg:px-8">
         <motion.div
           variants={staggerContainer}
@@ -95,7 +115,7 @@ function Stores() {
             viewport={storesViewport}
             className="relative min-h-[22rem] overflow-hidden rounded-panel bg-[#111113] shadow-[inset_0_1px_0_rgba(255,255,255,0.045),0_28px_80px_rgba(0,0,0,0.22)] lg:min-h-[42rem]"
           >
-            <StoreMap activeIndex={active} onSelect={setActive} />
+            {mapInView ? <StoreMap activeIndex={active} onSelect={setActive} /> : <MapPlaceholder />}
 
             <AnimatePresence mode="wait">
               <motion.div
@@ -141,6 +161,19 @@ function Stores() {
         </div>
       </div>
     </section>
+  );
+}
+
+function MapPlaceholder() {
+  return (
+    <div
+      aria-hidden="true"
+      className="grid h-full min-h-[22rem] w-full place-items-center bg-[#111113] lg:min-h-[42rem]"
+    >
+      <span className="grid h-12 w-12 place-items-center rounded-full bg-white/[0.05] text-white/40">
+        <MapPin className="h-5 w-5" />
+      </span>
+    </div>
   );
 }
 

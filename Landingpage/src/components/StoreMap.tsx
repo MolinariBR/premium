@@ -50,6 +50,7 @@ function StoreMap({ activeIndex, onSelect }: StoreMapProps) {
         }).addTo(map!);
 
         marker.on("click", () => onSelect(index));
+        marker.getElement()?.setAttribute("aria-label", `Unidade ${lojas[index].nome} - ${lojas[index].cidade}`);
         markersRef.current[index] = marker;
       });
 

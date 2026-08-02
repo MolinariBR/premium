@@ -571,7 +571,7 @@ function Privacy() {
         ))}
       </nav>
 
-      <div
+      <main
         ref={containerRef}
         className="snap-scroll h-[100svh] snap-y snap-mandatory overflow-y-auto scroll-smooth"
       >
@@ -602,9 +602,9 @@ function Privacy() {
             </div>
           </motion.section>
         ))}
-      </div>
+      </main>
 
-      <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between px-5 py-5 text-xs text-white/40 lg:px-10">
+      <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center justify-between px-5 py-5 text-xs text-white/55 lg:px-10">
         <span>Última atualização: 12 de julho de 2026</span>
         <span className="flex items-center gap-1.5">
           <Lock className="h-3.5 w-3.5" />

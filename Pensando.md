@@ -91,3 +91,49 @@ Analise outros possiveis CLI que podem facilitar o desenvolvimento.
 
 1. Desenhar o Mecanismo de Busca
 2. Desenhar o MCP SERVER DE DESE
+
+# MCP Server Desenvolvimento
+
+## Comandos
+
+Implementar
+Builder
+Confrontar
+Referencia
+Refatorar
+Testar
+Pesquisar
+Validar
+Comparar
+Revisar
+Aderencia
+Divergencia
+
+## Comandos para Frontend
+
+Distanciamento
+Redimencionamento
+Responsividade
+Espaçamento
+Padronização de Fontes
+Padronização de Icones
+Padronização de Botoes
+Padronização de Cards
+Padronização de Tabelas
+Padronização de Sidbar
+Padronização de Top Bar
+Padronização de Footer
+Padronização de Header
+Padronização de Main
+Padronização de Sheet
+Padronização de Drawer
+
+##
+
+O MCP SERVER deve ter conhecimento completo da documentação e codigo do projeto.
+
+
+Modo Plan
+Modo Act
+
+user_38f584jgEm8UpiivJ715sekBzp3cTjhNhi931BTqjXHrJqey8RNzBET3uP8AMNshPQXdTT5bcokdjoZ3ePWeYDxL

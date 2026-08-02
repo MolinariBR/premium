@@ -123,12 +123,12 @@ Baseado em prática de due diligence financeira/contábil/fiscal e em frameworks
 ## 9. Frota de Caminhões
 
 | ☐ | Dado a coletar | Fonte | Formato esperado |
-|---|---|---|---|
-| [ ] | Valor mensal liberado em adiantamentos (pedágio, alimentação, diária) | Financeiro / controle de caixa | Valor em R$/mês |
-| [ ] | Processo atual de conciliação desses adiantamentos | Entrevista com financeiro | Descrição do processo |
-| [ ] | Tempo médio entre entrega da carga e emissão da fatura ao cliente | Setor de faturamento | Dias |
-| [ ] | Motivo do atraso na emissão (ex: espera de canhoto físico) | Entrevista com faturamento | Descrição |
-| [ ] | Nº de fretes realizados por mês | Sistema de gestão de frota ou planilha | Quantidade/mês |
+|-----|-----------------------------------------------------------------------|----------------------------------------|-----------------------|
+| [ ] | Valor mensal liberado em adiantamentos (pedágio, alimentação, diária) | Financeiro / controle de caixa         | Valor em R$/mês       |
+| [ ] | Processo atual de conciliação desses adiantamentos                    | Entrevista com financeiro              | Descrição do processo |
+| [ ] | Tempo médio entre entrega da carga e emissão da fatura ao cliente     | Setor de faturamento                   | Dias                  |
+| [ ] | Motivo do atraso na emissão (ex: espera de canhoto físico)            | Entrevista com faturamento             | Descrição             |
+| [ ] | Nº de fretes realizados por mês                                       | Sistema de gestão de frota ou planilha | Quantidade/mês        |
 | [ ] | Consumo médio de combustível por veículo (km/litro) | Controle de abastecimento | km/l, por veículo |
 | [ ] | Custo de combustível por km rodado | Controle de abastecimento | R$/km |
 | [ ] | Comparativo de consumo entre motoristas (ranking) | Controle de abastecimento | Ranking com litros/km por motorista |

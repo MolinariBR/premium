@@ -8,11 +8,10 @@ import {
   useTransform,
 } from "framer-motion";
 import { ArrowRight, Gauge, MapPin, Store, TrendingUp } from "lucide-react";
-import { defaultTransition, fadeUp, motionEase, staggerContainer } from "@/lib/animations";
+import { defaultTransition, motionEase } from "@/lib/animations";
 import { heroSignals, stats } from "@/data/content";
 
-const HERO_IMG =
-  "https://static.lumi.new/0a/0a2598e89d695283e77b1befb5770d7f.png";
+const HERO_IMG = "/assets/Hero/hero.webp";
 
 function parseStatValue(value: string) {
   const numericValue = Number.parseInt(value.replace(/\D/g, ""), 10);
@@ -83,6 +82,10 @@ function Hero() {
         <img
           src={HERO_IMG}
           alt="Óleo lubrificante premium sendo aplicado em motor"
+          width={2560}
+          height={1440}
+          fetchpriority="high"
+          decoding="async"
           className="h-full w-full object-cover object-[62%_50%]"
         />
       </motion.div>
@@ -97,36 +100,24 @@ function Hero() {
       <div className="relative mx-auto grid min-h-[100svh] max-w-7xl items-center gap-8 px-5 pb-10 pt-28 md:grid-cols-[minmax(0,1.05fr)_minmax(300px,380px)] lg:grid-cols-[minmax(0,1.08fr)_minmax(340px,420px)] lg:px-8">
         <motion.div
           style={{ y: copyY }}
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
           className="max-w-4xl"
         >
-          <motion.div
-            variants={fadeUp}
-            className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.07] px-4 py-1.5 text-white/70 backdrop-blur"
-          >
+          <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full bg-white/[0.07] px-4 py-1.5 text-white/70 backdrop-blur">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
             <span className="text-xs font-semibold uppercase tracking-wider">
               Rede automotiva com presença regional
             </span>
-          </motion.div>
+          </div>
 
-          <motion.h1
-            variants={fadeUp}
-            className="font-display max-w-4xl text-5xl font-extrabold leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[5.2rem]"
-          >
+          <h1 className="font-display max-w-4xl text-5xl font-extrabold leading-[0.95] tracking-tight text-white sm:text-6xl lg:text-7xl xl:text-[5.2rem]">
             A força que move o <span className="text-[#f5c518]">Maranhão</span> e o Pará
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            variants={fadeUp}
-            className="mt-6 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg"
-          >
+          <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">
             Lubrificantes, pneus, filtros, aditivos, graxas, ferramentas e serviços técnicos em uma operação construída para atender varejo, oficinas, frotas e revendas.
-          </motion.p>
+          </p>
 
-          <motion.div variants={fadeUp} className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <motion.a
               whileHover={{ y: -3 }}
               whileTap={{ scale: 0.98 }}
@@ -146,19 +137,16 @@ function Hero() {
               <Store className="h-5 w-5" />
               Quero ser revenda
             </motion.a>
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={fadeUp}
-            className="mt-9 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-6 border-y border-white/[0.08] py-5 sm:grid-cols-4"
-          >
+          <div className="mt-9 grid max-w-3xl grid-cols-2 gap-x-6 gap-y-6 border-y border-white/[0.08] py-5 sm:grid-cols-4">
             {stats.map((item, index) => (
               <div key={item.label} className="relative">
                 {index > 0 && <span className="absolute -left-3 top-1/2 hidden h-10 -translate-y-1/2 bg-white/[0.08] sm:block sm:w-px" />}
                 <AnimatedKpi value={item.value} label={item.label} />
               </div>
             ))}
-          </motion.div>
+          </div>
         </motion.div>
 
         <motion.aside

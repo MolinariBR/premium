@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Painel | Horizon</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style data-purpose="custom-styles">
+    body {
+      font-family: 'Hanken Grotesk', sans-serif;
+      background-color: #f8f9fa;
+      color: #1a1a1a;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emerald: {
+              500: '#1a8245',
+              600: '#156a38',
+            },
+            surface: {
+              DEFAULT: '#f8f9fa',
+              container: '#ffffff',
+              border: '#e5e7eb',
+            }
+          },
+          borderRadius: {
+            'xl': '0.75rem',
+            '2xl': '1rem',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="flex h-screen overflow-hidden text-sm">
+
+<div id="sidebar-root" data-active="painel"></div>
+
+<!-- BEGIN: Main Content -->
+<main class="flex-1 flex flex-col h-full bg-surface overflow-hidden relative">
+<!-- BEGIN: Top Header -->
+<header class="h-16 border-b border-surface-border bg-surface-container flex items-center justify-between px-6 shrink-0 z-10 sticky top-0">
+<h1 class="text-xl font-bold text-gray-900">Painel</h1>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 bg-white border border-gray-200 px-3 py-1.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm">
+<i class="fa-regular fa-calendar text-gray-400"></i>
+          Jan - Nov 2025
+          <i class="fa-solid fa-chevron-down text-xs text-gray-400 ml-1"></i>
+</button>
+<div class="flex items-center gap-2">
+<button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 relative">
+<i class="fa-regular fa-message"></i>
+<span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+</button>
+<button class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:bg-gray-50 relative">
+<i class="fa-regular fa-bell"></i>
+<span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+</button>
+<button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 overflow-hidden border border-gray-200">
+<i class="fa-regular fa-user"></i>
+</button>
+</div>
+<button class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 shadow-sm transition-colors">
+<i class="fa-solid fa-plus"></i> Envio rápido
+        </button>
+</div>
+</header>
+<!-- END: Top Header -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<!-- BEGIN: Metrics Row -->
+<section class="bg-surface-container rounded-2xl border border-surface-border p-5">
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-base font-bold text-gray-900">Visão geral</h2>
+<div class="flex items-center gap-2 text-sm text-gray-500">
+            Hoje, 14:32
+            <button class="text-gray-400 hover:text-gray-600 ml-2"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+</div>
+</div>
+<div class="grid grid-cols-4 gap-6">
+<!-- Metric 1 -->
+<div class="relative border-r border-gray-100 pr-6">
+<div class="flex items-center gap-2 text-gray-500 mb-3 text-sm">
+<i class="fa-solid fa-box text-gray-400"></i> Envios
+            </div>
+<div class="flex items-end justify-between">
+<div>
+<div class="text-3xl font-bold text-gray-900 mb-1">1,284</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 text-xs font-semibold px-2 py-0.5 rounded-full mb-1">
+<i class="fa-solid fa-arrow-up text-[10px]"></i> +12.5%
+                </span>
+<span class="text-xs text-gray-400">vs. ontem</span>
+</div>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="relative border-r border-gray-100 px-6">
+<div class="flex items-center gap-2 text-gray-500 mb-3 text-sm">
+<i class="fa-solid fa-truck-fast text-gray-400"></i> Caminhões em rota
+            </div>
+<div class="flex items-end justify-between">
+<div>
+<div class="text-3xl font-bold text-gray-900 mb-1">482</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 text-xs font-semibold px-2 py-0.5 rounded-full mb-1">
+<i class="fa-solid fa-arrow-up text-[10px]"></i> +12.5%
+                </span>
+<span class="text-xs text-gray-400">vs. ontem</span>
+</div>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="relative border-r border-gray-100 px-6">
+<div class="flex items-center gap-2 text-gray-500 mb-3 text-sm">
+<i class="fa-regular fa-clock text-gray-400"></i> Entrega média
+            </div>
+<div class="flex items-end justify-between">
+<div>
+<div class="text-3xl font-bold text-gray-900 mb-1">4h 12m</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-600 text-xs font-semibold px-2 py-0.5 rounded-full mb-1">
+                  -18m
+                </span>
+<span class="text-xs text-gray-400">vs. ontem</span>
+</div>
+</div>
+</div>
+<!-- Metric 4 -->
+<div class="pl-6">
+<div class="flex items-center gap-2 text-gray-500 mb-3 text-sm">
+<i class="fa-solid fa-stopwatch text-gray-400"></i> No prazo
+            </div>
+<div class="flex items-end justify-between">
+<div>
+<div class="text-3xl font-bold text-gray-900 mb-1">98.2%</div>
+<div class="text-xs text-gray-500">Meta 99%</div>
+</div>
+<div class="flex flex-col items-end">
+<span class="inline-flex items-center gap-1 bg-red-50 text-red-600 text-xs font-semibold px-2 py-0.5 rounded-full mb-1">
+                   -0.4%
+                </span>
+<span class="text-xs text-gray-400">vs. ontem</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Metrics Row -->
+<!-- BEGIN: Middle Row Charts -->
+<div class="grid grid-cols-2 gap-6 h-[400px]">
+<!-- Line Chart Card -->
+<section class="bg-surface-container rounded-2xl border border-surface-border p-5 flex flex-col relative">
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-base font-bold text-gray-900">Desempenho de entregas</h2>
+<button class="flex items-center gap-2 bg-white border border-gray-200 px-3 py-1.5 rounded-lg text-sm text-gray-700 hover:bg-gray-50 shadow-sm">
+<i class="fa-regular fa-calendar text-gray-400"></i> Semanal <i class="fa-solid fa-chevron-down text-xs ml-1"></i>
+</button>
+</div>
+<!-- Legend -->
+<div class="flex items-center justify-center gap-8 mb-6 border border-gray-100 rounded-lg py-2">
+<div class="flex items-center gap-2 text-sm text-gray-600 font-medium">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Entregue
+            </div>
+<div class="flex items-center gap-2 text-sm text-gray-600 font-medium">
+<span class="w-2 h-2 rounded-full bg-teal-400"></span> Atrasado
+            </div>
+</div>
+<!-- Chart Area Placeholder (SVG simulation) -->
+<div class="flex-1 relative mt-4">
+<!-- Y-axis labels -->
+<div class="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-xs text-gray-400 font-medium">
+<span>600</span><span>500</span><span>400</span><span>300</span><span>200</span><span>100</span><span>0</span>
+</div>
+<!-- Grid lines -->
+<div class="absolute left-8 right-4 top-2 bottom-6 flex flex-col justify-between z-0">
+<div class="border-b border-gray-100 w-full h-0"></div>
+<div class="border-b border-gray-100 w-full h-0"></div>
+<div class="border-b border-gray-100 w-full h-0"></div>
+<div class="border-b border-gray-100 w-full h-0"></div>
+<div class="border-b border-gray-100 w-full h-0"></div>
+<div class="border-b border-gray-100 w-full h-0"></div>
+<div class="border-b border-gray-100 w-full h-0"></div>
+</div>
+<!-- X-axis labels -->
+<div class="absolute left-8 right-4 bottom-0 flex justify-between text-xs text-gray-400 font-medium">
+<span>06:00</span><span>08:00</span><span>10:00</span><span>12:00</span><span>14:00</span><span>16:00</span><span>18:00</span>
+</div>
+<!-- Simulated Lines (SVG) -->
+<svg class="absolute left-8 right-4 top-2 bottom-6 w-[calc(100%-3rem)] h-full z-10" preserveaspectratio="none" viewbox="0 0 100 100">
+<!-- Linha de atrasados (teal) -->
+<polyline fill="none" points="0,95 16,92 33,88 50,85 66,80 83,72 100,72" stroke="#2dd4bf" stroke-width="1.5"></polyline>
+<circle cx="0" cy="95" fill="white" r="2" stroke="#2dd4bf" stroke-width="1.5"></circle>
+<circle cx="16" cy="92" fill="white" r="2" stroke="#2dd4bf" stroke-width="1.5"></circle>
+<circle cx="33" cy="88" fill="white" r="2" stroke="#2dd4bf" stroke-width="1.5"></circle>
+<circle cx="50" cy="85" fill="white" r="2" stroke="#2dd4bf" stroke-width="1.5"></circle>
+<circle cx="66" cy="80" fill="white" r="2" stroke="#2dd4bf" stroke-width="1.5"></circle>
+<circle cx="83" cy="72" fill="white" r="2" stroke="#2dd4bf" stroke-width="1.5"></circle>
+<circle cx="100" cy="72" fill="white" r="2" stroke="#2dd4bf" stroke-width="1.5"></circle>
+<!-- Linha de entregues (esmeralda) -->
+<polyline fill="none" points="0,92 16,85 33,65 50,45 66,25 83,10 100,-10" stroke="#10b981" stroke-width="1.5"></polyline>
+<circle cx="0" cy="92" fill="white" r="2" stroke="#10b981" stroke-width="1.5"></circle>
+<circle cx="16" cy="85" fill="white" r="2" stroke="#10b981" stroke-width="1.5"></circle>
+<circle cx="33" cy="65" fill="white" r="2" stroke="#10b981" stroke-width="1.5"></circle>
+<circle cx="50" cy="45" fill="white" r="2" stroke="#10b981" stroke-width="1.5"></circle>
+<circle cx="66" cy="25" fill="white" r="2" stroke="#10b981" stroke-width="1.5"></circle> <!-- Active point -->
+<circle cx="83" cy="10" fill="white" r="2" stroke="#10b981" stroke-width="1.5"></circle>
+<circle cx="100" cy="-10" fill="white" r="2" stroke="#10b981" stroke-width="1.5"></circle>
+</svg>
+<!-- Crosshair and Tooltip at 14:00 -->
+<div class="absolute top-2 bottom-6 border-l border-dashed border-gray-400 z-0" style="left: calc(3rem + 66%);"></div>
+<div class="absolute border-b border-dashed border-gray-400 w-full z-0" style="top: calc(25% + 0.5rem); left: 0;"></div>
+<div class="absolute left-0 bg-gray-900 text-white text-[10px] font-bold px-1.5 py-0.5 rounded -translate-x-1" style="top: calc(25%);">340</div>
+<!-- Hover Point Highlight -->
+<div class="absolute w-3 h-3 bg-emerald-500 rounded-full border-2 border-white shadow-md z-20 -translate-x-1/2 -translate-y-1/2" style="left: calc(3rem + 66%); top: calc(25% + 0.5rem);"></div>
+<!-- Tooltip Box -->
+<div class="absolute bg-white border border-gray-100 shadow-lg rounded-xl p-3 z-30 w-48 -translate-x-1/2 -translate-y-full mb-3" style="left: calc(3rem + 66%); top: calc(25% + 0.5rem);">
+<div class="text-sm font-bold text-gray-900 mb-2 border-b border-gray-100 pb-2">Hoje • 14:00</div>
+<div class="flex justify-between items-center mb-1 text-sm">
+<div class="flex items-center gap-2 text-gray-600"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Entregue</div>
+<div class="font-bold text-gray-900">340</div>
+</div>
+<div class="flex justify-between items-center text-sm">
+<div class="flex items-center gap-2 text-gray-600"><span class="w-1.5 h-1.5 rounded-full bg-teal-400"></span> Atrasado</div>
+<div class="font-bold text-gray-900">55</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Map Card -->
+<section class="bg-surface-container rounded-2xl border border-surface-border p-5 flex flex-col relative overflow-hidden">
+<div class="flex justify-between items-center mb-4 z-10 relative">
+<h2 class="text-base font-bold text-gray-900">Mapa da frota</h2>
+<div class="relative">
+<i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+<input class="pl-8 pr-3 py-1.5 bg-white border-gray-200 rounded-lg text-sm focus:ring-emerald-500 focus:border-emerald-500 w-48 shadow-sm" placeholder="Buscar frota" type="text"/>
+</div>
+</div>
+<!-- Map Background (Placeholder for actual map) -->
+<div class="absolute inset-0 top-16 bg-[#eaf4f4] rounded-b-2xl overflow-hidden z-0">
+<!-- Simulated rivers/roads -->
+<svg class="w-full h-full opacity-50" preserveaspectratio="none" viewbox="0 0 100 100">
+<path d="M0,50 Q20,40 40,60 T100,20" fill="none" stroke="#a7c9db" stroke-width="3"></path>
+<path d="M0,80 Q30,70 50,85 T100,50" fill="none" stroke="#a7c9db" stroke-width="2"></path>
+<path d="M20,0 L30,100" fill="none" stroke="#ffffff" stroke-width="1.5"></path>
+<path d="M70,0 L60,100" fill="none" stroke="#ffffff" stroke-width="1.5"></path>
+</svg>
+<!-- Map Markers -->
+<!-- TRC-042 (In Transit - Green) -->
+<div class="absolute top-[20%] left-[10%] flex flex-col items-center">
+<div class="bg-white px-2 py-0.5 rounded shadow text-xs font-bold text-gray-800 mb-1">TRC-042</div>
+<div class="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center text-white shadow-md border-2 border-white"><i class="fa-solid fa-play text-[10px] transform rotate-[-45deg]"></i></div>
+</div>
+<!-- DC Hub (Black) -->
+<div class="absolute top-[40%] left-[15%]">
+<div class="bg-gray-900 text-white px-2 py-1 rounded-full shadow text-xs font-medium flex items-center gap-1">
+<i class="fa-solid fa-building"></i> DC Hub
+              </div>
+</div>
+<!-- Parado (laranja) -->
+<div class="absolute top-[30%] left-[30%] flex flex-col items-center">
+<div class="bg-white px-2 py-0.5 rounded shadow text-xs font-bold text-gray-800 mb-1">TRC-042</div>
+<div class="w-6 h-6 bg-orange-400 rounded-full flex items-center justify-center text-white shadow-md border-2 border-white"><i class="fa-solid fa-play text-[10px] transform rotate-[-45deg]"></i></div>
+</div>
+<!-- Coleta (Teal) -->
+<div class="absolute top-[55%] left-[70%] flex flex-col items-center">
+<div class="bg-white px-2 py-0.5 rounded shadow text-xs font-bold text-gray-800 mb-1">TRC-042</div>
+<div class="w-6 h-6 bg-teal-500 rounded-full flex items-center justify-center text-white shadow-md border-2 border-white"><i class="fa-solid fa-eject text-[10px]"></i></div>
+</div>
+<!-- NY Hub (Black) -->
+<div class="absolute top-[50%] left-[45%]">
+<div class="bg-gray-900 text-white px-2 py-1 rounded-full shadow text-xs font-medium flex items-center gap-1">
+<i class="fa-solid fa-building"></i> NY Hub
+              </div>
+</div>
+<!-- Map Legend -->
+<div class="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur rounded-xl p-2 flex justify-between items-center shadow-sm text-xs font-medium text-gray-600">
+<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Em trânsito</div>
+<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span> Coleta</div>
+<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-orange-400"></span> Parado</div>
+<div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-yellow-400"></span> Atrasado</div>
+</div>
+</div>
+</section>
+</div>
+<!-- END: Middle Row Charts -->
+<!-- BEGIN: Bottom Row -->
+<div class="grid grid-cols-3 gap-6">
+<!-- Active Fleet List -->
+<section class="bg-surface-container rounded-2xl border border-surface-border p-5 col-span-1">
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-base font-bold text-gray-900">Frota ativa</h2>
+<button class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+</div>
+<div class="space-y-4">
+<!-- Fleet Item 1 -->
+<div class="border border-gray-100 rounded-xl p-4 shadow-sm bg-white">
+<div class="flex justify-between items-center mb-3">
+<div class="text-sm font-bold text-gray-900">TRC-001 <span class="text-gray-400 font-normal ml-1">• ETA 14:30</span></div>
+<span class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100">Em trânsito</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-gray-50 rounded border border-gray-100 flex items-center justify-center shrink-0">
+<i class="fa-solid fa-truck text-gray-400"></i>
+</div>
+<div class="flex-1">
+<div class="flex justify-between text-xs mb-1">
+<div class="font-bold">NY <span class="text-gray-400 font-normal block text-[10px]">New York</span></div>
+<div class="font-bold text-right">NJ <span class="text-gray-400 font-normal block text-[10px]">New Jersey</span></div>
+</div>
+<div class="relative h-1.5 bg-gray-100 rounded-full w-full">
+<div class="absolute left-0 top-0 h-full bg-gray-800 rounded-full w-[60%]"></div>
+<i class="fa-solid fa-play absolute text-gray-800 text-[10px] -translate-y-1/2 top-1/2 bg-white rounded-full" style="left: 60%"></i>
+</div>
+</div>
+</div>
+</div>
+<!-- Fleet Item 2 -->
+<div class="border border-gray-100 rounded-xl p-4 shadow-sm bg-white opacity-60">
+<div class="flex justify-between items-center mb-3">
+<div class="text-sm font-bold text-gray-900">TRC-042 <span class="text-gray-400 font-normal ml-1">• ETA 18:15</span></div>
+<span class="bg-yellow-50 text-yellow-600 text-[10px] font-bold px-2 py-0.5 rounded-full border border-yellow-100">Atrasado</span>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-gray-50 rounded border border-gray-100 flex items-center justify-center shrink-0">
+<i class="fa-solid fa-truck text-gray-400"></i>
+</div>
+<div class="flex-1">
+<div class="flex justify-between text-xs mb-1">
+<div class="font-bold">LA <span class="text-gray-400 font-normal block text-[10px]">Los Angeles</span></div>
+<div class="font-bold text-right">SF <span class="text-gray-400 font-normal block text-[10px]">San Francisco</span></div>
+</div>
+<div class="relative h-1.5 bg-gray-100 rounded-full w-full">
+<div class="absolute left-0 top-0 h-full bg-gray-800 rounded-full w-[40%]"></div>
+<i class="fa-solid fa-play absolute text-gray-800 text-[10px] -translate-y-1/2 top-1/2 bg-white rounded-full" style="left: 40%"></i>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Current Loading Status -->
+<section class="bg-surface-container rounded-2xl border border-surface-border p-5 col-span-1 flex flex-col">
+<div class="flex justify-between items-center mb-4">
+<h2 class="text-base font-bold text-gray-900">Carregamento</h2>
+<button class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+</div>
+<div class="grid grid-cols-2 gap-4 flex-1">
+<!-- Loading Metric 1 -->
+<div class="border border-gray-100 rounded-xl p-4 flex flex-col shadow-sm bg-white">
+<div class="text-2xl font-bold text-gray-900">08</div>
+<div class="text-xs text-gray-500 mb-4">Caminhão sendo carregado</div>
+<div class="flex items-end gap-1 flex-1 mt-auto h-8">
+<div class="w-full bg-teal-200 rounded-t-sm h-[60%]"></div>
+<div class="w-full bg-teal-400 rounded-t-sm h-[100%]"></div>
+<div class="w-full bg-teal-200 rounded-t-sm h-[40%]"></div>
+<div class="w-full bg-teal-100 rounded-t-sm h-[80%]"></div>
+</div>
+</div>
+<!-- Loading Metric 2 -->
+<div class="border border-gray-100 rounded-xl p-4 flex flex-col shadow-sm bg-white">
+<div class="text-2xl font-bold text-gray-900">72%</div>
+<div class="text-xs text-gray-500 mb-4">Carga média</div>
+<div class="flex items-end gap-1 flex-1 mt-auto h-8">
+<div class="w-full bg-teal-400 rounded-t-sm h-[80%]"></div>
+<div class="w-full bg-teal-100 rounded-t-sm h-[20%]"></div>
+<div class="w-full bg-teal-200 rounded-t-sm h-[50%]"></div>
+<div class="w-full bg-teal-400 rounded-t-sm h-[90%]"></div>
+</div>
+</div>
+<!-- Loading Metric 3 -->
+<div class="border border-gray-100 rounded-xl p-4 flex flex-col shadow-sm bg-white">
+<div class="text-2xl font-bold text-gray-900">18.2 m³</div>
+<div class="text-xs text-gray-500 mb-4">Volume total hoje</div>
+<div class="flex items-end gap-1 flex-1 mt-auto h-8">
+<div class="w-full bg-teal-400 rounded-t-sm h-[40%]"></div>
+<div class="w-full bg-teal-200 rounded-t-sm h-[70%]"></div>
+<div class="w-full bg-teal-100 rounded-t-sm h-[30%]"></div>
+<div class="w-full bg-teal-400 rounded-t-sm h-[100%]"></div>
+</div>
+</div>
+<!-- Loading Metric 4 -->
+<div class="border border-gray-100 rounded-xl p-4 flex flex-col shadow-sm bg-white">
+<div class="text-2xl font-bold text-gray-900">4.1 tons</div>
+<div class="text-xs text-gray-500 mb-4">Peso total da carga</div>
+<div class="flex items-end gap-1 flex-1 mt-auto h-8">
+<div class="w-full bg-teal-100 rounded-t-sm h-[50%]"></div>
+<div class="w-full bg-teal-200 rounded-t-sm h-[80%]"></div>
+<div class="w-full bg-teal-400 rounded-t-sm h-[40%]"></div>
+<div class="w-full bg-teal-100 rounded-t-sm h-[90%]"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Order Status -->
+<section class="bg-surface-container rounded-2xl border border-surface-border p-5 col-span-1 flex flex-col">
+<div class="flex justify-between items-center mb-2">
+<h2 class="text-base font-bold text-gray-900">Pedidos</h2>
+<button class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+</div>
+<!-- Donut Chart Placeholder -->
+<div class="flex-1 flex flex-col items-center justify-center relative my-4">
+<!-- Simulated Donut using SVG -->
+<svg class="w-40 h-40 transform -rotate-90">
+<circle cx="80" cy="80" fill="none" r="70" stroke="#f3f4f6" stroke-width="8"></circle>
+<!-- A caminho (Teal) -->
+<circle cx="80" cy="80" fill="none" r="70" stroke="#2dd4bf" stroke-dasharray="439.8" stroke-dashoffset="220" stroke-width="8"></circle>
+<!-- Entregues (esmeralda) -->
+<circle cx="80" cy="80" fill="none" r="70" stroke="#10b981" stroke-dasharray="439.8" stroke-dashoffset="350" stroke-width="8" transform="rotate(180 80 80)"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<div class="text-2xl font-bold text-gray-900">1,284</div>
+<div class="text-xs text-gray-500">Envios totais</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-y-4 gap-x-2 text-xs">
+<div>
+<div class="flex items-center gap-1.5 font-bold text-gray-700 mb-0.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span> A caminho</div>
+<div class="text-gray-500 pl-3.5">50% • 642</div>
+</div>
+<div>
+<div class="flex items-center gap-1.5 font-bold text-gray-700 mb-0.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Entregue</div>
+<div class="text-gray-500 pl-3.5">20% • 257</div>
+</div>
+<div>
+<div class="flex items-center gap-1.5 font-bold text-gray-700 mb-0.5"><span class="w-2 h-2 rounded-full bg-teal-300"></span> Atrasado</div>
+<div class="text-gray-500 pl-3.5">15% • 193</div>
+</div>
+<div class="flex gap-4">
+<div>
+<div class="flex items-center gap-1.5 font-bold text-gray-700 mb-0.5"><span class="w-2 h-2 rounded-full bg-blue-400"></span> Aguardando</div>
+<div class="text-gray-500 pl-3.5">10% • 128</div>
+</div>
+<div>
+<div class="flex items-center gap-1.5 font-bold text-gray-700 mb-0.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span> Cancelado</div>
+<div class="text-gray-500 pl-3.5">5% • 64</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- END: Bottom Row -->
+</div>
+</main>
+<!-- END: Main Content -->
+<script src="components/sidebar.js"></script>
+</body></html>
