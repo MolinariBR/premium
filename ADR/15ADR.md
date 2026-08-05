@@ -178,7 +178,7 @@ Os Attributes enriquecem os Resources. Eles não executam lógica — apenas des
 
 ---
 
-# Conclusão
+# 19. Conclusão
 
 O Modelo Universal de Attributes estabelece uma camada única para representar informações variáveis dentro do ERP.
 
@@ -188,7 +188,7 @@ Com este ADR, o núcleo da linguagem universal do Lub System passa a contar com 
 
 ---
 
-# 25. Papel como Fonte da Verdade
+# 20. Papel como Fonte da Verdade
 
 Este modelo é **fonte da verdade** para:
 
@@ -208,7 +208,7 @@ Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-0
 
 ---
 
-# 26. Specs Relacionados
+# 21. Specs Relacionados
 
 | Spec | Descrição |
 |------|-----------|

@@ -208,7 +208,7 @@ Além disso, a comunicação bidirecional permite que respostas dos usuários se
 
 ---
 
-# 19. Princípios de Integração
+# 24. Princípios de Integração
 
 | Engine | Como o Communication Engine o utiliza |
 |---|---|
@@ -222,7 +222,7 @@ Além disso, a comunicação bidirecional permite que respostas dos usuários se
 
 ---
 
-# 20. Papel como Fonte da Verdade
+# 25. Papel como Fonte da Verdade
 
 Este engine é **fonte da verdade** para:
 
@@ -240,7 +240,7 @@ Este engine é **fonte da verdade** para:
 
 ---
 
-# 21. Specs Relacionados
+# 26. Specs Relacionados
 
 | Spec | Descrição |
 |------|-----------|

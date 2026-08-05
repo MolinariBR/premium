@@ -46,7 +46,7 @@ Specs/
 
 ## 4. Ordem de leitura recomendada
 
-### 3.1 Fundacao de controle
+### 4.1 Fundacao de controle
 
 1. `ADR/Specs/platform-services/permission-security.md`
 2. `ADR/Specs/platform-services/audit.md`
@@ -58,7 +58,7 @@ Motivo:
 
 Permissao, auditoria, observabilidade, cache e localizacao definem o que pode acontecer, quem fez, como operar o sistema, como acelerar leituras e como preservar contexto regional.
 
-### 3.2 Fundacao de inteligencia e contexto
+### 4.2 Fundacao de inteligencia e contexto
 
 6. `ADR/Specs/platform-services/search.md`
 7. `ADR/Specs/platform-services/ai-service.md`
@@ -67,7 +67,7 @@ Motivo:
 
 Busca e IA dependem diretamente de permissao, auditoria, read models e contexto.
 
-### 3.3 Fundacao de processos e configuracao
+### 4.3 Fundacao de processos e configuracao
 
 8. `ADR/Specs/platform-services/workflow.md`
 9. `ADR/Specs/platform-services/business-rules.md`
@@ -77,7 +77,7 @@ Motivo:
 
 Workflow, Business Rules e Configuration sao os motores centrais de processos, decisoes e parametrizacao da plataforma.
 
-### 3.4 Modelos universais
+### 4.4 Modelos universais
 
 11. `ADR/Specs/models/resources.md`
 12. `ADR/Specs/models/parties.md`
@@ -90,7 +90,7 @@ Motivo:
 
 Os modelos universais definem a linguagem comum do sistema: Resources, Parties, Assets, Places, Relationships e Attributes.
 
-### 3.5 Servicos de negocio transversais
+### 4.5 Servicos de negocio transversais
 
 8. `ADR/Specs/platform-services/pricing.md`
 9. `ADR/Specs/platform-services/tax.md`
@@ -100,7 +100,7 @@ Motivo:
 
 Pricing, Tax e Approval sao centrais para venda, orcamento, fiscal, financeiro, compras, analytics e IA.
 
-### 3.4 Fronteira externa e arquivos
+### 4.6 Fronteira externa e arquivos
 
 11. `ADR/Specs/platform-services/communication.md`
 12. `ADR/Specs/platform-services/notification.md`
@@ -111,7 +111,7 @@ Motivo:
 
 Comunicacao define mensagens, templates e canais. Notification organiza atencao interna, badges e filas operacionais. Integracoes executam adapters externos. Arquivos sustentam NF-e, bancos, WhatsApp, e-mail, comprovantes, XML, DANFE, contratos e payloads brutos.
 
-### 3.5 Saida, automacao e entrega
+### 4.7 Saida, automacao e entrega
 
 15. `ADR/Specs/platform-services/reporting-print.md`
 16. `ADR/Specs/platform-services/scheduler.md`
@@ -123,7 +123,7 @@ Motivo:
 Relatorios, impressao, jobs, rotinas, CI/CD e o MCP de desenvolvimento transformam a arquitetura em operacao confiavel
 e reduzem divergencia entre implementacao e documentacao.
 
-### 3.6 Dominios de negocio
+### 4.8 Dominios de negocio
 
 19. `ADR/Specs/domains/commercial.md`
 20. `ADR/Specs/domains/crm.md`
@@ -144,7 +144,7 @@ Motivo:
 
 Depois dos Platform Services, os dominios devem definir processos, entidades e contratos usando a base comum, sem recriar infraestrutura.
 
-### 3.7 Implementacao
+### 4.9 Implementacao
 
 33. `ADR/Specs/implementation/release-01-foundation-commercial.md`
 34. `ADR/Specs/implementation/release-02-advanced-features.md`
@@ -153,7 +153,7 @@ Motivo:
 
 Depois das decisoes arquiteturais, a Release 1 define a primeira implementacao estrutural real, sem tratar o produto como MVP. A Release 2 expande com integracoes externas e funcionalidades avancadas.
 
-### 3.8 Migracao frontend
+### 4.10 Migracao frontend
 
 35. `ADR/Specs/implementation/frontend-migration-tanstack-rhf-zod.md`
 
@@ -161,7 +161,7 @@ Motivo:
 
 Documenta o plano de implementacao pratica das tecnologias decididas no Stack.md (TanStack Query, React Hook Form, Zod) para os fluxos criticos da Release 1.
 
-## 4. Indice dos Specs
+## 5. Indice dos Specs
 
 | Spec | Responsabilidade |
 |---|---|
@@ -198,6 +198,7 @@ Documenta o plano de implementacao pratica das tecnologias decididas no Stack.md
 | `domains/marketing.md` | Campanhas, audiencias, origem, atribuicao, CAC, ROI, ROAS, canais e automacoes promocionais |
 | `domains/support.md` | Tickets, atendimento, filas, SLA, incidentes, base de conhecimento, satisfacao e escalonamento |
 | `domains/workshop.md` | Oficina, ordem de servico, veiculos, checklists, mecanicos, pecas, retrabalho e historico tecnico |
+| `domains/vehicle-fleet.md` | Frota de veiculos, motoristas, manutencao preventiva, abastecimento, licenciamento, seguro, inspecoes, telemetria e indicadores |
 | `domains/analytics-bi.md` | Metricas, dashboards, widgets, projections analiticas, read models, drill-down e Copiloto contextual |
 | `domains/organization.md` | Grupo, empresas, unidades, departamentos, equipes, centros de resultado, hierarquia e escopo |
 | `models/resources.md` | Modelo universal de Resources: identidade, ciclo de vida, tipos e operacoes basicas |
@@ -211,7 +212,7 @@ Documenta o plano de implementacao pratica das tecnologias decididas no Stack.md
 | `implementation/frontend-migration-tanstack-rhf-zod.md` | Migracao frontend: TanStack Query, React Hook Form, Zod — plano por sprint, padroes, criterios de aceite |
 | `external-systems/Marketing-Platforms.md` | Meta Ads, Google Ads, Instagram, Facebook, lead capture, pixel tracking, UTM, audiencias, LGPD |
 
-## 5. Mapa de dependencias
+## 6. Mapa de dependencias
 
 ```text
 Permission & Security
@@ -301,7 +302,7 @@ Localization
 └── Applications
 ```
 
-## 6. Relação com ADRs
+## 7. Relação com ADRs
 
 | ADR | Specs impactados |
 |---|---|
@@ -326,9 +327,9 @@ Localization
 | ADR-020 Source of Truth / Read Models | Search, AI, Reporting, Observability, Audit, Cache, Localization |
 | ADR-021 Configuration | Configuration, Business Rules, Workflow, Approval, Communication |
 
-## 7. Regras de evolucao
+## 8. Regras de evolucao
 
-### 7.1 Quando criar novo Spec
+### 8.1 Quando criar novo Spec
 
 Crie novo Spec quando existir:
 
@@ -338,7 +339,7 @@ Crie novo Spec quando existir:
 - Processo tecnico recorrente.
 - Decisao que exige criterios de aceite.
 
-### 7.2 Quando criar novo ADR
+### 8.2 Quando criar novo ADR
 
 Crie novo ADR apenas quando houver decisao arquitetural dificil de reverter.
 
@@ -351,7 +352,7 @@ Exemplos:
 - Alterar o modelo universal de dados.
 - Alterar estrategia de tenancy.
 
-### 7.3 Quando atualizar Spec existente
+### 8.3 Quando atualizar Spec existente
 
 Atualize Spec existente quando:
 
@@ -360,9 +361,9 @@ Atualize Spec existente quando:
 - Um endpoint novo pertence ao mesmo servico.
 - Um risco ou criterio de aceite precisa ser refinado.
 
-## 8. Sequencia sugerida para implementacao
+## 9. Sequencia sugerida para implementacao
 
-### 8.1 Base minima
+### 9.1 Base minima
 
 1. Permission & Security.
 2. Audit.
@@ -371,19 +372,19 @@ Atualize Spec existente quando:
 5. Localization.
 6. Search.
 
-### 8.2 Motores de processo e configuracao
+### 9.2 Motores de processo e configuracao
 
 7. Workflow.
 8. Business Rules.
 9. Configuration.
 
-### 8.3 IA contextual
+### 9.3 IA contextual
 
 10. AI Service.
 11. MCP tools com Permission Guard.
 12. Retrieval usando Search.
 
-### 8.4 Modelos universais
+### 9.4 Modelos universais
 
 13. Resource Model.
 14. Party Model.
@@ -392,7 +393,7 @@ Atualize Spec existente quando:
 17. Relationship Model.
 18. Attribute Model.
 
-### 8.5 Fluxos comerciais e fiscais
+### 9.5 Fluxos comerciais e fiscais
 
 19. Commercial Domain.
 20. CRM Domain.
@@ -416,14 +417,14 @@ Atualize Spec existente quando:
 38. Integration.
 39. File & Storage.
 
-### 8.6 Operacao
+### 9.6 Operacao
 
 40. Reporting & Print.
 41. Scheduler.
 42. Testing, Quality Gates & CI/CD.
 43. Development MCP.
 
-## 9. Estado atual
+## 10. Estado atual
 
 Specs criados:
 
@@ -444,6 +445,7 @@ ADR/Specs/domains/product-catalog.md
 ADR/Specs/domains/purchasing.md
 ADR/Specs/domains/support.md
 ADR/Specs/domains/workshop.md
+ADR/Specs/domains/vehicle-fleet.md
 ADR/Specs/models/resources.md
 ADR/Specs/models/parties.md
 ADR/Specs/models/assets.md
@@ -474,13 +476,13 @@ ADR/Specs/platform-services/workflow.md
 ADR/Specs/external-systems/Marketing-Platforms.md
 ```
 
-## 10. Proximos Specs candidatos
+## 11. Proximos Specs candidatos
 
 Specs que podem ser criados depois, se necessario:
 
 - Nenhum candidato imediato. Novos Specs devem surgir apenas quando houver novo Platform Service, dominio ou contrato operacional relevante.
 
-## 11. Observacao final
+## 12. Observacao final
 
 A pasta `ADR/Specs/` nao substitui os ADRs.
 

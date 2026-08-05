@@ -6,10 +6,16 @@
 > **Tipo:** Arquitetura Fundamental
 > **Data:** 20/07/2026
 > **Autor:** Tria Inova
-> **Autor:** Tria Inova
 > **Objetivo:** Definir a arquitetura funcional do ERP baseada em Processos de Negócio, substituindo o modelo tradicional baseado em documentos fiscais, TOPs e parametrizações complexas.
 > **Relacionamentos:**
 > - Architecture Blueprint — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
+> 
+> **Evolução:** Este ADR apresenta a visão inicial de Domain Engines e Platform Services.
+> A classificação oficial (Business Domain / Domain Engine / Platform Service / Core Engine)
+> foi formalizada no ADR-019C §5. A separação Fiscal Engine + Tax Service foi definida no
+> ADR-019C §23. O Pricing Service foi introduzido no ADR-002 §16A e formalizado no ADR-019C §22.
+> Os Domain Engines Workshop e Purchasing foram detalhados no ADR-002 §12 e §13.
 
 ---
 

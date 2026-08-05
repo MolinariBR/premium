@@ -110,6 +110,20 @@ export const DEFAULT_QUALITY_POLICY: QualityPolicy = {
       severity: "error",
       category: "security",
     },
+    {
+      id: "taxonomy-classification-correct",
+      description:
+        "Componentes devem seguir a taxonomia ADR-019C §5 (Business Domain / Domain Engine / Platform Service / Core Engine)",
+      severity: "error",
+      category: "architecture",
+    },
+    {
+      id: "adr-evolution-not-rewrite",
+      description:
+        "Refinamentos de conceitos devem gerar novos ADRs com Nota de Evolução, não reescrever ADRs anteriores",
+      severity: "warning",
+      category: "architecture",
+    },
   ],
 };
 

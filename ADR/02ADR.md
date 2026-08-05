@@ -9,6 +9,12 @@
 > **Relacionamentos:**
 > - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
 > - Architecture Blueprint — Complementa
+> 
+> **Evolução:** Este ADR detalha os Domain Engines e Platform Services introduzidos no ADR-001.
+> A classificação oficial (Business Domain / Domain Engine / Platform Service / Core Engine)
+> foi formalizada no ADR-019C §5. A separação Fiscal Engine + Tax Service foi consolidada no
+> ADR-019C §23. O Pricing Service foi formalizado no ADR-019C §22. A reconciliação de comissão
+> entre Commercial Domain, Pricing Service e People Engine está descrita na seção 16A.
 
 ---
 
@@ -85,13 +91,19 @@ Responsável por todas as regras comerciais.
 
 ---
 
-# 7. Tax/Fiscal Domain Engine
+# 7. Fiscal Domain Engine e Tax Service
 
-Responsável exclusivamente pela legislação.
+A arquitetura separa duas responsabilidades distintas (conforme ADR-019C §23):
 
-**Responsabilidades:** NF-e, NFC-e, NFS-e, CT-e, MDF-e, CFOP, CST, NCM, CEST, IBS, CBS, Split Payment, eventos fiscais, carta de correção, cancelamentos, inutilizações.
+**Fiscal Engine (Domain Engine)** — dono do processo fiscal, dos documentos fiscais, do lifecycle fiscal, da emissão e do compliance.
 
-**Nunca deve fazer:** comissão, estoque, preço, financeiro.
+**Responsabilidades:** NF-e, NFC-e, NFS-e, CT-e, MDF-e, eventos fiscais, carta de correção, cancelamentos, inutilizações.
+
+**Tax Service (Platform Service)** — fornece cálculo, validação e simulação tributária por contrato.
+
+**Responsabilidades:** CFOP, CST, NCM, CEST, IBS, CBS, Split Payment, cálculo de tributos, validação fiscal.
+
+**Nunca devem fazer:** comissão, estoque, preço, financeiro.
 
 ---
 
@@ -127,7 +139,9 @@ Controla toda movimentação física.
 
 Responsável pelo relacionamento.
 
-**Responsabilidades:** clientes, leads, histórico, contato, pós-venda, campanhas, funil, oportunidades, marketing, pesquisas.
+**Responsabilidades:** clientes, leads, histórico, contato, pós-venda, funil, oportunidades, segmentação, recompra, risco de churn.
+
+**Nota:** Campanhas, audiências, atribuição de origem, CAC, ROI e ROAS pertencem ao Marketing Domain (ver Spec `domains/marketing.md`). O CRM entrega contexto relacional; o Marketing orquestra campanhas e mede atribuição.
 
 ---
 
@@ -170,9 +184,23 @@ Responsáveis por identidade, acesso e permissões.
 
 ---
 
-# 16. Integration Engine / Integration Service
+# 16. Integration Platform
 
 Responsável pelas integrações: marketplace, e-commerce, banco, WhatsApp, Correios, transportadoras, API, webhooks, filas, eventos.
+
+**Nota:** A arquitetura detalhada de integração externa é definida pelos ADRs 022 (External Systems Architecture), 023 (Integration Platform) e 024 (Integration Governance).
+
+---
+
+# 16A. Pricing Service
+
+Platform Service transversal responsável por preço, margem, desconto, comissão, Flex e política de preço. Usado por Comercial, E-commerce, Balcão, Atacado, Oficina, Orçamento, Contratos e Promoções (conforme ADR-019C §22).
+
+**Nota de reconciliação sobre comissão:** o Pricing Service calcula comissão por item/venda; o Commercial Domain usa o resultado no contexto comercial; o People Engine apura comissão por período/funcionário.
+
+# 16B. Tax Service
+
+Platform Service transversal responsável por cálculo, validação e simulação tributária. Usado por Fiscal, Vendas, Compras, Devoluções, Transferências, Serviços e Relatórios (conforme ADR-019C §23).
 
 ---
 
@@ -248,6 +276,9 @@ Cada nova capacidade deverá ser classificada conforme ADR-019C: Business Domain
 
 ```
 Application
+  → API
+  → Atendimento / Process Request
+  → Document
   → Workflow Engine
   → Business Process Orchestrator
   → Business Rules Engine
@@ -256,6 +287,8 @@ Application
   → Events
   → Projections / Read Models
 ```
+
+Este fluxo é o fluxo canônico da plataforma, conforme definido no Architecture Blueprint (seção 18).
 
 ---
 

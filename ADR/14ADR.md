@@ -226,7 +226,7 @@ Os **Relationships** não executam processos. Eles apenas definem como os Resour
 
 ---
 
-# Conclusão
+# 23. Conclusão
 
 O Modelo Universal de Relacionamentos estabelece uma camada única para representar todas as conexões existentes entre os elementos do ERP.
 

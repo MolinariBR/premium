@@ -27,6 +27,10 @@ export const BACKEND_RULES: FrameworkRule = {
     "Outbox Pattern + PostgreSQL para eventos internos",
     "BullMQ para jobs assíncronos e retentativas",
     "Pino para logs estruturados",
+    "Nomenclatura oficial (ADR-019C §5): Domain (área de negócio) / Domain Engine (execução especializada) / Platform Service (transversal) / Core Engine (Platform Service com processamento próprio, fila, estado, eventos, métricas e histórico)",
+    "Approval, Communication, Integration, Scheduler, AI são Core Engine + Platform Service — nunca Domain Engine",
+    "Tax e Pricing são Platform Service — Fiscal e Commercial são Domain Engine",
+    "Comunicação entre Domain Engines e Platform Services apenas por contratos, filas e eventos — nunca chamada direta",
   ],
 };
 

@@ -80,10 +80,14 @@ Portanto, não existe contradição em dizer:
 
 | Platform Services |
 |---|
-| Approval, Communication, Integration, Audit, Scheduler |
+| Approval, Communication, Integration Platform, Audit, Scheduler |
 | Search, Identity, Permission, File, Storage |
-| AI, Analytics, Pricing, Tax, Communication |
-| Cache, Localization, Reporting, Licensing |
+| AI, Pricing, Tax, Communication |
+| Cache, Localization, Reporting |
+
+**Nota sobre Analytics:** Analytics & BI é um **Business Domain** com Analytics Engine (ver Spec `domains/analytics-bi.md`), não um Platform Service. O Analytics Engine consome Platform Services (Search, AI, Reporting) mas é um domínio de negócio com métricas, dashboards, widgets e projections analíticas próprias.
+
+**Nota sobre Integration:** A nomenclatura oficial é **Integration Platform** (ver ADR-023), não "Integration Service" ou "Integration Engine".
 
 Esse catálogo pode crescer, mas novos serviços devem respeitar esta arquitetura.
 

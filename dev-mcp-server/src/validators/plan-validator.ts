@@ -37,6 +37,54 @@ const ARCHITECTURAL_KEYWORDS: { keyword: string; adrType: string; message: strin
 ];
 
 /**
+ * Termos-chave de taxonomia de componentes (ADR-019C §5).
+ * Sinalizam quando um plano/código usa um componente na camada errada.
+ * Fonte: ADR-019C §5 (taxonomia oficial), ADR-001 §11, ADR-002.
+ */
+const TAXONOMY_KEYWORDS: { keyword: string; message: string; relatedAdr: string }[] = [
+  {
+    keyword: "approval.*domain engine",
+    message: "Approval é Core Engine + Platform Service (ADR-018, ADR-019C §5), não Domain Engine",
+    relatedAdr: "ADR/18ADR.md",
+  },
+  {
+    keyword: "communication.*domain engine",
+    message: "Communication é Core Engine + Platform Service (ADR-019, ADR-019C §5), não Domain Engine",
+    relatedAdr: "ADR/19ADR.md",
+  },
+  {
+    keyword: "tax.*domain engine",
+    message: "Tax é Platform Service (ADR-019C §23); Fiscal é Domain Engine. Não misturar",
+    relatedAdr: "ADR/19CADR.md",
+  },
+  {
+    keyword: "pricing.*domain engine",
+    message: "Pricing é Platform Service (ADR-019C §22), não Domain Engine",
+    relatedAdr: "ADR/19CADR.md",
+  },
+  {
+    keyword: "integration.*domain engine",
+    message: "Integration é Platform Service/Core Engine (ADR-023, ADR-019C §6), não Domain Engine",
+    relatedAdr: "ADR/23ADR.md",
+  },
+  {
+    keyword: "audit.*domain engine",
+    message: "Audit é Platform Service (ADR-019C §6), não Domain Engine",
+    relatedAdr: "ADR/19CADR.md",
+  },
+  {
+    keyword: "search.*domain engine",
+    message: "Search é Platform Service (ADR-019C §6), não Domain Engine",
+    relatedAdr: "ADR/19CADR.md",
+  },
+  {
+    keyword: "scheduler.*domain engine",
+    message: "Scheduler é Platform Service/Core Engine (ADR-019C §6, ADR-019A), não Domain Engine",
+    relatedAdr: "ADR/19CADR.md",
+  },
+];
+
+/**
  * Termos-chave de qualidade que devem ser considerados.
  */
 const QUALITY_KEYWORDS: { keyword: string; rule: string }[] = [
@@ -81,6 +129,30 @@ export function validatePlan(plan: string, snapshot: IndexSnapshot): PlanValidat
       for (const r of related) {
         if (!referencedDocs.includes(r.entry.path)) {
           referencedDocs.push(r.entry.path);
+        }
+      }
+    }
+  }
+
+  // 1B. Verifica erros de taxonomia de componentes (ADR-019C §5)
+  // Sinaliza quando um plano/código classifica um componente na camada errada.
+  for (const { keyword, message, relatedAdr } of TAXONOMY_KEYWORDS) {
+    const regex = new RegExp(keyword, "i");
+    if (regex.test(planNorm)) {
+      const related = search(snapshot.entries, keyword, { limit: 2 });
+      const relatedPaths = related.map((r) => r.entry.path);
+      if (!relatedPaths.includes(relatedAdr)) {
+        relatedPaths.push(relatedAdr);
+      }
+      divergences.push({
+        type: "contradicts-adr",
+        severity: "error",
+        message,
+        relatedDocs: relatedPaths,
+      });
+      for (const p of relatedPaths) {
+        if (!referencedDocs.includes(p)) {
+          referencedDocs.push(p);
         }
       }
     }
@@ -145,7 +217,8 @@ export function validatePlan(plan: string, snapshot: IndexSnapshot): PlanValidat
     summary: {
       errors,
       warnings,
-      totalChecks: ARCHITECTURAL_KEYWORDS.length + QUALITY_KEYWORDS.length,
+      totalChecks:
+        ARCHITECTURAL_KEYWORDS.length + TAXONOMY_KEYWORDS.length + QUALITY_KEYWORDS.length,
     },
   };
 }

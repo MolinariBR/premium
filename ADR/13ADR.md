@@ -180,7 +180,7 @@ Resource
 
 ---
 
-# Conclusão
+# 18. Conclusão
 
 O Modelo Universal de Places estabelece uma representação única para todos os locais utilizados pelo ERP.
 
@@ -190,7 +190,7 @@ Places tornam-se o elo espacial entre Parties, Assets, Documents e Transactions,
 
 ---
 
-# 24. Papel como Fonte da Verdade
+# 19. Papel como Fonte da Verdade
 
 Este modelo é **fonte da verdade** para:
 
@@ -210,7 +210,7 @@ Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-0
 
 ---
 
-# 25. Specs Relacionados
+# 20. Specs Relacionados
 
 | Spec | Descrição |
 |------|-----------|

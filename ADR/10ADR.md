@@ -251,7 +251,7 @@ Essa arquitetura elimina o acoplamento entre módulos, melhora a rastreabilidade
 
 ---
 
-# 24. Papel como Fonte da Verdade
+# 26. Papel como Fonte da Verdade
 
 Este modelo é **fonte da verdade** para:
 
@@ -271,7 +271,7 @@ Consultas operacionais de alta frequência devem usar **projeções** (ver ADR-0
 
 ---
 
-# 25. Specs Relacionados
+# 27. Specs Relacionados
 
 | Spec | Descrição |
 |------|-----------|
