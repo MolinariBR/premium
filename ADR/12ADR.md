@@ -3,6 +3,8 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
 > - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
@@ -16,7 +18,7 @@
 > - ADR-009 — Modelo Universal de Recursos — Complementa
 > - ADR-010 — Modelo Universal de Transações — Complementa
 > - ADR-011 — Modelo Universal de Pessoas e Organizações — Complementa
-> - ADR-00 — Architecture Blueprint — Complementa
+> - Architecture Blueprint — Complementa
 
 ---
 

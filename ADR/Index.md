@@ -87,6 +87,9 @@ Docs/ como historico
 11. `ADR/19CADR.md`
 12. `ADR/20ADR.md`
 13. `ADR/21ADR.md`
+14. `ADR/22ADR.md`
+15. `ADR/23ADR.md`
+16. `ADR/24ADR.md`
 
 ### 5.2 Para entender os modelos universais
 
@@ -157,6 +160,9 @@ Docs/ como historico
 | ADR-019C | `ADR/19CADR.md` | Platform Services Architecture |
 | ADR-020 | `ADR/20ADR.md` | Source of Truth, Projections e Read Models |
 | ADR-021 | `ADR/21ADR.md` | Configuration Engine |
+| ADR-022 | `ADR/22ADR.md` | External Systems Architecture |
+| ADR-023 | `ADR/23ADR.md` | Integration Platform |
+| ADR-024 | `ADR/24ADR.md` | Integration Governance |
 
 ## 7. Indice de Specs
 

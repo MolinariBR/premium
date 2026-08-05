@@ -3,11 +3,14 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Tipo:** Arquitetura Fundamental
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Relacionamentos:**
 > - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
 > - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
 > - ADR-003 — Workflow Engine e Event Bus — Depende de
-> - ADR-00 — Architecture Blueprint — Complementa
+> - Architecture Blueprint — Complementa
 
 ---
 

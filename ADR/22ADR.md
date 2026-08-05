@@ -3,6 +3,8 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Tipo:** Arquitetura de Referência
 > **Relacionamentos:**
 >
@@ -13,7 +15,7 @@
 > * ADR-019A — Padrão Arquitetural dos Core Engines
 > * ADR-019B — Business Process Orchestrator (BPO)
 > * ADR-019C — Platform Services
-> * ADR-021 — Arquitetura de Integração (quando aplicável)
+> * ADR-023 — Integration Platform
 
 ---
 

@@ -3,15 +3,18 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
 > - ADR-001 — Arquitetura Orientada a Processos de Negócio — Complementa
+> - ADR-002 — Arquitetura de Domain Engines e Platform Services — Complementa
 > - ADR-003 — Workflow Engine e Event Bus — Depende de
 > - ADR-004 — Business Rules Engine — Depende de
 > - ADR-005 — Organizational Engine — Depende de
 > - ADR-006 — ERP Core — Complementa
 > - ADR-007 — Arquitetura por Domínios — Complementa
-> - ADR-008 — Modelo Universal de Documents — Complementa
+> - ADR-008 — Modelo Universal de Documentos — Complementa
 > - ADR-009 — Modelo Universal de Resources — Complementa
 > - ADR-010 — Modelo Universal de Transactions — Complementa
 > - ADR-011 — Modelo Universal de Parties — Complementa
@@ -19,7 +22,7 @@
 > - ADR-013 — Modelo Universal de Places — Complementa
 > - ADR-014 — Modelo Universal de Relationships — Complementa
 > - ADR-015 — Modelo Universal de Attributes — Complementa
-> - ADR-00 — Architecture Blueprint — Complementa
+> - Architecture Blueprint — Complementa
 
 ---
 

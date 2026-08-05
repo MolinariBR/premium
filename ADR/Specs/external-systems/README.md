@@ -41,7 +41,8 @@ O Lub System integra diversos ecossistemas externos, como:
 * Sistemas Contábeis;
 * Plataformas de Inteligência Artificial;
 * Serviços de Logística;
-* Provedores de Identidade.
+* Provedores de Identidade;
+* Plataformas de Marketing Digital.
 
 Cada fornecedor possui protocolos, autenticação, contratos e ciclos de evolução próprios.
 
@@ -126,6 +127,8 @@ accounting.md
 data-providers.md
 
 artificial-intelligence.md
+
+marketing-platforms.md
 ```
 
 Cada Specification descreve responsabilidades, escopo, capacidades, limitações e relacionamento com a plataforma.
@@ -306,6 +309,7 @@ Inicialmente, a categoria contempla:
 * Accounting
 * Data Providers
 * Artificial Intelligence
+* Marketing Platforms
 
 Outras Specifications poderão ser adicionadas conforme novas necessidades de integração surgirem.
 
@@ -313,6 +317,5 @@ Outras Specifications poderão ser adicionadas conforme novas necessidades de in
 
 # 17. Conclusão
 
-A categoria **External Systems** estabelece o padrão arquitetural oficial para todas as integrações externas do Lub System.
-
+A categoria **External Systems** estabelece o padrão arquitetural oficial para todas as integrações externas do Lub System
 Ela garante que a plataforma permaneça desacoplada dos fornecedores, permitindo evolução contínua, substituição de provedores e reutilização das capacidades de integração por todos os Domains, Platform Services e Core Engines.

@@ -3,6 +3,8 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Tipo:** Arquitetura de Referência
 > **Relacionamentos:**
 >

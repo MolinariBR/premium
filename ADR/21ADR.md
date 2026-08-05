@@ -8,7 +8,8 @@
 > - ADR-003 — Workflow Engine e Event Bus — Complementa  
 > - ADR-004 — Business Rules Engine — Complementa  
 > - ADR-005 — Organizational Engine — Complementa  
-> - ADR-019C — Platform Services Architecture — Depende de  
+> - ADR-019C — Platform Services Architecture — Depende de
+> - Architecture Blueprint — Complementa
 
 ---
 

@@ -3,6 +3,8 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Tipo:** Arquitetura Fundamental
 > **Relacionamentos:**
 > - ADR-003 — Workflow Engine e Event Bus — Depende de
@@ -15,7 +17,7 @@
 > - ADR-017 — Modelo Universal de Identity — Complementa
 > - ADR-019B — Business Process Orchestrator — Depende de
 > - ADR-019C — Platform Services Architecture — Depende de
-> - ADR-00 — Architecture Blueprint — Complementa
+> - Architecture Blueprint — Complementa
 
 ---
 

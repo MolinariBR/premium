@@ -3,6 +3,8 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Tipo:** Arquitetura de Referência
 > **Relacionamentos:** Architecture Blueprint · ADR-002 (Domain Engines e Platform Services) · ADR-003 (Workflow Engine e Event Bus) · ADR-004 (Business Rules Engine) · ADR-006 (ERP Core) · ADR-017 (Modelo Universal de Identity) · ADR-018 (Approval Engine) · ADR-019 (Communication Engine) · ADR-019A (Padrão Arquitetural dos Core Engines) · ADR-019B (Business Process Orchestrator)
 

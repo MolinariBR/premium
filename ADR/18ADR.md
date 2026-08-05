@@ -3,6 +3,8 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Tipo:** Core Engine
 > **Relacionamentos:**
 > - ADR-003 — Workflow Engine e Event Bus — Depende de
@@ -10,7 +12,7 @@
 > - ADR-005 — Organizational Engine — Depende de
 > - ADR-016 — Modelo Universal de Lifecycle — Complementa
 > - ADR-017 — Modelo Universal de Identity — Complementa
-> - ADR-00 — Architecture Blueprint — Complementa
+> - Architecture Blueprint — Complementa
 
 ---
 

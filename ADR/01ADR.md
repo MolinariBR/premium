@@ -3,10 +3,13 @@
 > **Projeto:** Lub System
 > **Versão:** 1.0
 > **Status:** Aceito
+> **Tipo:** Arquitetura Fundamental
+> **Data:** 20/07/2026
+> **Autor:** Tria Inova
 > **Autor:** Tria Inova
 > **Objetivo:** Definir a arquitetura funcional do ERP baseada em Processos de Negócio, substituindo o modelo tradicional baseado em documentos fiscais, TOPs e parametrizações complexas.
 > **Relacionamentos:**
-> - ADR-00 — Architecture Blueprint — Complementa
+> - Architecture Blueprint — Complementa
 
 ---
 

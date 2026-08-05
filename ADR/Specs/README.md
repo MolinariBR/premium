@@ -40,7 +40,8 @@ Specs/
 ├── domains/
 ├── models/
 ├── engineering/
-└── implementation/
+├── implementation/
+└── external-systems/
 ```
 
 ## 4. Ordem de leitura recomendada
@@ -208,6 +209,7 @@ Documenta o plano de implementacao pratica das tecnologias decididas no Stack.md
 | `implementation/release-01-foundation-commercial.md` | Primeira implementacao estrutural: fundacao tecnica, comercial, PDV, orcamento, pricing, estoque, aprovacao e read models |
 | `implementation/release-02-advanced-features.md` | Segunda implementacao estrutural: integracoes externas, workflow designer, analytics, mobile e performance |
 | `implementation/frontend-migration-tanstack-rhf-zod.md` | Migracao frontend: TanStack Query, React Hook Form, Zod — plano por sprint, padroes, criterios de aceite |
+| `external-systems/Marketing-Platforms.md` | Meta Ads, Google Ads, Instagram, Facebook, lead capture, pixel tracking, UTM, audiencias, LGPD |
 
 ## 5. Mapa de dependencias
 
@@ -469,6 +471,7 @@ ADR/Specs/platform-services/scheduler.md
 ADR/Specs/platform-services/search.md
 ADR/Specs/platform-services/tax.md
 ADR/Specs/platform-services/workflow.md
+ADR/Specs/external-systems/Marketing-Platforms.md
 ```
 
 ## 10. Proximos Specs candidatos

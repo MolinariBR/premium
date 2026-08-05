@@ -338,8 +338,8 @@ Esta seção mapeia cada conceito do Blueprint para seu ADR de implementação c
 |---|---|---|
 | ERP Core | ADR-006 | ✅ Implementado |
 | Business Domain Architecture | ADR-007 | ✅ Implementado |
-| Business Process Orchestrator | ADR-019B | ⏳ Fora do escopo 01-20 |
-| Platform Services | ADR-019C | ⏳ Fora do escopo 01-20 |
+| Business Process Orchestrator | ADR-019B | ✅ Aceito |
+| Platform Services | ADR-019C | ✅ Aceito |
 
 ## 22.3 Modelos Universais
 
@@ -371,6 +371,27 @@ Esta seção mapeia cada conceito do Blueprint para seu ADR de implementação c
 |---|---|---|
 | Source of Truth | ADR-020 | ✅ Implementado |
 | Projections e Read Models | ADR-020 | ✅ Implementado |
+
+## 22.6 Arquitetura de Processos
+
+| Conceito do Blueprint | ADR de Implementação | Status |
+|---|---|---|
+| Arquitetura Orientada a Processos | ADR-001 | ✅ Aceito |
+| Domain Engines e Platform Services | ADR-002 | ✅ Aceito |
+
+## 22.7 Padrões Arquiteturais
+
+| Conceito do Blueprint | ADR de Implementação | Status |
+|---|---|---|
+| Core Engine Architecture Pattern | ADR-019A | ✅ Aceito |
+
+## 22.8 Integração Externa
+
+| Conceito do Blueprint | ADR de Implementação | Status |
+|---|---|---|
+| External Systems Architecture | ADR-022 | ✅ Aceito |
+| Integration Platform | ADR-023 | ✅ Aceito |
+| Integration Governance | ADR-024 | ✅ Aceito |
 
 ---
 
