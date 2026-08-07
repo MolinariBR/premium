@@ -35,3 +35,10 @@ Entendido — sem julgar o escopo, só a sequência de dependências entre os 22
 22. `Features/` — backlog de features futuras (fora do MVP atual).
 
 **Nota prática:** `Comandos.md` e `Credenciais.md` costumam precisar de um rascunho bem cedo (ex: criar repositório, obter acesso inicial ao cloud) mesmo estando "tarde" nessa ordem lógica — trate isso como esqueleto que evolui em paralelo, mas o conteúdo *definitivo* de cada um só fecha depois que Stack/Structure estão estáveis.
+
+## A pasta **Docs** 
+
+## Descrição
+É a documentação oficial de implementação que extai da pasta ADR de forma fiel, porem respeitando a estrutura de cada documento, por exemplo:
+
+1. 01-Project.md deve respeitar a estrutura interna de um arquivo de project. e assim por diante.

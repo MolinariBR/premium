@@ -6,7 +6,6 @@ import DepartmentDetail from '@/pages/DepartmentDetail'
 import Chat from '@/pages/Chat'
 import Nfe from '@/pages/Nfe'
 import Login from '@/pages/Login'
-import Analytics from './pages/Analytics'
 import AnalyticsDashboardPage from '@/analytics/pages/AnalyticsDashboardPage'
 import MetricAnalysisPage from '@/analytics/pages/MetricAnalysisPage'
 import LubAI from './pages/LubAI'
@@ -55,7 +54,6 @@ export const routes: RouteObject[] = [
   { path: '/nfe', element: <Nfe /> },
   { path: '/notificacoes', element: <Notificacoes /> },
   { path: '/suporte', element: <Suporte /> },
-  { path: '/analytics', element: <Analytics /> },
   { path: '/analytics-engine', element: <AnalyticsDashboardPage /> },
   { path: '/analytics-engine/metric/:id', element: <MetricAnalysisPage /> },
   { path: '/inventario', element: <Inventario /> },

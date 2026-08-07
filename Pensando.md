@@ -137,3 +137,25 @@ Modo Plan
 Modo Act
 
 user_38f584jgEm8UpiivJ715sekBzp3cTjhNhi931BTqjXHrJqey8RNzBET3uP8AMNshPQXdTT5bcokdjoZ3ePWeYDxL
+
+O que irá ficar de fora da implementação inicial. Isso é importante, pois impacta foram decisoes
+tomadas pelo cliente.
+
+1. Frota
+2. Frontend-store
+3. Frontend-truck
+4. Landingpage
+5. Melhorar a organização da sidbar
+6. Remover a verbosidade de todas as páginas
+
+Incluir na analise
+
+Sobe decisão da premium lub (Cliente) que na implementação inicial não terá:
+1. Frota
+2. Frontend-store
+3. Frontend-truck
+4. Landingpage
+
+com base nessa analise provavelmente não podemos levar essas implementação para os documentos de Docs, vamos analisar
+
+

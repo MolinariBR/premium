@@ -1,5 +1,5 @@
 import { NavLink, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Building2, BarChart3, Users, Settings, Bell, LifeBuoy, TrendingUp, BadgeDollarSign, Receipt, LogOut, Truck, PackageCheck, ShieldCheck, Warehouse, ShoppingCart, ArrowRightLeft, UserRound, ClipboardList, BriefcaseBusiness } from 'lucide-react'
+import { LayoutDashboard, Building2, BarChart3, Users, Settings, Bell, LifeBuoy, BadgeDollarSign, Receipt, LogOut, Truck, PackageCheck, ShieldCheck, Warehouse, ShoppingCart, ArrowRightLeft, UserRound, ClipboardList, BriefcaseBusiness } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 import {
@@ -20,13 +20,19 @@ import {
 
 const brandSymbol = '/assets/brand/premium-lub-symbol-transparent.png'
 
-const navSections = [
+type NavItem = {
+  to: string
+  label: string
+  icon: React.ComponentType<{ className?: string }>
+  end?: boolean
+}
+
+const navSections: { title: string; links: NavItem[] }[] = [
   {
     title: 'Gestão',
     links: [
       { to: '/unidades', label: 'Unidades', icon: LayoutDashboard },
       { to: '/departamentos', label: 'Departamentos', icon: Building2 },
-      { to: '/analytics', label: 'Analytics', icon: TrendingUp },
       { to: '/analytics-engine', label: 'Analytics Engine', icon: BarChart3 },
     ],
   },
